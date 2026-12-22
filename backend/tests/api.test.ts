@@ -423,3 +423,31 @@ describe("POST /api/topup", () => {
     expect(connQuery).not.toHaveBeenCalled();
   });
 });
+
+describe("Metas: retirar y eliminar", () => {
+  const token = signToken(5);
+
+  it("retira a saldo solo lo que hay ahorrado", async () => {
+    connQuery.mockResolvedValueOnce([[{ monto_actual: "50.00" }]]).mockResolvedValue([{ affectedRows: 1 }]);
+    const ok = await request(app).post("/api/metas/withdraw").set("Authorization", `Bearer ${token}`).send({ meta_id: 3, amount: 20 });
+    expect(ok.status).toBe(200);
+    expect(connQuery.mock.calls[2][0]).toMatch(/saldo = saldo \+/);
+
+    connQuery.mockReset();
+    connQuery.mockResolvedValueOnce([[{ monto_actual: "10.00" }]]);
+    const mucho = await request(app).post("/api/metas/withdraw").set("Authorization", `Bearer ${token}`).send({ meta_id: 3, amount: 20 });
+    expect(mucho.status).toBe(400);
+  });
+
+  it("al eliminar devuelve lo ahorrado y no toca metas ajenas", async () => {
+    connQuery.mockResolvedValueOnce([[{ monto_actual: "35.50" }]]).mockResolvedValue([{ affectedRows: 1 }]);
+    const res = await request(app).delete("/api/metas/3").set("Authorization", `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.devuelto).toBe(35.5);
+
+    connQuery.mockReset();
+    connQuery.mockResolvedValueOnce([[]]);
+    const ajena = await request(app).delete("/api/metas/99").set("Authorization", `Bearer ${token}`);
+    expect(ajena.status).toBe(404);
+  });
+});
