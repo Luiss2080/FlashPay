@@ -1,134 +1,113 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Alert, ScrollView } from "react-native";
-import { TextInput, Button, Text, HelperText } from "react-native-paper";
-import { useNavigation } from "@react-navigation/native";
-import { colors } from "../../utils/theme";
+import { StyleSheet, Text, View } from "react-native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
+import api from "../../services/api";
+import { colors } from "../../utils/theme";
+import { hapticFeedback } from "../../utils/haptics";
+import { espacios, neutros } from "../../ui/tokens";
+import { Aparece, BotonDegradado, Campo, Chips, EncabezadoApp, Hoja, Pantalla, TituloSeccion, useDialogos } from "../../components/ui";
+
+const TEMAS = ["Envío o cobro", "Recarga o pago", "Mi cuenta", "Otro"].map((t) => ({ valor: t, texto: t }));
+
+/** Escribir a soporte; puede venir enlazado a una operación del historial. */
 const PantallaTicketSoporte = () => {
   const navigation = useNavigation<any>();
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+  const route = useRoute<any>();
+  const { avisar } = useDialogos();
+  const idTx = route.params?.transactionId;
+  const [tema, setTema] = useState<string | null>(idTx ? "Envío o cobro" : null);
+  const [asunto, setAsunto] = useState(idTx ? `Problema con la operación #${idTx}` : "");
+  const [mensaje, setMensaje] = useState("");
+  const [intentado, setIntentado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
-  const hasSubjectErrors = () => {
-    return subject.length > 0 && subject.length < 5;
+  const errores = {
+    asunto: asunto.trim().length < 5 ? "Escribe un asunto de al menos 5 caracteres" : undefined,
+    mensaje: mensaje.trim().length < 10 ? "Cuéntanos un poco más (al menos 10 caracteres)" : undefined,
   };
 
-  const hasMessageErrors = () => {
-    return message.length > 0 && message.length < 10;
-  };
-
-  const handleSubmit = async () => {
-    if (!subject || !message || hasSubjectErrors() || hasMessageErrors()) {
+  const enviar = async () => {
+    setIntentado(true);
+    if (errores.asunto || errores.mensaje) {
+      hapticFeedback.warning();
       return;
     }
-
-    setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
-      Alert.alert(
-        "Mensaje Enviado",
-        "Gracias por contactarnos. Te responderemos pronto.",
-        [{ text: "OK", onPress: () => navigation.goBack() }],
-      );
-    }, 1500);
+    setEnviando(true);
+    try {
+      const r = await api.post("/api/support", {
+        asunto: (tema && tema !== "Otro" ? `[${tema}] ` : "") + asunto.trim(),
+        mensaje: mensaje.trim(),
+        id_transaccion: idTx,
+      });
+      if (r.data.status !== "success") throw new Error(r.data.message);
+      hapticFeedback.success();
+      await avisar({
+        tipo: "exito",
+        titulo: "Recibimos tu mensaje",
+        mensaje: `${r.data.id_ticket ? `Tu número de caso es ${r.data.id_ticket}. ` : ""}Te responderemos a tu correo lo antes posible.`,
+      });
+      navigation.goBack();
+    } catch (e: any) {
+      hapticFeedback.error();
+      avisar({ tipo: "error", titulo: "No se pudo enviar", mensaje: e?.response?.data?.message || "Revisa tu conexión e inténtalo de nuevo." });
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
-        />
-        <Text style={styles.headerTitle}>Crear Ticket</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView style={styles.content}>
-        <Text style={styles.label}>Asunto</Text>
-        <TextInput
-          mode="outlined"
-          value={subject}
-          onChangeText={setSubject}
-          placeholder="Ej. Problema con transferencia"
-          error={hasSubjectErrors()}
-          style={styles.input}
-        />
-        <HelperText type="error" visible={hasSubjectErrors()}>
-          El asunto es muy corto.
-        </HelperText>
-
-        <Text style={styles.label}>Mensaje</Text>
-        <TextInput
-          mode="outlined"
-          value={message}
-          onChangeText={setMessage}
-          placeholder="Describe tu problema..."
-          multiline
-          numberOfLines={6}
-          error={hasMessageErrors()}
-          style={styles.input}
-        />
-        <HelperText type="error" visible={hasMessageErrors()}>
-          Por favor detalla más tu problema.
-        </HelperText>
-
-        <Button
-          mode="contained"
-          onPress={handleSubmit}
-          loading={loading}
-          disabled={loading || !subject || !message}
-          style={styles.button}
-          textColor={colors.onSecondary}
-        >
-          Enviar Ticket
-        </Button>
-      </ScrollView>
-    </View>
+    <Pantalla
+      encabezado={<EncabezadoApp titulo="Escribir a soporte" subtitulo="Te respondemos en tu correo" onAtras={() => navigation.goBack()} />}
+      pie={<BotonDegradado texto="Enviar mensaje" icono="send-outline" onPress={enviar} cargando={enviando} />}
+    >
+      {idTx ? (
+        <Aparece>
+          <View style={estilos.enlace}>
+            <Ionicons name="link-outline" size={18} color={colors.primary} />
+            <Text style={estilos.textoEnlace}>Sobre la operación #{idTx}</Text>
+          </View>
+        </Aparece>
+      ) : null}
+      <Aparece indice={1}>
+        <TituloSeccion titulo="Tema" />
+        <Chips opciones={TEMAS} valor={tema} onCambiar={setTema} />
+      </Aparece>
+      <Aparece indice={2}>
+        <Hoja relleno={espacios.xl}>
+          <Campo
+            etiqueta="Asunto"
+            icono="create-outline"
+            placeholder="Ej. No me llegó una transferencia"
+            value={asunto}
+            onChangeText={setAsunto}
+            maxLength={100}
+            error={intentado && errores.asunto}
+          />
+          <Campo
+            etiqueta="Mensaje"
+            icono="chatbox-ellipses-outline"
+            placeholder="Cuéntanos qué pasó, cuándo y el monto"
+            value={mensaje}
+            onChangeText={setMensaje}
+            multiline
+            maxLength={2000}
+            style={estilos.mensaje}
+            error={intentado && errores.mensaje}
+          />
+          <Text style={estilos.contador}>{mensaje.length}/2000</Text>
+        </Hoja>
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    padding: 20,
-  },
-  label: {
-    fontSize: 16,
-    marginBottom: 5,
-    color: colors.text,
-    fontWeight: "600",
-  },
-  input: {
-    backgroundColor: "white",
-  },
-  button: {
-    marginTop: 20,
-    backgroundColor: colors.secondary,
-    paddingVertical: 6,
-  },
+const estilos = StyleSheet.create({
+  enlace: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#EDE9FE", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  textoEnlace: { color: colors.primary, fontWeight: "700", fontSize: 13.5 },
+  mensaje: { minHeight: 100, textAlignVertical: "top", paddingTop: 10 },
+  contador: { alignSelf: "flex-end", fontSize: 12, color: neutros.gris },
 });
 
 export default PantallaTicketSoporte;
