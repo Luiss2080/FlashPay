@@ -7,6 +7,7 @@ import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { fechaHora } from "../../utils/formato";
 import { espacios, neutros } from "../../ui/tokens";
+import { vacios } from "../../ui/imagenes";
 import { Aparece, Aviso, CargandoLista, EncabezadoApp, Hoja, Pantalla, Pulsa } from "../../components/ui";
 
 type Icono = keyof typeof Ionicons.glyphMap;
@@ -62,7 +63,7 @@ const PantallaNotificaciones = () => {
       ) : error ? (
         <Aviso icono="cloud-offline-outline" mensaje="No pudimos cargar tus notificaciones." accion="Reintentar" onAccion={() => { setCargando(true); cargar(); }} />
       ) : lista.length === 0 ? (
-        <Aviso icono="notifications-off-outline" mensaje="No tienes notificaciones por ahora." />
+        <Aviso imagen={vacios.notificaciones} icono="notifications-off-outline" mensaje="No tienes notificaciones por ahora." />
       ) : (
         <Aparece>
           <Hoja relleno={espacios.s}>
