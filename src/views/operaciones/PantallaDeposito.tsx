@@ -279,12 +279,10 @@ const PantallaDeposito = () => {
           {/* AGENT MAP MOCK */}
           {method === "agent" && (
             <View style={styles.agentContainer}>
-              <Image
-                source={{
-                  uri: "https://developers.google.com/static/maps/documentation/android-sdk/images/google_map_minimal.png",
-                }}
-                style={styles.mockMap}
-              />
+              {/* Vista previa sin mapa real: no depende de imágenes de terceros. */}
+              <View style={[styles.mockMap, styles.mapaLocal]} accessibilityLabel="Mapa de agentes cercanos">
+                <Ionicons name="map-outline" size={48} color={colors.primary} />
+              </View>
               <Text style={styles.mapLabel}>
                 Mostrando agentes FlashPay cercanos
               </Text>
@@ -487,6 +485,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginBottom: 20,
     position: "relative",
+  },
+  mapaLocal: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#EDE9FE",
   },
   mockMap: {
     width: "100%",
