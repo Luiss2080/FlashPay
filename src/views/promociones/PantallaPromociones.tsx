@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Image, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -7,6 +7,7 @@ import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { degradados, espacios, neutros, radios } from "../../ui/tokens";
+import { imagenPromo, vacios } from "../../ui/imagenes";
 import {
   Aparece,
   Aviso,
@@ -20,7 +21,7 @@ import {
 
 type Icono = keyof typeof Ionicons.glyphMap;
 
-/** Ícono según el tema de la promoción. Las fotos remotas de la base no se usan. */
+/** Ícono para promociones sin imagen propia. Las fotos remotas de la base no se usan. */
 function iconoPromo(texto: string): Icono {
   const t = texto.toLowerCase();
   if (/cine|pel[ií]cula/.test(t)) return "film-outline";
@@ -88,35 +89,63 @@ const PantallaPromociones = () => {
       {cargando ? (
         <CargandoLista filas={4} />
       ) : error ? (
-        <Aviso icono="cloud-offline-outline" mensaje="No pudimos cargar las promociones." accion="Reintentar" onAccion={() => { setCargando(true); cargar(); }} />
+        <Aviso
+          icono="cloud-offline-outline"
+          mensaje="No pudimos cargar las promociones."
+          accion="Reintentar"
+          onAccion={() => {
+            setCargando(true);
+            cargar();
+          }}
+        />
       ) : promos.length === 0 ? (
-        <Aviso icono="gift-outline" mensaje="Por ahora no hay promociones. Vuelve pronto." />
+        <Aviso
+          imagen={vacios.promociones}
+          icono="gift-outline"
+          mensaje="Por ahora no hay promociones. Vuelve pronto."
+        />
       ) : (
-        promos.map((p, i) => (
-          <Aparece key={p.id_promo ?? i} indice={i}>
-            <Pulsa accessibilityLabel={`${p.titulo}. ${p.descuento || ""}. Ver detalle`} onPress={() => abrir(p)} style={estilos.tarjeta}>
-              <View style={estilos.banda}>
-                <FondoDegradado colores={i % 2 ? degradados.acento : degradados.boton} id={`promo-${i}`} />
-                <Ionicons name={iconoPromo(`${p.titulo} ${p.descripcion}`)} size={44} color={i % 2 ? colors.onSecondary : "#FFFFFF"} />
-                {p.descuento ? (
-                  <View style={estilos.insignia}>
-                    <Text style={estilos.textoInsignia}>{p.descuento}</Text>
+        promos.map((p, i) => {
+          const imagen = imagenPromo(`${p.titulo} ${p.descripcion}`);
+          return (
+            <Aparece key={p.id_promo ?? i} indice={i}>
+              <Pulsa
+                accessibilityLabel={`${p.titulo}. ${p.descuento || ""}. Ver detalle`}
+                onPress={() => abrir(p)}
+                style={estilos.tarjeta}
+              >
+                {imagen ? (
+                  // La imagen (1000 × 500) ya trae el beneficio dibujado.
+                  <Image source={imagen} style={estilos.imagen} resizeMode="cover" accessibilityIgnoresInvertColors />
+                ) : (
+                  <View style={estilos.banda}>
+                    <FondoDegradado colores={i % 2 ? degradados.acento : degradados.boton} id={`promo-${i}`} />
+                    <Ionicons
+                      name={iconoPromo(`${p.titulo} ${p.descripcion}`)}
+                      size={44}
+                      color={i % 2 ? colors.onSecondary : "#FFFFFF"}
+                    />
+                    {p.descuento ? (
+                      <View style={estilos.insignia}>
+                        <Text style={estilos.textoInsignia}>{p.descuento}</Text>
+                      </View>
+                    ) : null}
                   </View>
-                ) : null}
-              </View>
-              <View style={estilos.cuerpo}>
-                <Text style={estilos.titulo}>{p.titulo}</Text>
-                <Text style={estilos.descripcion} numberOfLines={2}>
-                  {p.descripcion}
-                </Text>
-                <View style={estilos.verMas}>
-                  <Text style={estilos.textoVerMas}>Ver detalle</Text>
-                  <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+                )}
+                <View style={estilos.cuerpo}>
+                  <Text style={estilos.titulo}>{p.titulo}</Text>
+                  <Text style={estilos.descripcion} numberOfLines={2}>
+                    {p.descripcion}
+                  </Text>
+                  <View style={estilos.verMas}>
+                    <Text style={estilos.textoVerMas}>Ver detalle</Text>
+                    <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+                  </View>
                 </View>
-              </View>
-            </Pulsa>
-          </Aparece>
-        ))
+              </Pulsa>
+            </Aparece>
+          );
+        })
       )}
     </Pantalla>
   );
@@ -124,6 +153,7 @@ const PantallaPromociones = () => {
 
 const estilos = StyleSheet.create({
   tarjeta: { backgroundColor: neutros.blanco, borderRadius: radios.tarjeta, overflow: "hidden" },
+  imagen: { width: "100%", aspectRatio: 2 },
   banda: { height: 110, alignItems: "center", justifyContent: "center" },
   insignia: {
     position: "absolute",
