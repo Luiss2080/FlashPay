@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Dimensions, Image, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import { hapticFeedback } from "../../utils/haptics";
 import { soles } from "../../utils/formato";
 import { leerQRCobro } from "../../utils/qr";
 import { espacios, neutros } from "../../ui/tokens";
+import { ilustraciones } from "../../ui/imagenes";
 import {
   AccesoRapido,
   Aparece,
@@ -138,10 +139,8 @@ const PantallaEscanearQR = () => {
         </Text>
         <Text style={estilos.subtitulo}>Apunta al código de cobro de FlashPay</Text>
         <View style={estilos.marco} accessibilityLabel="Zona de lectura del código">
-          <View style={[estilos.esquina, estilos.arribaIzq]} />
-          <View style={[estilos.esquina, estilos.arribaDer]} />
-          <View style={[estilos.esquina, estilos.abajoIzq]} />
-          <View style={[estilos.esquina, estilos.abajoDer]} />
+          {/* Marco de marca (PNG transparente con esquinas en degradado y rayo). */}
+          <Image source={ilustraciones.marcoQr} style={StyleSheet.absoluteFill} resizeMode="contain" />
           {procesando ? <ActivityIndicator size="large" color="#FFFFFF" /> : null}
         </View>
         <View style={estilos.acciones}>
@@ -166,7 +165,6 @@ const PantallaEscanearQR = () => {
   );
 };
 
-const ESQUINA = 34;
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: "#000" },
   centro: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: neutros.fondoClaro },
@@ -175,11 +173,6 @@ const estilos = StyleSheet.create({
   titulo: { color: "#FFFFFF", fontSize: 22, fontWeight: "800" },
   subtitulo: { color: "rgba(255,255,255,0.88)", fontSize: 14.5, marginTop: 4 },
   marco: { width: LADO, height: LADO, marginTop: 48, alignItems: "center", justifyContent: "center" },
-  esquina: { position: "absolute", width: ESQUINA, height: ESQUINA, borderColor: colors.secondary },
-  arribaIzq: { top: 0, left: 0, borderTopWidth: 5, borderLeftWidth: 5, borderTopLeftRadius: 18 },
-  arribaDer: { top: 0, right: 0, borderTopWidth: 5, borderRightWidth: 5, borderTopRightRadius: 18 },
-  abajoIzq: { bottom: 0, left: 0, borderBottomWidth: 5, borderLeftWidth: 5, borderBottomLeftRadius: 18 },
-  abajoDer: { bottom: 0, right: 0, borderBottomWidth: 5, borderRightWidth: 5, borderBottomRightRadius: 18 },
   acciones: { flexDirection: "row", alignItems: "center", gap: espacios.l, marginTop: 40 },
   botonRedondo: {
     width: 56,
