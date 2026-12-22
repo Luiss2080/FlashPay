@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { pool } from "../config/db";
 import { RowDataPacket } from "mysql2";
 import { hashPassword, signToken, verifyPassword } from "../utils/auth";
+import { passwordProblem } from "../utils/passwordRules";
 
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body ?? {};
@@ -104,9 +105,7 @@ export const register = async (req: Request, res: Response) => {
         ? "El celular debe tener 9 dígitos y empezar con 9"
         : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 100
           ? "Escribe un correo válido"
-          : password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/\d/.test(password)
-            ? "La contraseña debe tener al menos 8 caracteres, con letras y números"
-            : null;
+          : passwordProblem(password)?.replace("contraseña nueva", "contraseña") ?? null;
   if (error) {
     res.status(400).json({ status: "error", message: error });
     return;
