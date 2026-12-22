@@ -20,6 +20,7 @@ import PantallaTicketSoporte from "../views/soporte/PantallaTicketSoporte";
 import PantallaFavoritos from "../views/contactos/PantallaFavoritos";
 import PantallaEditarPerfil from "../views/perfil/PantallaEditarPerfil";
 import PantallaSeguridad from "../views/perfil/PantallaSeguridad";
+import PantallaCambiarClave from "../views/perfil/PantallaCambiarClave";
 import PantallaCobrar from "../views/operaciones/PantallaCobrar";
 import PantallaTerminos from "../views/perfil/PantallaTerminos";
 import PantallaDetalleTransaccion from "../views/inicio/PantallaDetalleTransaccion";
@@ -122,6 +123,11 @@ const AppNavigator = () => {
         <Stack.Screen
           name="ProfileEdit"
           component={PantallaEditarPerfil}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ChangePassword"
+          component={PantallaCambiarClave}
           options={{ headerShown: false }}
         />
         <Stack.Screen
