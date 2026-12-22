@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Image, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -17,6 +17,7 @@ import {
   Pantalla,
   Pulsa,
   useDialogos,
+  ImagenAncha,
 } from "../../components/ui";
 
 type Icono = keyof typeof Ionicons.glyphMap;
@@ -116,7 +117,7 @@ const PantallaPromociones = () => {
               >
                 {imagen ? (
                   // La imagen (1000 × 500) ya trae el beneficio dibujado.
-                  <Image source={imagen} style={estilos.imagen} resizeMode="cover" accessibilityIgnoresInvertColors />
+                  <ImagenAncha source={imagen} proporcion={2} accessibilityIgnoresInvertColors />
                 ) : (
                   <View style={estilos.banda}>
                     <FondoDegradado colores={i % 2 ? degradados.acento : degradados.boton} id={`promo-${i}`} />
@@ -153,7 +154,6 @@ const PantallaPromociones = () => {
 
 const estilos = StyleSheet.create({
   tarjeta: { backgroundColor: neutros.blanco, borderRadius: radios.tarjeta, overflow: "hidden" },
-  imagen: { width: "100%", aspectRatio: 2 },
   banda: { height: 110, alignItems: "center", justifyContent: "center" },
   insignia: {
     position: "absolute",
