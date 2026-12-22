@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ImageBackground, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,6 +23,7 @@ import {
   Pantalla,
   Pulsa,
   TituloSeccion,
+  ImagenFondo,
 } from "../../components/ui";
 
 const SOLAPE = 64;
@@ -170,13 +171,8 @@ const PantallaInicio = () => {
       {/* Saldo */}
       <Aparece>
         {/* Tarjeta FlashPay (imagen): chip arriba a la izquierda, marca abajo a la derecha. */}
-        <ImageBackground
-          source={tarjetas.flashpay}
-          resizeMode="stretch"
-          style={estilos.saldo}
-          imageStyle={{ borderRadius: radios.tarjeta }}
-          accessibilityIgnoresInvertColors
-        >
+        <View style={[estilos.saldo, { overflow: "hidden" }]}>
+          <ImagenFondo source={tarjetas.flashpay} resizeMode="stretch" accessibilityIgnoresInvertColors />
           <View style={estilos.saldoArriba}>
             <Pulsa
               accessibilityLabel="Pagar con QR"
@@ -212,7 +208,7 @@ const PantallaInicio = () => {
               onPress={toggleBalance}
             />
           </View>
-        </ImageBackground>
+        </View>
       </Aparece>
 
       {errorCarga ? (
