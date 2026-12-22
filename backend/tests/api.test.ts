@@ -248,3 +248,30 @@ describe("POST /api/user/password", () => {
     expect(query).not.toHaveBeenCalled();
   });
 });
+
+describe("/api/contacts", () => {
+  const auth = () => `Bearer ${signToken(7)}`;
+
+  it("saving a contact without alias keeps the alias it already had", async () => {
+    query.mockImplementation(async (sql: string) => {
+      if (/SELECT id_usuario, nombre FROM Usuarios/.test(sql)) return [[{ id_usuario: 9, nombre: "Beto" }]];
+      return [{}];
+    });
+    const res = await request(app).post("/api/contacts").set("Authorization", auth()).send({ contact_phone: "987654321" });
+    expect(res.status).toBe(200);
+    const insert = query.mock.calls.find(([sql]) => /INSERT INTO Contactos/.test(sql));
+    expect(insert?.[0]).toMatch(/UPDATE alias = alias/);
+    expect(insert?.[1]).toEqual([7, 9, "Beto"]);
+  });
+
+  it("deletes only a contact of the logged-in user", async () => {
+    query.mockResolvedValueOnce([{ affectedRows: 1 }]);
+    const ok = await request(app).delete("/api/contacts/3").set("Authorization", auth());
+    expect(ok.status).toBe(200);
+    expect(query.mock.calls[0][1]).toEqual([3, 7]);
+
+    query.mockResolvedValueOnce([{ affectedRows: 0 }]);
+    const ajeno = await request(app).delete("/api/contacts/4").set("Authorization", auth());
+    expect(ajeno.status).toBe(404);
+  });
+});

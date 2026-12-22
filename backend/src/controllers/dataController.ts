@@ -68,13 +68,16 @@ export const addContact = async (req: Request, res: Response) => {
       return;
     }
 
-    const finalAlias = alias || contactUser.nombre;
+    const aliasNuevo = typeof alias === "string" ? alias.trim().slice(0, 60) : "";
 
+    // Sin alias (p. ej., al guardar tras una transferencia) se conserva el que ya tenía.
     await pool.query(
       `
         INSERT INTO Contactos (id_usuario, id_usuario_contacto, alias) VALUES (?, ?, ?)
-        ON DUPLICATE KEY UPDATE alias = ?`,
-      [user_id, contactUser.id_usuario, finalAlias, finalAlias],
+        ON DUPLICATE KEY UPDATE alias = ${aliasNuevo ? "?" : "alias"}`,
+      aliasNuevo
+        ? [user_id, contactUser.id_usuario, aliasNuevo, aliasNuevo]
+        : [user_id, contactUser.id_usuario, contactUser.nombre],
     );
 
     res.json({ status: "success", message: "Contacto agregado" });
@@ -82,6 +85,24 @@ export const addContact = async (req: Request, res: Response) => {
     res
       .status(500)
       .json({ status: "error", message: "Error al agregar contacto" });
+  }
+};
+
+export const deleteContact = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ status: "error", message: "Contacto inválido" });
+    return;
+  }
+  try {
+    const [r]: any = await pool.query("DELETE FROM Contactos WHERE id_contacto = ? AND id_usuario = ?", [id, uid(req)]);
+    if (!r?.affectedRows) {
+      res.status(404).json({ status: "error", message: "No encontramos ese contacto" });
+      return;
+    }
+    res.json({ status: "success", message: "Contacto eliminado" });
+  } catch (error) {
+    res.status(500).json({ status: "error", message: "Error al eliminar contacto" });
   }
 };
 

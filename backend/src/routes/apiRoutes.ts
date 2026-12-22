@@ -10,6 +10,7 @@ import {
   getServices,
   getContacts,
   addContact,
+  deleteContact,
   getNotifications,
   resolveQR,
 } from "../controllers/dataController";
@@ -35,6 +36,7 @@ router.post("/services", payService); // POST to pay
 router.get("/services", getServices); // GET list
 router.get("/contacts", getContacts);
 router.post("/contacts", addContact);
+router.delete("/contacts/:id", deleteContact);
 router.get("/notifications", getNotifications);
 router.get("/resolve-qr", resolveQR);
 
