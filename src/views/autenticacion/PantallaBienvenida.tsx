@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Animated, FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Animated, FlatList, Image, ImageSourcePropType, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,13 +7,14 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { colors } from "../../utils/theme";
 import { degradados, espacios } from "../../ui/tokens";
-import { BotonDegradado, FondoDegradado, IconoMarca, Pulsa } from "../../components/ui";
+import { BotonDegradado, FondoDegradado, Pulsa } from "../../components/ui";
+import { ilustraciones } from "../../ui/imagenes";
 
-const DIAPOSITIVAS: { id: string; titulo: string; texto: string; icono: keyof typeof Ionicons.glyphMap }[] = [
-  { id: "1", titulo: "Envía dinero al instante", texto: "A tus amigos y familia en segundos, solo con su número de celular.", icono: "paper-plane" },
-  { id: "2", titulo: "Paga y recarga sin colas", texto: "Luz, agua, internet y recargas de celular desde donde estés.", icono: "flash" },
-  { id: "3", titulo: "Cobra con tu QR", texto: "Muestra tu código y recibe pagos al momento, con o sin monto fijo.", icono: "qr-code" },
-  { id: "4", titulo: "Tu dinero, protegido", texto: "Contraseña segura, ingreso con huella y avisos de cada movimiento.", icono: "shield-checkmark" },
+const DIAPOSITIVAS: { id: string; titulo: string; texto: string; imagen: ImageSourcePropType; icono?: keyof typeof Ionicons.glyphMap }[] = [
+  { id: "1", titulo: "Envía dinero al instante", texto: "A tus amigos y familia en segundos, solo con su número de celular.", imagen: ilustraciones.bienvenidaEnviar },
+  { id: "2", titulo: "Paga y recarga sin colas", texto: "Luz, agua, internet y recargas de celular desde donde estés.", imagen: ilustraciones.bienvenidaServicios },
+  { id: "3", titulo: "Cobra con tu QR", texto: "Muestra tu código y recibe pagos al momento, con o sin monto fijo.", imagen: ilustraciones.marcoQr, icono: "qr-code" },
+  { id: "4", titulo: "Tu dinero, protegido", texto: "Contraseña segura, ingreso con huella y avisos de cada movimiento.", imagen: ilustraciones.bienvenidaSeguridad },
 ];
 
 /** Presentación de la app la primera vez (o desde Personalización). */
@@ -61,8 +62,11 @@ const PantallaBienvenida = () => {
         onMomentumScrollEnd={(e) => setActual(Math.round(e.nativeEvent.contentOffset.x / width))}
         renderItem={({ item }) => (
           <View style={[estilos.diapositiva, { width }]} accessible accessibilityLabel={`${item.titulo}. ${item.texto}`}>
-            {/* Las ilustraciones de docs/IMAGENES-CODEX.md reemplazarán al ícono cuando existan. */}
-            <IconoMarca icono={item.icono} tamano={Math.round(Math.min(width, 420) * 0.42)} variante="acento" />
+            <View style={[estilos.ilustracion, { width: Math.round(Math.min(width, 420) * 0.7) }]}>
+              <Image source={item.imagen} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityIgnoresInvertColors />
+              {/* El marco QR viene vacío: se dibuja el código en el centro. */}
+              {item.icono ? <Ionicons name={item.icono} size={Math.round(Math.min(width, 420) * 0.3)} color="#FFFFFF" /> : null}
+            </View>
             <Text style={estilos.titulo}>{item.titulo}</Text>
             <Text style={estilos.texto}>{item.texto}</Text>
           </View>
@@ -104,7 +108,8 @@ const estilos = StyleSheet.create({
   saltar: { minHeight: 48, minWidth: 48, justifyContent: "center", alignItems: "flex-end" },
   textoSaltar: { color: "rgba(255,255,255,0.9)", fontWeight: "700", fontSize: 15 },
   diapositiva: { alignItems: "center", justifyContent: "center", paddingHorizontal: 36 },
-  titulo: { marginTop: 44, fontSize: 26, fontWeight: "800", color: "#FFFFFF", textAlign: "center" },
+  ilustracion: { aspectRatio: 1, alignItems: "center", justifyContent: "center", borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)" },
+  titulo: { marginTop: 36, fontSize: 26, fontWeight: "800", color: "#FFFFFF", textAlign: "center" },
   texto: { marginTop: espacios.m, fontSize: 16, color: "rgba(255,255,255,0.88)", textAlign: "center", lineHeight: 23 },
   pie: { paddingHorizontal: espacios.xl, gap: espacios.xl },
   puntos: { flexDirection: "row", justifyContent: "center", gap: 14 },
