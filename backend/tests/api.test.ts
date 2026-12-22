@@ -287,3 +287,24 @@ describe("POST /api/user/update", () => {
     expect(res.body.message).toMatch(/ya está en uso/);
   });
 });
+
+describe("POST /api/support", () => {
+  const auth = () => `Bearer ${signToken(7)}`;
+
+  it("saves the ticket for the logged-in user and returns its id", async () => {
+    query.mockResolvedValueOnce([{ insertId: 12 }]);
+    const res = await request(app)
+      .post("/api/support")
+      .set("Authorization", auth())
+      .send({ asunto: "Transferencia", mensaje: "No me llegó el dinero enviado", id_transaccion: 40 });
+    expect(res.status).toBe(200);
+    expect(res.body.id_ticket).toBe(12);
+    expect(query.mock.calls[0][1]).toEqual([7, "Transferencia", "No me llegó el dinero enviado", 40]);
+  });
+
+  it("rejects a subject or message that is too short", async () => {
+    const res = await request(app).post("/api/support").set("Authorization", auth()).send({ asunto: "Hola", mensaje: "corto" });
+    expect(res.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+});

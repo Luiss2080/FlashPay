@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getHomeData } from "../controllers/homeController";
+import { createTicket } from "../controllers/supportController";
 import {
   transfer,
   topup,
@@ -57,6 +58,7 @@ router.post("/user/limits", setLimits);
 // Promos
 // Promos
 router.get("/promos", getPromos);
+router.post("/support", createTicket);
 
 // Metas
 import {
