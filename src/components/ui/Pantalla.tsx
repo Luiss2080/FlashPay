@@ -1,0 +1,54 @@
+import React from "react";
+import { RefreshControlProps, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { espacios, neutros } from "../../ui/tokens";
+
+type Props = {
+  /** La cabecera (normalmente un EncabezadoApp). */
+  encabezado: React.ReactNode;
+  children: React.ReactNode;
+  /** Cuánto sube el contenido sobre la cabecera; igual al `solape` del EncabezadoApp. */
+  solape?: number;
+  refreshControl?: React.ReactElement<RefreshControlProps>;
+  /** Zona fija abajo (por ejemplo el botón Guardar). */
+  pie?: React.ReactNode;
+  /** Deja espacio para la barra inferior de pestañas. */
+  conBarraInferior?: boolean;
+};
+
+/** Marco común: fondo claro, cabecera de marca y contenido que se monta encima con scroll. */
+export function Pantalla({ encabezado, children, solape = 28, refreshControl, pie, conBarraInferior }: Props) {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <View style={estilos.raiz}>
+      {encabezado}
+      <ScrollView
+        style={[estilos.scroll, { marginTop: -solape }]}
+        contentContainerStyle={[
+          estilos.contenido,
+          { paddingBottom: (conBarraInferior ? 96 : espacios.xxl) + (pie ? 0 : bottom) },
+        ]}
+        refreshControl={refreshControl}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
+      {pie ? <View style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>{pie}</View> : null}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
+  scroll: { flex: 1 },
+  contenido: { paddingHorizontal: espacios.xl, gap: espacios.xl },
+  pie: {
+    paddingHorizontal: espacios.xl,
+    paddingTop: espacios.m,
+    backgroundColor: neutros.blanco,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+  },
+});
