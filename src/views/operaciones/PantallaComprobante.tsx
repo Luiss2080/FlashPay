@@ -1,266 +1,153 @@
-import React, { useRef } from "react";
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Share,
-  Platform,
-  Alert,
-  TouchableOpacity,
-  ImageBackground,
-} from "react-native";
-import { Text, Button, Card } from "react-native-paper";
+import React, { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { colors } from "../../utils/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { captureRef } from "react-native-view-shot";
-import * as Sharing from "expo-sharing"; // Use * as Sharing to avoid default export issues
 
-interface ComprobanteParams {
+import { colors } from "../../utils/theme";
+import { compartirComprobantePdf } from "../../utils/comprobante";
+import { soles } from "../../utils/formato";
+import { degradados, espacios, neutros, radios } from "../../ui/tokens";
+import {
+  Aparece,
+  BotonDegradado,
+  FilaDato,
+  FondoDegradado,
+  Hoja,
+  Pantalla,
+  Pulsa,
+  useDialogos,
+} from "../../components/ui";
+
+/** Datos que reciben esta pantalla las operaciones al terminar bien. */
+export type ParamsComprobante = {
   amount: number;
-  date: string;
-  transactionId: string;
-  recipient: string;
+  date?: string;
+  transactionId?: string | number;
+  recipient?: string;
   serviceName?: string;
-  type: "DEPOSITO" | "SERVICIO" | "RECARGA" | "TRANSFERENCIA";
-  status: "EXITOSO" | "PENDIENTE";
-}
+  /** Texto del tipo: «Transferencia», «Recarga», «Pago de servicio», «Depósito»… */
+  type?: string;
+  status?: "EXITOSO" | "PENDIENTE";
+  /** Detalle extra, por ejemplo el código de pago del depósito. */
+  detail?: string;
+};
 
+const TITULOS: Record<string, string> = {
+  TRANSFERENCIA: "Transferencia",
+  RECARGA: "Recarga de celular",
+  SERVICIO: "Pago de servicio",
+  "PAGO SERVICIO": "Pago de servicio",
+  DEPOSITO: "Depósito",
+};
+
+/** Resultado de una operación: éxito, datos y comprobante en PDF. */
 const PantallaComprobante = () => {
   const navigation = useNavigation<any>();
-  const route = useRoute();
-  const params = route.params as ComprobanteParams;
-  const viewRef = useRef(null);
+  const route = useRoute<any>();
+  const { avisar } = useDialogos();
+  const p: ParamsComprobante = route.params || { amount: 0 };
+  const [compartiendo, setCompartiendo] = useState(false);
 
-  const {
-    amount = 0.0,
-    date = new Date().toLocaleString(),
-    transactionId = "TX-000000",
-    recipient = "Usuario",
-    serviceName = "",
-    type = "OPERACIÓN",
-    status = "EXITOSO",
-  } = params || {};
+  const pendiente = p.status === "PENDIENTE";
+  const tipo = TITULOS[String(p.type || "").toUpperCase()] || p.type || "Operación";
+  const monto = soles(p.amount);
+  const filas = [
+    { etiqueta: "Operación", valor: tipo },
+    { etiqueta: "Para", valor: p.recipient || "" },
+    { etiqueta: "Servicio", valor: p.serviceName && p.serviceName !== p.recipient ? p.serviceName : "" },
+    { etiqueta: "Fecha y hora", valor: p.date || new Date().toLocaleString("es-PE") },
+    { etiqueta: "N.º de operación", valor: p.transactionId ? String(p.transactionId) : "" },
+    { etiqueta: "Detalle", valor: p.detail || "" },
+  ].filter((f) => f.valor);
 
-  const handleShare = async () => {
+  const compartir = async () => {
+    setCompartiendo(true);
     try {
-      const uri = await captureRef(viewRef, {
-        format: "png",
-        quality: 0.8,
-      });
-
-      if (Platform.OS === "web") {
-        Alert.alert(
-          "Compartir",
-          "La función de compartir no está disponible en web.",
-        );
-        return;
-      }
-
-      await Sharing.shareAsync(uri);
-    } catch (error) {
-      console.error("Error sharing receipt:", error);
-      Alert.alert("Error", "No se pudo compartir el comprobante");
+      await compartirComprobantePdf({ titulo: `Comprobante · ${tipo}`, monto, filas });
+    } catch {
+      avisar({ tipo: "error", titulo: "No se pudo compartir", mensaje: "Inténtalo de nuevo en un momento." });
+    } finally {
+      setCompartiendo(false);
     }
   };
 
-  const handleClose = () => {
-    navigation.navigate("Home", { screen: "Inicio" });
-  };
+  const alInicio = () => navigation.navigate("Home", { screen: "Inicio" });
 
   return (
-    <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View ref={viewRef} style={styles.receiptContainer} collapsable={false}>
-          <View style={styles.successIconHeader}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="checkmark" size={50} color="white" />
+    <Pantalla
+      solape={40}
+      encabezado={
+        <View style={estilos.cabecera}>
+          <FondoDegradado colores={degradados.boton} id="comprobante-cabecera" />
+          <Aparece style={estilos.centro}>
+            <View style={estilos.circulo}>
+              <Ionicons name={pendiente ? "time" : "checkmark"} size={44} color={colors.onSecondary} />
             </View>
-          </View>
-
-          <Text style={styles.statusText}>
-            ¡{type} {status}!
-          </Text>
-          <Text style={styles.dateText}>{date}</Text>
-
-          <View style={styles.amountContainer}>
-            <Text style={styles.currency}>S/</Text>
-            <Text style={styles.amount}>{Number(amount).toFixed(2)}</Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Destino / Servicio</Text>
-            <Text style={styles.detailValue}>{serviceName || recipient}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>N° de Operación</Text>
-            <Text style={styles.detailValue}>{transactionId}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Origen</Text>
-            <Text style={styles.detailValue}>Mi Billetera FlashPay</Text>
-          </View>
-
-          <View style={styles.footer}>
-            <ImageBackground
-              source={require("../../../assets/icon.png")} // Make sure this exists or use a fallback
-              style={styles.logoWatermark}
-              imageStyle={{ opacity: 0.1 }}
-            />
-            <Text style={styles.footerText}>FlashPay</Text>
-          </View>
+            <Text style={estilos.titulo} accessibilityRole="header">
+              {pendiente ? "Operación en proceso" : "¡Listo!"}
+            </Text>
+            <Text style={estilos.subtitulo}>{pendiente ? "Te avisaremos cuando se confirme." : `${tipo} realizada con éxito`}</Text>
+          </Aparece>
         </View>
-      </ScrollView>
-
-      <View style={styles.actionButtons}>
-        <Button
-          mode="contained"
-          onPress={handleShare}
-          style={styles.shareButton}
-          icon="share-variant"
-        >
-          Compartir Comprobante
-        </Button>
-        <Button
-          mode="outlined"
-          onPress={handleClose}
-          style={styles.closeButton}
-          textColor={colors.primary}
-        >
-          Volver al Inicio
-        </Button>
-      </View>
-    </View>
+      }
+    >
+      <Aparece indice={1}>
+        <Hoja relleno={espacios.xl}>
+          <Text style={estilos.etiquetaMonto}>Monto</Text>
+          <Text style={estilos.monto}>{monto}</Text>
+          {filas.map((f, i) => (
+            <FilaDato key={f.etiqueta} etiqueta={f.etiqueta} valor={f.valor} separador={i < filas.length - 1} />
+          ))}
+        </Hoja>
+      </Aparece>
+      <Aparece indice={2}>
+        <BotonDegradado texto="Compartir comprobante" icono="share-social-outline" onPress={compartir} cargando={compartiendo} />
+      </Aparece>
+      <Aparece indice={3}>
+        <Pulsa accessibilityLabel="Volver al inicio" onPress={alInicio} style={estilos.secundario}>
+          <Ionicons name="home-outline" size={20} color={colors.primary} />
+          <Text style={estilos.textoSecundario}>Volver al inicio</Text>
+        </Pulsa>
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F5F7FA",
+const estilos = StyleSheet.create({
+  cabecera: {
+    paddingTop: 72,
+    paddingBottom: 72,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    overflow: "hidden",
   },
-  scrollContent: {
-    padding: 20,
-    paddingTop: 40,
+  centro: { alignItems: "center" },
+  circulo: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: colors.secondary,
     alignItems: "center",
-  },
-  receiptContainer: {
-    backgroundColor: "white",
-    width: "100%",
-    borderRadius: 20,
-    padding: 25,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 5,
-    marginBottom: 20,
-  },
-  successIconHeader: {
-    marginBottom: 15,
-  },
-  iconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#4CAF50", // Success Green
     justifyContent: "center",
-    alignItems: "center",
+    borderWidth: 4,
+    borderColor: "rgba(255,255,255,0.6)",
   },
-  statusText: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: colors.textDark,
-    marginBottom: 5,
-    textAlign: "center",
-  },
-  dateText: {
-    fontSize: 14,
-    color: "#888",
-    marginBottom: 20,
-  },
-  amountContainer: {
+  titulo: { marginTop: espacios.m, color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  subtitulo: { marginTop: 4, color: "rgba(255,255,255,0.88)", fontSize: 14.5 },
+  etiquetaMonto: { fontSize: 13, color: neutros.gris, textAlign: "center" },
+  monto: { fontSize: 34, fontWeight: "800", color: neutros.tinta, textAlign: "center", marginBottom: espacios.s },
+  secundario: {
     flexDirection: "row",
-    alignItems: "baseline",
-    marginBottom: 25,
-  },
-  currency: {
-    fontSize: 24,
-    fontWeight: "500",
-    color: colors.textDark,
-    marginRight: 5,
-  },
-  amount: {
-    fontSize: 48,
-    fontWeight: "bold",
-    color: colors.textDark,
-  },
-  divider: {
-    width: "100%",
-    height: 1,
-    backgroundColor: "#EEEEEE",
-    marginBottom: 20,
-  },
-  detailRow: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 15,
-  },
-  detailLabel: {
-    fontSize: 14,
-    color: "#888",
-  },
-  detailValue: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.textDark,
-    textAlign: "right",
-    flex: 1,
-    marginLeft: 10,
-  },
-  footer: {
-    marginTop: 20,
     alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 52,
+    borderRadius: radios.pildora,
+    borderWidth: 1.5,
+    borderColor: neutros.linea,
+    backgroundColor: neutros.blanco,
   },
-  logoWatermark: {
-    width: 40,
-    height: 40,
-    marginBottom: 5,
-  },
-  footerText: {
-    color: colors.primary,
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-  actionButtons: {
-    padding: 20,
-    backgroundColor: "white",
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 10,
-  },
-  shareButton: {
-    backgroundColor: colors.primary,
-    marginBottom: 15,
-    paddingVertical: 6,
-  },
-  closeButton: {
-    borderColor: colors.primary,
-    paddingVertical: 6,
-  },
+  textoSecundario: { fontSize: 15, fontWeight: "700", color: colors.primary },
 });
 
 export default PantallaComprobante;
