@@ -21,7 +21,37 @@ export const ilustraciones = {
   marcoQr: require("../../assets/images/ilustraciones/marco-qr.png"),
   operacionExitosa: require("../../assets/images/ilustraciones/operacion-exitosa.png"),
   operacionFallida: require("../../assets/images/ilustraciones/operacion-fallida.png"),
+  recargaCelular: require("../../assets/images/ilustraciones/recarga-celular.png"),
 };
+
+/** Categorías del catálogo de servicios, con su imagen y su nombre para mostrar. */
+export const categoriasServicio = [
+  { clave: "luz", nombre: "Luz", imagen: require("../../assets/images/servicios/servicio-luz.png") },
+  { clave: "agua", nombre: "Agua", imagen: require("../../assets/images/servicios/servicio-agua.png") },
+  { clave: "gas", nombre: "Gas", imagen: require("../../assets/images/servicios/servicio-gas.png") },
+  { clave: "internet", nombre: "Internet", imagen: require("../../assets/images/servicios/servicio-internet.png") },
+  { clave: "telefonia", nombre: "Telefonía", imagen: require("../../assets/images/servicios/servicio-telefonia.png") },
+  { clave: "cable", nombre: "Cable y TV", imagen: require("../../assets/images/servicios/servicio-cable.png") },
+] as const;
+
+/** Categoría de un servicio según su campo `categoria` o su nombre (null si no encaja). */
+export function categoriaServicio(categoria: string, nombre = "") {
+  const t = `${categoria} ${nombre}`.toLowerCase();
+  const clave = /luz|electric|energ/.test(t)
+    ? "luz"
+    : /agua/.test(t)
+      ? "agua"
+      : /gas/.test(t)
+        ? "gas"
+        : /cable|tv|televis/.test(t)
+          ? "cable"
+          : /internet|fibra/.test(t)
+            ? "internet"
+            : /telefon|celular|m[oó]vil/.test(t)
+              ? "telefonia"
+              : null;
+  return categoriasServicio.find((c) => c.clave === clave) ?? null;
+}
 
 export const vacios = {
   favoritos: require("../../assets/images/vacios/vacio-favoritos.png"),
@@ -46,6 +76,8 @@ export const imagenMeta = (icono: string | null | undefined): ImageSourcePropTyp
 
 const PROMOS: [RegExp, ImageSourcePropType][] = [
   [/cine|pel[ií]cula/, require("../../assets/images/promociones/promo-cine.png")],
+  [/pizz/, require("../../assets/images/promociones/promo-pizza.png")],
+  [/caf[eé]/, require("../../assets/images/promociones/promo-cafe.png")],
   [/comida|combo|restaur|delivery/, require("../../assets/images/promociones/promo-comida.png")],
   [/ropa|moda|tienda/, require("../../assets/images/promociones/promo-ropa.png")],
   [/tecno|celular|accesorio/, require("../../assets/images/promociones/promo-tecnologia.png")],
