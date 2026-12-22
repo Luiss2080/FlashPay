@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Image, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
@@ -7,6 +7,7 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { soles } from "../../utils/formato";
 import { iconoMeta } from "../../utils/iconosMeta";
+import { imagenMeta, vacios } from "../../ui/imagenes";
 import { espacios, neutros } from "../../ui/tokens";
 import {
   Aparece,
@@ -94,7 +95,7 @@ const PantallaMetas = () => {
       ) : error ? (
         <Aviso icono="cloud-offline-outline" mensaje="No pudimos cargar tus metas." accion="Reintentar" onAccion={() => { setCargando(true); cargar(); }} />
       ) : metas.length === 0 ? (
-        <Aviso icono="flag-outline" mensaje="Todavía no tienes metas de ahorro. Crea la primera." accion="Crear meta" onAccion={() => navigation.navigate("CreateMeta")} />
+        <Aviso imagen={vacios.metas} icono="flag-outline" mensaje="Todavía no tienes metas de ahorro. Crea la primera." accion="Crear meta" onAccion={() => navigation.navigate("CreateMeta")} />
       ) : (
         metas.map((m, i) => {
           const actual = parseFloat(m.monto_actual) || 0;
@@ -109,7 +110,11 @@ const PantallaMetas = () => {
               >
                 <Hoja>
                   <View style={estilos.fila}>
-                    <IconoMarca icono={iconoMeta(m.icono)} variante={lograda ? "acento" : "marca"} />
+                    {imagenMeta(m.icono) ? (
+                      <Image source={imagenMeta(m.icono)!} style={estilos.imagen} accessibilityIgnoresInvertColors />
+                    ) : (
+                      <IconoMarca icono={iconoMeta(m.icono)} variante={lograda ? "acento" : "marca"} />
+                    )}
                     <View style={estilos.textos}>
                       <Text style={estilos.titulo}>{m.titulo}</Text>
                       <Text style={estilos.montos}>
@@ -134,6 +139,7 @@ const PantallaMetas = () => {
 
 const estilos = StyleSheet.create({
   fila: { flexDirection: "row", alignItems: "center" },
+  imagen: { width: 52, height: 52 },
   textos: { flex: 1, marginLeft: espacios.m },
   titulo: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
   montos: { fontSize: 13.5, color: neutros.gris, marginTop: 2 },
