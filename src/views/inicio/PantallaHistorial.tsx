@@ -7,6 +7,7 @@ import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { fechaHora, soles } from "../../utils/formato";
+import { vacios } from "../../ui/imagenes";
 import { espacios, neutros } from "../../ui/tokens";
 import {
   Aparece,
@@ -154,6 +155,7 @@ const PantallaHistorial = () => {
         />
       ) : filtrados.length === 0 ? (
         <Aviso
+          imagen={movimientos.length === 0 ? vacios.historial : undefined}
           icono="receipt-outline"
           mensaje={
             movimientos.length === 0
