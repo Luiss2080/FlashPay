@@ -25,6 +25,7 @@ import PantallaCobrar from "../views/operaciones/PantallaCobrar";
 import PantallaTerminos from "../views/perfil/PantallaTerminos";
 import PantallaDetalleTransaccion from "../views/inicio/PantallaDetalleTransaccion";
 import PantallaRecuperarClave from "../views/autenticacion/PantallaRecuperarClave";
+import PantallaRegistro from "../views/autenticacion/PantallaRegistro";
 import PantallaBienvenida from "../views/autenticacion/PantallaBienvenida";
 import PantallaNotificaciones from "../views/inicio/PantallaNotificaciones";
 
@@ -158,6 +159,11 @@ const AppNavigator = () => {
         <Stack.Screen
           name="TransactionDetail"
           component={PantallaDetalleTransaccion}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Register"
+          component={PantallaRegistro}
           options={{ headerShown: false }}
         />
         <Stack.Screen

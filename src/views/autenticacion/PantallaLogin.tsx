@@ -47,7 +47,6 @@ const PantallaLogin = () => {
   const [hasBiometrics, setHasBiometrics] = useState(false);
   const [recordar, setRecordar] = useState(false);
   const [aviso, setAviso] = useState<{ titulo: string; mensaje: string } | null>(null);
-  const [avisoRegistro, setAvisoRegistro] = useState(false);
 
   useEffect(() => {
     checkOnboarding();
@@ -271,7 +270,7 @@ const PantallaLogin = () => {
 
           <View style={styles.pie}>
             <Text style={styles.textoPie}>¿No tienes cuenta?</Text>
-            <Pressable accessibilityRole="button" onPress={() => setAvisoRegistro(true)} hitSlop={6}>
+            <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Register")} hitSlop={6}>
               <Text style={styles.enlace}>Regístrate aquí</Text>
             </Pressable>
           </View>
@@ -292,13 +291,6 @@ const PantallaLogin = () => {
         titulo={aviso?.titulo ?? ""}
         mensaje={aviso?.mensaje}
         onAceptar={() => setAviso(null)}
-      />
-      <DialogoApp
-        visible={avisoRegistro}
-        icono="person-add-outline"
-        titulo="Registro"
-        mensaje="El registro desde la app todavía no está disponible. Pide tu cuenta en soporte."
-        onAceptar={() => setAvisoRegistro(false)}
       />
     </View>
   );
