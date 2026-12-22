@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Animated, FlatList, Image, ImageSourcePropType, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Animated, FlatList, ImageSourcePropType, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,7 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { colors } from "../../utils/theme";
 import { degradados, espacios } from "../../ui/tokens";
-import { BotonDegradado, FondoDegradado, Pulsa } from "../../components/ui";
+import { BotonDegradado, FondoDegradado, ImagenFondo, Pulsa } from "../../components/ui";
 import { ilustraciones } from "../../ui/imagenes";
 
 const DIAPOSITIVAS: { id: string; titulo: string; texto: string; imagen: ImageSourcePropType; icono?: keyof typeof Ionicons.glyphMap }[] = [
@@ -63,7 +63,7 @@ const PantallaBienvenida = () => {
         renderItem={({ item }) => (
           <View style={[estilos.diapositiva, { width }]} accessible accessibilityLabel={`${item.titulo}. ${item.texto}`}>
             <View style={[estilos.ilustracion, { width: Math.round(Math.min(width, 420) * 0.7) }]}>
-              <Image source={item.imagen} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityIgnoresInvertColors />
+              <ImagenFondo source={item.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
               {/* El marco QR viene vacío: se dibuja el código en el centro. */}
               {item.icono ? <Ionicons name={item.icono} size={Math.round(Math.min(width, 420) * 0.3)} color="#FFFFFF" /> : null}
             </View>
