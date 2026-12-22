@@ -11,7 +11,7 @@ import { hapticFeedback } from "../../utils/haptics";
 import { saludo } from "../../utils/saludo";
 import { Skeleton } from "../../components/common/Skeleton";
 import { espacios, neutros, radios } from "../../ui/tokens";
-import { cabeceras, tarjetas } from "../../ui/imagenes";
+import { cabeceras, tarjetas, vacios } from "../../ui/imagenes";
 import {
   AccesoRapido,
   Aparece,
@@ -302,7 +302,7 @@ const PantallaInicio = () => {
       <Aparece indice={4}>
         <TituloSeccion titulo="Últimos movimientos" accion="Ver todos" onAccion={() => ir("Historial")} />
         {transactions.length === 0 ? (
-          <Aviso icono="receipt-outline" mensaje="Todavía no tienes movimientos." accion="Enviar dinero" onAccion={() => ir("Transfer")} />
+          <Aviso imagen={vacios.historial} icono="receipt-outline" mensaje="Todavía no tienes movimientos." accion="Enviar dinero" onAccion={() => ir("Transfer")} />
         ) : (
           <Hoja relleno={espacios.s}>
             {transactions.slice(0, 5).map((tx, i) => {
