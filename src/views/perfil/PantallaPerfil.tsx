@@ -56,6 +56,7 @@ const PantallaPerfil = () => {
       encabezado={
         <EncabezadoApp
           titulo="Mi perfil"
+          solape={44}
           acciones={<BotonRedondo icono="color-palette-outline" etiqueta="Personalizar" onPress={ir("Customization")} />}
         >
           <View style={estilos.identidad}>
@@ -73,8 +74,8 @@ const PantallaPerfil = () => {
         </EncabezadoApp>
       }
     >
+      {/* La hoja de «Mi cuenta» es la que se monta sobre la cabecera, como en CrucePass. */}
       <Aparece>
-        <TituloSeccion titulo="Mi cuenta" />
         <Hoja relleno={espacios.s}>
           <OpcionHoja icono="person-outline" texto="Editar perfil" detalle="Nombre, correo y celular" onPress={ir("ProfileEdit")} />
           <OpcionHoja icono="shield-checkmark-outline" texto="Seguridad" detalle="Contraseña, huella y límites" onPress={ir("SecuritySettings")} />
