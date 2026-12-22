@@ -1,387 +1,204 @@
-import React, { useState, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  Alert,
-  TouchableOpacity,
-  ScrollView,
-  Modal,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
-import {
-  Text,
-  TextInput,
-  Button,
-  Avatar,
-  ActivityIndicator,
-  IconButton,
-} from "react-native-paper";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
-import SuccessReceipt from "../../components/SuccessReceipt";
-import { FadeInView } from "../../components/common/FadeInView";
+import { hapticFeedback } from "../../utils/haptics";
+import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
+import { leerMonto, soles } from "../../utils/formato";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  BotonDegradado,
+  Campo,
+  Chips,
+  EncabezadoApp,
+  Hoja,
+  Pantalla,
+  Pulsa,
+  TituloSeccion,
+  useDialogos,
+} from "../../components/ui";
 
+const MONTOS = ["10", "20", "50", "100"];
+
+/** Deja solo los dígitos de un teléfono (la base los guarda sin espacios). */
+export const soloDigitos = (texto: string) => texto.replace(/\D/g, "");
+
+/** Muestra un celular de 9 dígitos como «987 654 321». */
+const conEspacios = (digitos: string) => digitos.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*/, (_, a, b, c) => [a, b, c].filter(Boolean).join(" "));
+
+/** Enviar dinero a otro número de FlashPay. */
 const PantallaTransferencia = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const [phone, setPhone] = useState("");
-  const [amount, setAmount] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showReceipt, setShowReceipt] = useState(false);
-
-  // Contact Selection
-  const [showContacts, setShowContacts] = useState(false);
-  const [contacts, setContacts] = useState<any[]>([]);
-  const [contactsLoading, setContactsLoading] = useState(false);
+  const { avisar, confirmar } = useDialogos();
+  const [telefono, setTelefono] = useState("");
+  const [texto, setTexto] = useState("");
+  const [intentado, setIntentado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [contactos, setContactos] = useState<any[]>([]);
+  const [saldo, setSaldo] = useState<number | null>(null);
 
   useEffect(() => {
-    if (route.params?.phone) {
-      setPhone(route.params.phone);
-    }
+    if (route.params?.phone) setTelefono(soloDigitos(String(route.params.phone)));
+    if (route.params?.amount) setTexto(String(route.params.amount));
   }, [route.params]);
 
-  const fetchContacts = async () => {
-    setContactsLoading(true);
-    try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      if (storedUser) {
-        const user = JSON.parse(storedUser);
-        const response = await api.get(
-          `/api/contacts?user_id=${user.id_usuario}`,
-        );
-        if (response.data.status === "success") {
-          setContacts(response.data.contacts);
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setContactsLoading(false);
-    }
+  useEffect(() => {
+    api
+      .get("/api/contacts")
+      .then((r) => r.data.status === "success" && setContactos(r.data.contacts || []))
+      .catch(() => undefined);
+    AsyncStorage.getItem("userData").then((g) => {
+      const u = g ? JSON.parse(g) : null;
+      if (u?.saldo !== undefined) setSaldo(parseFloat(u.saldo));
+    });
+  }, []);
+
+  const monto = leerMonto(texto);
+  const errores = {
+    telefono: telefono.length !== 9 ? "Escribe un celular de 9 dígitos" : undefined,
+    monto: !texto
+      ? "Escribe el monto"
+      : monto === null
+        ? "Escribe un monto válido, por ejemplo 25.50"
+        : undefined,
   };
 
-  const handleOpenContacts = () => {
-    setShowContacts(true);
-    fetchContacts();
-  };
-
-  const handleTransfer = async () => {
-    if (!phone || !amount) {
-      Alert.alert("Error", "Completa todos los campos");
+  const enviar = async () => {
+    setIntentado(true);
+    if (errores.telefono || errores.monto || monto === null) {
+      hapticFeedback.warning();
       return;
     }
+    const contacto = contactos.find((c) => soloDigitos(String(c.telefono || "")) === telefono);
+    const ok = await confirmar({
+      titulo: `¿Enviar ${soles(monto)}?`,
+      mensaje: `A ${contacto?.alias || contacto?.nombre || conEspacios(telefono)}. Esta operación no se puede deshacer.`,
+      icono: "paper-plane-outline",
+      textoAceptar: "Enviar",
+    });
+    if (!ok) return;
 
-    setLoading(true);
+    setEnviando(true);
     try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      if (!storedUser) return;
-      const user = JSON.parse(storedUser);
-
-      const response = await api.post("/api/transfer", {
-        id_emisor: user.id_usuario,
-        telefono: phone,
-        monto: parseFloat(amount),
+      const r = await api.post("/api/transfer", { telefono, monto });
+      if (r.data.status !== "success") throw new Error(r.data.message);
+      hapticFeedback.success();
+      // Guarda el contacto con su nombre real (el backend lo usa si no llega alias).
+      api.post("/api/contacts", { contact_phone: telefono }).catch(() => undefined);
+      navigation.replace("Comprobante", {
+        amount: monto,
+        type: "TRANSFERENCIA",
+        recipient: r.data.destinatario || contacto?.nombre || conEspacios(telefono),
+        transactionId: r.data.id_transaccion ? `TX-${r.data.id_transaccion}` : undefined,
+        date: new Date().toLocaleString("es-PE"),
+        status: "EXITOSO",
       });
-
-      if (response.data.status === "success") {
-        setShowReceipt(true);
-        // Add to contacts automatically if successful?
-        // For now, let's keep it simple.
-        saveContactIfNeeded(user.id_usuario, phone);
-      } else {
-        Alert.alert("Error", response.data.message);
-      }
-    } catch (error: any) {
-      let msg = "Error de conexión";
-      if (error.response && error.response.data) {
-        msg = error.response.data.message || msg;
-      }
-      Alert.alert("Error", msg);
+    } catch (e: any) {
+      hapticFeedback.error();
+      avisar({
+        tipo: "error",
+        titulo: "No se pudo enviar",
+        mensaje: e?.response?.data?.message || e?.message || "Revisa tu conexión e inténtalo de nuevo.",
+      });
     } finally {
-      setLoading(false);
-    }
-  };
-
-  const saveContactIfNeeded = async (userId: number, contactPhone: string) => {
-    try {
-      await api.post("/api/contacts", {
-        user_id: userId,
-        contact_phone: contactPhone,
-        alias: "Nuevo Contacto", // Backend defaults to name if empty, but we send something
-      });
-    } catch (e) {
-      // Ignore error if contact save fails, transfer was success
+      setEnviando(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <SuccessReceipt
-        visible={showReceipt}
-        onClose={() => {
-          setShowReceipt(false);
-          navigation.navigate("Inicio");
-        }}
-        amount={amount}
-        receiver={phone}
-        message="Transferencia FlashPay"
-      />
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
+    <Pantalla
+      encabezado={
+        <EncabezadoApp
+          titulo="Enviar dinero"
+          subtitulo={saldo !== null ? `Saldo disponible: ${soles(saldo)}` : "A cualquier número FlashPay"}
+          onAtras={() => navigation.goBack()}
         />
-        <Text style={styles.headerTitle}>Enviar a...</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-      >
-        <ScrollView contentContainerStyle={styles.content}>
-          <FadeInView>
-            <Text style={styles.label}>Número de celular</Text>
-            <View style={styles.phoneInputContainer}>
-              <TextInput
-                mode="outlined"
-                placeholder="Ej. 987654321"
-                keyboardType="phone-pad"
-                maxLength={11} // 9 digits + 2 spaces
-                value={phone}
-                onChangeText={(text) => {
-                  const cleaned = text.replace(/[^0-9]/g, "");
-                  let formatted = cleaned;
-                  if (cleaned.length > 3) {
-                    formatted = cleaned.slice(0, 3) + " " + cleaned.slice(3);
-                  }
-                  if (cleaned.length > 6) {
-                    formatted = formatted.slice(0, 7) + " " + cleaned.slice(6);
-                  }
-                  setPhone(formatted.slice(0, 11));
-                }}
-                style={[styles.input, { flex: 1 }]}
-                right={
-                  <TextInput.Icon
-                    icon="account-box-outline"
-                    onPress={handleOpenContacts}
-                    color={colors.secondary}
-                  />
-                } // Also keep icon inside as shortcut
-              />
+      }
+    >
+      {contactos.length > 0 ? (
+        <Aparece>
+          <TituloSeccion titulo="Tus contactos" accion="Ver todos" onAccion={() => navigation.navigate("Favorites")} />
+          <Hoja>
+            <View style={estilos.contactos}>
+              {contactos.slice(0, 5).map((c, i) => {
+                const digitos = soloDigitos(String(c.telefono || ""));
+                const elegido = digitos === telefono;
+                const nombre = c.alias || c.nombre || "Contacto";
+                return (
+                  <Pulsa
+                    key={c.id_contacto ?? i}
+                    accessibilityLabel={`Elegir a ${nombre}`}
+                    accessibilityState={{ selected: elegido }}
+                    onPress={() => {
+                      hapticFeedback.selection();
+                      setTelefono(digitos);
+                    }}
+                    style={estilos.contacto}
+                  >
+                    <View
+                      style={[
+                        estilos.circulo,
+                        { backgroundColor: getAvatarColor(nombre) },
+                        elegido && estilos.circuloElegido,
+                      ]}
+                    >
+                      <Text style={estilos.iniciales}>{getInitials(nombre)}</Text>
+                    </View>
+                    <Text style={estilos.nombre} numberOfLines={1}>
+                      {nombre}
+                    </Text>
+                  </Pulsa>
+                );
+              })}
             </View>
-            <TouchableOpacity
-              onPress={handleOpenContacts}
-              style={{
-                marginBottom: 20,
-                marginTop: -15,
-                alignSelf: "flex-end",
-              }}
-            >
-              <Text
-                style={{
-                  color: colors.secondary,
-                  fontWeight: "bold",
-                  textDecorationLine: "underline",
-                }}
-              >
-                Seleccionar de mis contactos
-              </Text>
-            </TouchableOpacity>
+          </Hoja>
+        </Aparece>
+      ) : null}
 
-            <Text style={styles.label}>Monto a enviar</Text>
-            <View style={styles.amountContainer}>
-              <Text style={styles.currency}>S/</Text>
-              <TextInput
-                mode="flat"
-                placeholder="0.00"
-                keyboardType="numeric"
-                value={amount}
-                onChangeText={setAmount}
-                style={styles.amountInput}
-                contentStyle={{
-                  fontSize: 30,
-                  fontWeight: "bold",
-                  color: colors.primary,
-                }}
-                underlineColor="transparent"
-              />
-            </View>
+      <Aparece indice={1}>
+        <Hoja relleno={espacios.xl}>
+          <Campo
+            etiqueta="Número de celular"
+            icono="call-outline"
+            placeholder="987 654 321"
+            keyboardType="phone-pad"
+            value={conEspacios(telefono)}
+            onChangeText={(t) => setTelefono(soloDigitos(t).slice(0, 9))}
+            maxLength={11}
+            error={intentado && errores.telefono}
+          />
+          <Campo
+            etiqueta="Monto a enviar"
+            icono="cash-outline"
+            placeholder="0.00"
+            keyboardType="decimal-pad"
+            value={texto}
+            onChangeText={setTexto}
+            error={intentado && errores.monto}
+          />
+          <Chips opciones={MONTOS.map((m) => ({ valor: m, texto: `S/ ${m}` }))} valor={MONTOS.includes(texto) ? texto : null} onCambiar={setTexto} />
+        </Hoja>
+      </Aparece>
 
-            <Button
-              mode="contained"
-              onPress={handleTransfer}
-              loading={loading}
-              disabled={loading || !phone || !amount}
-              style={styles.button}
-              contentStyle={{ paddingVertical: 8 }}
-            >
-              Enviar
-            </Button>
-          </FadeInView>
-        </ScrollView>
-      </KeyboardAvoidingView>
-
-      {/* Contacts Modal */}
-      <Modal
-        visible={showContacts}
-        animationType="slide"
-        presentationStyle="pageSheet"
-      >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Seleccionar Contacto</Text>
-            <TouchableOpacity onPress={() => setShowContacts(false)}>
-              <Text style={{ color: colors.primary, fontWeight: "bold" }}>
-                Cerrar
-              </Text>
-            </TouchableOpacity>
-          </View>
-          {contactsLoading ? (
-            <ActivityIndicator
-              style={{ marginTop: 50 }}
-              color={colors.primary}
-            />
-          ) : (
-            <ScrollView style={{ padding: 20 }}>
-              {contacts.map((c, i) => (
-                <TouchableOpacity
-                  key={i}
-                  style={styles.contactRow}
-                  onPress={() => {
-                    setPhone(c.telefono);
-                    setShowContacts(false);
-                  }}
-                >
-                  <Avatar.Text
-                    size={40}
-                    label={c.alias.substring(0, 2)}
-                    style={{ backgroundColor: colors.secondary }}
-                    color={colors.onSecondary}
-                  />
-                  <View style={{ marginLeft: 15 }}>
-                    <Text style={styles.contactName}>{c.alias}</Text>
-                    <Text style={styles.contactPhone}>{c.telefono}</Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-              {contacts.length === 0 && (
-                <Text
-                  style={{ textAlign: "center", marginTop: 30, color: "#888" }}
-                >
-                  No tienes contactos guardados.
-                </Text>
-              )}
-            </ScrollView>
-          )}
-        </View>
-      </Modal>
-    </View>
+      <Aparece indice={2}>
+        <BotonDegradado texto={monto ? `Enviar ${soles(monto)}` : "Enviar"} icono="paper-plane-outline" onPress={enviar} cargando={enviando} />
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    padding: 20,
-    flex: 1,
-  },
-  label: {
-    fontSize: 16,
-    color: "white", // White on Purple
-    marginBottom: 8,
-    marginTop: 10,
-  },
-  phoneInputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  input: {
-    backgroundColor: "white",
-    marginBottom: 20,
-  },
-  amountContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "white",
-    borderRadius: 8,
-    paddingHorizontal: 15,
-    marginBottom: 30,
-    borderWidth: 1,
-    borderColor: "#ddd",
-  },
-  currency: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: colors.primary,
-    marginRight: 10,
-  },
-  amountInput: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  button: {
-    backgroundColor: colors.accent,
-    borderRadius: 25,
-    elevation: 4,
-    marginTop: 20,
-  },
-  modalContainer: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  modalHeader: {
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: "#eee",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: colors.textDark, // Dark on White Modal
-  },
-  contactRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
-  },
-  contactName: {
-    fontWeight: "bold",
-    fontSize: 16,
-    color: colors.textDark, // Dark on White Row
-  },
-  contactPhone: {
-    color: "#888",
-  },
+const estilos = StyleSheet.create({
+  contactos: { flexDirection: "row", justifyContent: "space-between" },
+  contacto: { alignItems: "center", width: 58 },
+  circulo: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  circuloElegido: { borderWidth: 3, borderColor: colors.secondary },
+  iniciales: { color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
+  nombre: { marginTop: 6, fontSize: 12, color: neutros.tinta, textAlign: "center" },
 });
 
 export default PantallaTransferencia;
