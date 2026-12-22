@@ -9,7 +9,8 @@ type Opcion<T extends string> = { valor: T; texto: string };
 
 type Props<T extends string> = {
   opciones: Opcion<T>[];
-  valor: T;
+  /** Opción elegida; null si ninguna. */
+  valor: T | null;
   onCambiar: (valor: T) => void;
 };
 
