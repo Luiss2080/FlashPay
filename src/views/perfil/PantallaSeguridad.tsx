@@ -17,10 +17,6 @@ import * as LocalAuthentication from "expo-local-authentication";
 
 const PantallaSeguridad = () => {
   const navigation = useNavigation<any>();
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [loading, setLoading] = useState(false);
   const [userId, setUserId] = useState<number | null>(null);
 
   const [biometricsEnabled, setBiometricsEnabled] = useState(false);
@@ -63,47 +59,6 @@ const PantallaSeguridad = () => {
     const newValue = !biometricsEnabled;
     setBiometricsEnabled(newValue);
     await AsyncStorage.setItem("biometricsEnabled", newValue.toString());
-  };
-
-  const handleChangePassword = async () => {
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      Alert.alert("Error", "Todos los campos son obligatorios");
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      Alert.alert("Error", "las nuevas contraseñas no coinciden");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const response = await api.post("/api/user/password", {
-        user_id: userId,
-        current_password: currentPassword,
-        new_password: newPassword,
-      });
-
-      if (response.data.status === "success") {
-        Alert.alert("Éxito", "Contraseña actualizada correctamente", [
-          {
-            text: "OK",
-            onPress: () => {
-              setCurrentPassword("");
-              setNewPassword("");
-              setConfirmPassword("");
-            },
-          },
-        ]);
-      } else {
-        Alert.alert("Error", response.data.message);
-      }
-    } catch (error) {
-      console.error(error);
-      Alert.alert("Error", "No se pudo actualizar la contraseña");
-    } finally {
-      setLoading(false);
-    }
   };
 
   const updateLimit = async () => {
@@ -183,42 +138,16 @@ const PantallaSeguridad = () => {
         <Divider style={{ marginVertical: 20 }} />
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Cambiar Contraseña</Text>
-          <TextInput
-            label="Contraseña Actual"
-            value={currentPassword}
-            onChangeText={setCurrentPassword}
-            mode="outlined"
-            secureTextEntry
-            style={styles.input}
+          <Text style={styles.sectionTitle}>Contraseña</Text>
+          <List.Item
+            title="Cambiar contraseña"
+            description="Usa una contraseña nueva y segura"
+            titleStyle={{ color: "#0E1B2C", fontWeight: "600" }}
+            accessibilityRole="button"
+            onPress={() => navigation.navigate("ChangePassword")}
+            left={(props) => <List.Icon {...props} icon="lock-reset" color={colors.primary} />}
+            right={(props) => <List.Icon {...props} icon="chevron-right" color="#5E6B78" />}
           />
-          <TextInput
-            label="Nueva Contraseña"
-            value={newPassword}
-            onChangeText={setNewPassword}
-            mode="outlined"
-            secureTextEntry
-            style={styles.input}
-          />
-          <TextInput
-            label="Confirmar Nueva Contraseña"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            mode="outlined"
-            secureTextEntry
-            style={styles.input}
-          />
-
-          <Button
-            mode="contained"
-            onPress={handleChangePassword}
-            loading={loading}
-            disabled={loading}
-            style={styles.button}
-            textColor={colors.onSecondary}
-          >
-            Actualizar Contraseña
-          </Button>
         </View>
       </View>
     </View>
