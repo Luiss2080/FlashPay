@@ -59,26 +59,48 @@ Lo que le falta para estar al nivel de CrucePass es sobre todo **forma**, no fun
 
 ### Media
 
-- [ ] 7. Fondo claro como en CrucePass (`#F1F4F7`), con encabezado de marca y hojas blancas. **Hecho** en Login, Inicio y Cambiar contraseña con el layout `Pantalla`. **Falta** en las demás pantallas, que siguen con `colors.background` violeta.
-- [ ] 8. `EncabezadoApp` y `BarraInferior` propios. **Hecho:** los dos componentes, la barra en las 5 pestañas (`b7f574c`) y el encabezado en Inicio. **Falta** el encabezado en Historial, Escanear, Promos y Perfil.
-- [ ] 9. `DialogoApp` y `HojaApp` para reemplazar los `Alert.alert`. **Hecho:** `DialogoApp`, usado en Login y Cambiar contraseña. **Falta** `HojaApp` y unos 40 `Alert.alert` en las demás pantallas.
-- [ ] 10. Aplicar `EstadoVacio` y un estado de error con «Reintentar» en Historial, Favoritos, Metas, Notificaciones y Promos.
-- [ ] 11. Generar e integrar las imágenes de [IMAGENES-CODEX.md](IMAGENES-CODEX.md): ícono, splash, cabeceras, pie del login, bienvenida y vacíos.
-- [ ] 12. URL de la API configurable con `EXPO_PUBLIC_API_URL`, en lugar de la fija `localhost:3001`.
+- [x] 7. Fondo claro como en CrucePass (`#F1F4F7`), con encabezado de marca y hojas blancas, en **todas** las pantallas con el layout `Pantalla` (Historial `54ac4af` … Bienvenida `d5affc6`).
+- [x] 8. `EncabezadoApp` y `BarraInferior` propios, usados en todas las pantallas (la Bienvenida y Escanear QR tienen cabecera a pantalla completa a propósito).
+- [x] 9. `HojaApp`/`OpcionHoja` (`c5621a4`) y `useDialogos` (`65e49fd`) con `avisar`, `confirmar` y `opciones`. Ya no queda ningún `Alert.alert` en la app.
+- [x] 10. Estados de carga (`CargandoLista`), vacío ilustrado (`Aviso` con `imagen`), sin resultados y error con «Reintentar» en Historial, Servicios, Favoritos, Metas, Notificaciones y Promos.
+- [x] 11. Imágenes de Codex dentro del proyecto en `assets/images/<tipo>/` (29, un commit cada una), con el catálogo `src/ui/imagenes.ts`. `app.json` usa `assets/images/marca/` (`a2b4efd`); se quitaron los íconos viejos de la raíz. Integradas en Login, Inicio, Bienvenida, Metas, Nueva meta, Promociones, estados vacíos, Comprobante y Escanear QR.
+- [x] 12. URL de la API configurable con `EXPO_PUBLIC_API_URL` y `.env.example` (`acaba1c`).
 - [x] 13. Script `typecheck` (`tsc --noEmit`); sin errores (`6e50353`).
 - [ ] 14. Pruebas de la app (jest-expo): formato de montos, iniciales y avatar, validación del login y de la transferencia.
 - [ ] 15. Registro de cuentas: endpoint `POST /auth/register` en el backend, con pruebas, y su pantalla en la app.
-- [ ] 16. Botones en tipo oración. Hecho en el login («Ingresar»). («Ingresar» en lugar de «INGRESAR») y comentarios en español.
+- [x] 16. Botones y títulos en tipo oración y textos revisados en español en todas las pantallas.
 
 - [x] 22. **Cambio de contraseña.** `POST /api/user/password` exige JWT y verifica la contraseña actual con bcrypt. Ahora también exige 8 caracteres o más, una letra y un número, un máximo de 72 bytes y que sea distinta de la actual, con 7 pruebas nuevas en vitest (`4fdff48`). En la app, la pantalla `ChangePassword` tiene reglas en vivo, ojo en cada campo y DialogoApp (`1bcd79c`, `b7d156f`), y Seguridad enlaza a ella (`8129c40`).
 - [x] 23. **Login al estilo CrucePass:** cabecera, tarjeta, campos en píldora, «Recordarme», botón con degradado, errores claros y carga (`11aea12`). La cabecera usa un degradado hasta que exista `cabecera-login.png`; el pie de login aún no está.
 - [x] 24. **Inicio al estilo CrucePass:** saludo y avatar, tarjeta de saldo, accesos rápidos, promos, favoritos, movimientos, estados vacío y de error (`9ca966e`).
-- [ ] 21. Accesibilidad en el resto de las pantallas (etiquetas en botones con solo ícono).
-- [ ] 25. Recuperar contraseña: hoy `PantallaRecuperarClave` solo simula el envío. Falta el endpoint en el backend (token por correo con vencimiento) y su pantalla.
+- [ ] 21. Accesibilidad: **hecho** en las pantallas rehechas (roles, etiquetas, estados `selected`/`expanded`, toques de 44–56 px). **Falta** una revisión con TalkBack en un teléfono.
+- [ ] 25. Recuperar contraseña: la pantalla y `POST /auth/forgot-password` registran el pedido para soporte sin revelar si el correo existe (`6b58746`, `1b1cbe8`). **Falta** el envío real de un enlace por correo con vencimiento.
 
 ### Baja
 
-- [x] 17. Animaciones `Aparece` y `Pulsa`, que respetan «reducir movimiento» del sistema (`ebb6dd8`, `3566d16`, `f2748b9`), en Login, Inicio y Cambiar contraseña. Falta aplicarlas al resto.
+- [x] 17. Animaciones `Aparece` (escalonada) y `Pulsa`, que respetan «reducir movimiento» del sistema (`ebb6dd8`, `3566d16`, `f2748b9`), en todas las pantallas.
 - [ ] 18. Escalado de textos como `Escalado` de CrucePass (diseño a 412 px de ancho).
 - [ ] 19. Capturas nuevas en `docs/capturas/` y una guía de diseño de la app.
 - [ ] 20. Quitar los `console.log` y `console.error` sueltos (21) o centralizarlos.
+
+## Funciones que eran simuladas y ahora son reales
+
+| Función | Antes | Ahora |
+|---|---|---|
+| Transferir | Mandaba el número con espacios y el backend no lo encontraba | Solo dígitos; n.º de operación real (`93e3ada`, `b33757d`) |
+| Depósito con tarjeta | Esperaba 2 s y no subía el saldo | Llama a `/api/deposit`; tarjeta validada sin enviar sus datos (`60b871e`) |
+| Comprobantes | N.º de operación al azar | El que devuelve el backend (`ce75899`) |
+| Borrar contacto | Solo desaparecía de la pantalla | `DELETE /api/contacts/:id` (`747a6d2`) |
+| Soporte | Esperaba 1,5 s y decía «enviado» | `POST /api/support` con migración `004` (`c350df2`, `ca70a92`) |
+| Límites | Aviso de éxito falso al «guardar» | Se muestran y se piden a soporte (`a420c4a`) |
+| Huella | El interruptor no hacía nada | Se confirma al activarla y el login la usa con sesión guardada (`a420c4a`, `ff66f50`) |
+| Tema oscuro | Aviso «(Simulado)» | Quitado hasta tener tema oscuro real (`be9db7d`) |
+
+## Pendiente
+
+- 14. Pruebas de la app con jest-expo (necesita instalar dependencias).
+- 15. Registro de cuentas.
+- 18. Escalado de textos; 19. capturas y guía de diseño; 20. `console.*` sueltos.
+- Abonar a una meta no descuenta del saldo (el backend solo suma a la meta).
+- Barra de estado: usar `expo-status-bar` con texto claro en las cabeceras moradas.
+- Ejecutar las migraciones `004` y `005` en la base de desarrollo (no se tocó ninguna base).
