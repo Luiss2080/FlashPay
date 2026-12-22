@@ -59,7 +59,6 @@ const PantallaSeguridad = () => {
   return (
     <Pantalla encabezado={<EncabezadoApp titulo="Seguridad" subtitulo="Protege tu cuenta y tu dinero" onAtras={() => navigation.goBack()} />}>
       <Aparece>
-        <TituloSeccion titulo="Acceso" />
         <Hoja relleno={espacios.s}>
           <OpcionHoja icono="key-outline" texto="Cambiar contraseña" detalle="Te recomendamos cambiarla cada cierto tiempo" onPress={() => navigation.navigate("ChangePassword")} />
           <View style={estilos.fila}>
