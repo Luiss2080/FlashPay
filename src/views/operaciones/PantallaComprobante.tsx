@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -7,6 +7,7 @@ import { colors } from "../../utils/theme";
 import { compartirComprobantePdf } from "../../utils/comprobante";
 import { soles } from "../../utils/formato";
 import { degradados, espacios, neutros, radios } from "../../ui/tokens";
+import { ilustraciones } from "../../ui/imagenes";
 import {
   Aparece,
   BotonDegradado,
@@ -27,7 +28,7 @@ export type ParamsComprobante = {
   serviceName?: string;
   /** Texto del tipo: «Transferencia», «Recarga», «Pago de servicio», «Depósito»… */
   type?: string;
-  status?: "EXITOSO" | "PENDIENTE";
+  status?: "EXITOSO" | "PENDIENTE" | "FALLIDO";
   /** Detalle extra, por ejemplo el código de pago del depósito. */
   detail?: string;
 };
@@ -49,6 +50,7 @@ const PantallaComprobante = () => {
   const [compartiendo, setCompartiendo] = useState(false);
 
   const pendiente = p.status === "PENDIENTE";
+  const fallida = p.status === "FALLIDO";
   const tipo = TITULOS[String(p.type || "").toUpperCase()] || p.type || "Operación";
   const monto = soles(p.amount);
   const filas = [
@@ -80,13 +82,28 @@ const PantallaComprobante = () => {
         <View style={estilos.cabecera}>
           <FondoDegradado colores={degradados.boton} id="comprobante-cabecera" />
           <Aparece style={estilos.centro}>
-            <View style={estilos.circulo}>
-              <Ionicons name={pendiente ? "time" : "checkmark"} size={44} color={colors.onSecondary} />
-            </View>
+            {pendiente ? (
+              <View style={estilos.circulo}>
+                <Ionicons name="time" size={44} color={colors.onSecondary} />
+              </View>
+            ) : (
+              <Image
+                source={fallida ? ilustraciones.operacionFallida : ilustraciones.operacionExitosa}
+                style={estilos.ilustracion}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+              />
+            )}
             <Text style={estilos.titulo} accessibilityRole="header">
-              {pendiente ? "Operación en proceso" : "¡Listo!"}
+              {pendiente ? "Operación en proceso" : fallida ? "No se completó" : "¡Listo!"}
             </Text>
-            <Text style={estilos.subtitulo}>{pendiente ? "Te avisaremos cuando se confirme." : `${tipo} realizada con éxito`}</Text>
+            <Text style={estilos.subtitulo}>
+              {pendiente
+                ? "Te avisaremos cuando se confirme."
+                : fallida
+                  ? "No se movió tu dinero. Inténtalo de nuevo."
+                  : `${tipo} realizada con éxito`}
+            </Text>
           </Aparece>
         </View>
       }
@@ -122,6 +139,8 @@ const estilos = StyleSheet.create({
     overflow: "hidden",
   },
   centro: { alignItems: "center" },
+  // Fondo blanco: la ilustración es morada y la cabecera también.
+  ilustracion: { width: 128, height: 128, borderRadius: 64, backgroundColor: "#FFFFFF" },
   circulo: {
     width: 84,
     height: 84,
