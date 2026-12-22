@@ -65,7 +65,10 @@ const PantallaLogin = () => {
   const checkBiometrics = async () => {
     const compatible = await LocalAuthentication.hasHardwareAsync();
     const enrolled = await LocalAuthentication.isEnrolledAsync();
-    setHasBiometrics(compatible && enrolled);
+    // Solo si la persona la activó en Seguridad y su sesión sigue guardada.
+    const activada = (await AsyncStorage.getItem("biometricsEnabled")) === "true";
+    const sesion = await AsyncStorage.getItem("userToken");
+    setHasBiometrics(compatible && enrolled && activada && !!sesion);
   };
   const handleBiometricLogin = async () => {
     hapticFeedback.light();
