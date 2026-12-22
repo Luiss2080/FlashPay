@@ -275,3 +275,15 @@ describe("/api/contacts", () => {
     expect(ajeno.status).toBe(404);
   });
 });
+
+describe("POST /api/user/update", () => {
+  it("answers 409 with a clear message when the email or phone is taken", async () => {
+    query.mockRejectedValueOnce(Object.assign(new Error("dup"), { code: "ER_DUP_ENTRY" }));
+    const res = await request(app)
+      .post("/api/user/update")
+      .set("Authorization", `Bearer ${signToken(7)}`)
+      .send({ nombre: "Ana", email: "b@b.com", telefono: "987654321" });
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/ya está en uso/);
+  });
+});

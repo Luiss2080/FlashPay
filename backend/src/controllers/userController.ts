@@ -32,7 +32,11 @@ export const updateProfile = async (req: Request, res: Response) => {
       message: "Perfil actualizado correctamente",
       user: rows[0],
     });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === "ER_DUP_ENTRY") {
+      res.status(409).json({ status: "error", message: "Ese correo o celular ya está en uso por otra cuenta" });
+      return;
+    }
     console.error(error);
     res
       .status(500)
