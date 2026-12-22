@@ -5,12 +5,12 @@ import {
   FlatList,
   Dimensions,
   Animated,
-  Image,
 } from "react-native";
 import { Text, Button, Title } from "react-native-paper";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { colors } from "../../utils/theme";
+import { IconoMarca } from "../../components/ui/IconoMarca";
 
 const { width, height } = Dimensions.get("window");
 
@@ -20,27 +20,21 @@ const slides = [
     title: "Envía dinero al instante",
     description:
       "Transfiere a tus amigos y familiares en segundos, sin comisiones.",
-    image:
-      "https://img.freepik.com/free-vector/wallet-concept-illustration_114360-1017.jpg", // Placeholder
-    icon: "paper-plane",
+    icon: "paper-plane" as const,
   },
   {
     id: "2",
     title: "Paga tus servicios",
     description:
       "Olvídate de las colas. Luz, agua, teléfono y más, desde tu celular.",
-    image:
-      "https://img.freepik.com/free-vector/digital-marketing-concept-illustration_114360-1236.jpg",
-    icon: "flash",
+    icon: "flash" as const,
   },
   {
     id: "3",
     title: "Seguridad Total",
     description:
       "Tus transacciones protegidas con la mejor tecnología de encriptación.",
-    image:
-      "https://img.freepik.com/free-vector/security-concept-illustration_114360-1498.jpg",
-    icon: "shield-checkmark",
+    icon: "shield-checkmark" as const,
   },
 ];
 
@@ -59,15 +53,10 @@ const PantallaBienvenida = () => {
   const RenderItem = ({ item }: any) => {
     return (
       <View style={styles.slide}>
-        <Image
-          source={{ uri: item.image }}
-          style={{
-            width: width * 0.8,
-            height: width * 0.6,
-            resizeMode: "contain",
-            marginBottom: 50,
-          }}
-        />
+        {/* TODO: usar las ilustraciones de bienvenida de docs/IMAGENES-CODEX.md cuando existan. */}
+        <View style={{ marginBottom: 50 }}>
+          <IconoMarca icono={item.icon} tamano={Math.round(width * 0.42)} variante="acento" />
+        </View>
         <Title style={styles.title}>{item.title}</Title>
         <Text style={styles.description}>{item.description}</Text>
       </View>
