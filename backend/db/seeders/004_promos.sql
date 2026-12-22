@@ -8,6 +8,6 @@ CREATE TABLE IF NOT EXISTS Promociones (
 );
 
 INSERT INTO Promociones (titulo, descripcion, imagen_url, descuento, fecha_fin) VALUES 
-('Pizza Hut 2x1', 'Disfruta de 2 pizzas medianas por el precio de una pagando con FlashPay.', 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d2/Pizza_Hut_logo.svg/1200px-Pizza_Hut_logo.svg.png', '2x1', DATE_ADD(NOW(), INTERVAL 30 DAY)),
-('Cineplanet 50% DCTO', 'Entradas a mitad de precio de lunes a jueves.', 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Cineplanet_Logo.png/800px-Cineplanet_Logo.png', '50%', DATE_ADD(NOW(), INTERVAL 15 DAY)),
-('Starbucks Gratis', 'Un Frappuccino gratis por recargas mayores a S/ 20.', 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d3/Starbucks_Corporation_Logo_2011.svg/1200px-Starbucks_Corporation_Logo_2011.svg.png', 'Gratis', DATE_ADD(NOW(), INTERVAL 7 DAY));
+('Pizzería 2x1', 'Disfruta de 2 pizzas medianas por el precio de una pagando con FlashPay.', NULL, '2x1', DATE_ADD(NOW(), INTERVAL 30 DAY)),
+('Cine al 50%', 'Entradas a mitad de precio de lunes a jueves.', NULL, '50%', DATE_ADD(NOW(), INTERVAL 15 DAY)),
+('Café gratis', 'Un café frío gratis en la cafetería por recargas mayores a S/ 20.', NULL, 'Gratis', DATE_ADD(NOW(), INTERVAL 7 DAY));
