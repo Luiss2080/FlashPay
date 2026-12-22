@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
@@ -14,14 +14,20 @@ type Props = {
   /** Texto del botón; si falta, no se muestra. */
   accion?: string;
   onAccion?: () => void;
+  /** Ilustración del estado vacío; reemplaza al ícono. */
+  imagen?: ImageSourcePropType;
 };
 
 /** Estado vacío o de error: ícono de marca, mensaje y una acción opcional (equivale a `Aviso`). */
-export function Aviso({ icono, mensaje, accion, onAccion }: Props) {
+export function Aviso({ icono, mensaje, accion, onAccion, imagen }: Props) {
   return (
     <Hoja style={estilos.hoja}>
       <View style={estilos.contenido} accessible accessibilityLabel={mensaje}>
-        <IconoMarca icono={icono} tamano={56} />
+        {imagen ? (
+          <Image source={imagen} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
+        ) : (
+          <IconoMarca icono={icono} tamano={56} />
+        )}
         <Text style={estilos.mensaje}>{mensaje}</Text>
       </View>
       {accion && onAccion ? (
@@ -36,6 +42,7 @@ export function Aviso({ icono, mensaje, accion, onAccion }: Props) {
 const estilos = StyleSheet.create({
   hoja: { alignItems: "center", paddingVertical: espacios.xxl },
   contenido: { alignItems: "center" },
+  imagen: { width: 150, height: 150 },
   mensaje: { marginTop: espacios.m, fontSize: 15, color: neutros.gris, textAlign: "center" },
   boton: {
     marginTop: espacios.l,
