@@ -106,12 +106,12 @@ const AppNavigator = () => {
         <Stack.Screen
           name="Help"
           component={PantallaAyuda}
-          options={{ title: "Ayuda", headerTintColor: colors.primary }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Notifications"
           component={PantallaNotificaciones}
-          options={{ title: "Notificaciones", headerTintColor: colors.primary }}
+          options={{ headerShown: false }}
         />
 
         {/* Customization & New Features */}
