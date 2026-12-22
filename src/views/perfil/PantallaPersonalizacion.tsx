@@ -1,134 +1,75 @@
-import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Switch, Alert } from "react-native";
-import { Text, List } from "react-native-paper";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Switch, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { FadeInView } from "../../components/common/FadeInView";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { colors } from "../../utils/theme";
+import { hapticFeedback } from "../../utils/haptics";
+import { espacios, neutros } from "../../ui/tokens";
+import { Aparece, EncabezadoApp, Hoja, IconoMarca, OpcionHoja, Pantalla, TituloSeccion, useDialogos } from "../../components/ui";
+
+/** Preferencias de la app guardadas en el teléfono. */
 const PantallaPersonalizacion = () => {
   const navigation = useNavigation<any>();
-  const [hideBalance, setHideBalance] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const { confirmar } = useDialogos();
+  const [ocultarSaldo, setOcultarSaldo] = useState(false);
 
   useEffect(() => {
-    loadSettings();
+    AsyncStorage.getItem("setting_hideBalance").then((v) => setOcultarSaldo(v === "true"));
   }, []);
 
-  const loadSettings = async () => {
-    try {
-      const hideVal = await AsyncStorage.getItem("setting_hideBalance");
-      setHideBalance(hideVal === "true");
-
-      const darkVal = await AsyncStorage.getItem("setting_darkMode");
-      setDarkMode(darkVal === "true");
-    } catch (e) {
-      console.error(e);
-    }
+  const cambiarOcultar = async (v: boolean) => {
+    hapticFeedback.selection();
+    setOcultarSaldo(v);
+    await AsyncStorage.setItem("setting_hideBalance", String(v));
   };
 
-  const toggleHideBalance = async (val: boolean) => {
-    setHideBalance(val);
-    await AsyncStorage.setItem("setting_hideBalance", String(val));
-    // Could dispatch an event or rely on focus effect in Home
-  };
-
-  const toggleDarkMode = async (val: boolean) => {
-    setDarkMode(val);
-    await AsyncStorage.setItem("setting_darkMode", String(val));
-    if (val) {
-      Alert.alert(
-        "Tema Oscuro",
-        "El tema oscuro se aplicará en el próximo reinicio de la app (Simulado).",
-      );
-    }
+  const verBienvenida = async () => {
+    const ok = await confirmar({
+      titulo: "¿Ver la bienvenida otra vez?",
+      mensaje: "Te mostraremos la presentación de FlashPay. Tu sesión no se cierra.",
+      icono: "sparkles-outline",
+      textoAceptar: "Ver ahora",
+    });
+    if (ok) navigation.navigate("Onboarding");
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
-        />
-        <Text style={styles.title}>Personalización</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <FadeInView style={styles.content}>
-        <List.Section>
-          <List.Subheader style={{ color: "white" }}>Privacidad</List.Subheader>
-          <List.Item
-            title="Ocultar Saldo al Iniciar"
-            description="Muestra ***.** por defecto en el inicio"
-            descriptionStyle={{ color: "#ccc" }}
-            titleStyle={{ color: "white", fontWeight: "bold" }}
-            right={() => (
-              <Switch
-                value={hideBalance}
-                onValueChange={toggleHideBalance}
-                trackColor={{ false: "#767577", true: colors.accent }}
-                thumbColor={hideBalance ? "#ffffff" : "#f4f3f4"}
-              />
-            )}
-            style={styles.item}
-          />
-        </List.Section>
-
-        <List.Section>
-          <List.Subheader style={{ color: "white" }}>Apariencia</List.Subheader>
-          <List.Item
-            title="Tema Oscuro"
-            description="Cambiar a modo noche (Beta)"
-            descriptionStyle={{ color: "#ccc" }}
-            titleStyle={{ color: "white", fontWeight: "bold" }}
-            right={() => (
-              <Switch
-                value={darkMode}
-                onValueChange={toggleDarkMode}
-                trackColor={{ false: "#767577", true: colors.accent }}
-                thumbColor={darkMode ? "#ffffff" : "#f4f3f4"}
-              />
-            )}
-            style={styles.item}
-          />
-        </List.Section>
-      </FadeInView>
-    </View>
+    <Pantalla encabezado={<EncabezadoApp titulo="Personalización" subtitulo="Ajusta FlashPay a tu gusto" onAtras={() => navigation.goBack()} />}>
+      <Aparece>
+        <TituloSeccion titulo="Privacidad" />
+        <Hoja relleno={espacios.s}>
+          <View style={estilos.fila}>
+            <IconoMarca icono="eye-off-outline" tamano={40} />
+            <View style={estilos.textos}>
+              <Text style={estilos.titulo}>Ocultar saldo al abrir</Text>
+              <Text style={estilos.detalle}>En el inicio verás «S/ ••••» hasta que toques el ojo.</Text>
+            </View>
+            <Switch
+              value={ocultarSaldo}
+              onValueChange={cambiarOcultar}
+              trackColor={{ true: colors.primary, false: neutros.linea }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel="Ocultar saldo al abrir"
+            />
+          </View>
+        </Hoja>
+      </Aparece>
+      <Aparece indice={1}>
+        <TituloSeccion titulo="Apariencia" />
+        <Hoja relleno={espacios.s}>
+          <OpcionHoja icono="sparkles-outline" texto="Ver la bienvenida" detalle="La presentación de la app" onPress={verBienvenida} />
+        </Hoja>
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    padding: 20,
-  },
-  item: {
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderRadius: 12,
-    marginBottom: 10,
-    paddingVertical: 8,
-  },
+const estilos = StyleSheet.create({
+  fila: { flexDirection: "row", alignItems: "center", minHeight: 64, paddingHorizontal: espacios.m, paddingVertical: espacios.s },
+  textos: { flex: 1, marginHorizontal: espacios.m },
+  titulo: { fontSize: 15.5, fontWeight: "700", color: neutros.tinta },
+  detalle: { fontSize: 13, color: neutros.gris, marginTop: 2, lineHeight: 18 },
 });
 
 export default PantallaPersonalizacion;
