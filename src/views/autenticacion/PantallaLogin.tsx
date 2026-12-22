@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -27,6 +26,7 @@ import {
   Campo,
   DialogoApp,
   Hoja,
+  ImagenAncha,
 } from "../../components/ui";
 
 /** Correo guardado cuando el usuario marca «Recordarme». */
@@ -161,10 +161,9 @@ const PantallaLogin = () => {
         >
           {/* Cabecera: la imagen ya trae el logo, «FlashPay» y el eslogan dibujados. */}
           <View style={[styles.cabecera, { paddingTop: insets.top }]}>
-            <Image
+            <ImagenAncha
               source={cabeceras.login}
-              style={styles.imagenCabecera}
-              resizeMode="cover"
+              proporcion={1536 / 977}
               accessible
               accessibilityRole="header"
               accessibilityLabel="FlashPay. Tu billetera digital, al instante"
@@ -260,10 +259,10 @@ const PantallaLogin = () => {
           </View>
           <View style={{ flex: 1 }} />
           {/* Ola de marca con el eslogan «Paga fácil, paga con FlashPay» dibujado. */}
-          <Image
+          <ImagenAncha
             source={cabeceras.pieLogin}
+            proporcion={1536 / 466}
             style={styles.imagenPie}
-            resizeMode="cover"
             accessibilityLabel="Paga fácil, paga con FlashPay"
           />
         </ScrollView>
@@ -288,12 +287,12 @@ const PantallaLogin = () => {
 };
 
 const styles = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
+  // Blanco como la parte de arriba de la ola del pie, para que no se vea el corte.
+  raiz: { flex: 1, backgroundColor: "#FFFFFF" },
   cabecera: { backgroundColor: "#FFFFFF" },
   // 1536 × 977: la parte de abajo es blanca, por eso la tarjeta la cubre.
-  imagenCabecera: { width: "100%", aspectRatio: 1536 / 977 },
   tarjetaExterior: { marginTop: -64, marginHorizontal: 20 },
-  imagenPie: { width: "100%", aspectRatio: 1536 / 466, marginTop: 16 },
+  imagenPie: { marginTop: 16 },
   tituloFila: { flexDirection: "row", alignItems: "center" },
   tituloBarra: {
     width: 4,
