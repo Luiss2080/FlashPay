@@ -102,7 +102,7 @@ const PantallaComprobante = () => {
                 ? "Te avisaremos cuando se confirme."
                 : fallida
                   ? "No se movió tu dinero. Inténtalo de nuevo."
-                  : `${tipo} realizada con éxito`}
+                  : `${tipo}: operación realizada con éxito`}
             </Text>
           </Aparece>
         </View>
