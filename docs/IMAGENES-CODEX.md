@@ -63,7 +63,7 @@ Restricciones: sin marcas reales, sin logos de terceros (nada de Yape, Plin, BCP
 | Cobro con QR sin marco | `src/views/operaciones/PantallaCobrar.tsx`, `PantallaEscanearQR.tsx` | **Nueva** | `images/marco-qr.png` |
 | Listas vacías | Historial, notificaciones, favoritos, metas, promociones | **Nueva** | `images/vacio-*.png` |
 
-**Resumen:** 11 para reemplazar (4 de la app y 7 remotas), 1 para eliminar (`splash-icon.png`) y 22 nuevas.
+**Resumen:** 11 para reemplazar (4 de la app y 7 remotas), 1 para eliminar (`splash-icon.png`) y 18 nuevas.
 
 > **Nota de código (otra tarea):** además de `theme.ts`, hay que cambiar en `app.json` `splash.backgroundColor` y `android.adaptiveIcon.backgroundColor` de `#ffffff` a `#4C1D95`, y servir las imágenes de las promociones desde el backend (`backend/public/img/`) con rutas relativas en lugar de URL de Unsplash.
 
