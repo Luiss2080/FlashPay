@@ -65,10 +65,14 @@ import {
   getMetas,
   createMeta,
   addFundsMeta,
+  deleteMeta,
+  withdrawMeta,
 } from "../controllers/metasController";
 
 router.get("/metas", getMetas);
 router.post("/metas", createMeta);
 router.post("/metas/add", addFundsMeta);
+router.post("/metas/withdraw", withdrawMeta);
+router.delete("/metas/:id", deleteMeta);
 
 export default router;
