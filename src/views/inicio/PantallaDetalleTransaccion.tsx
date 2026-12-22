@@ -20,6 +20,20 @@ import {
 } from "../../components/ui";
 
 /** Detalle de un movimiento con su comprobante en PDF. */
+/** Nombre del tipo de movimiento para mostrar («transferencia» → «Transferencia»). */
+const TIPOS: Record<string, string> = {
+  transferencia: "Transferencia",
+  recarga: "Recarga de saldo",
+  pago: "Pago",
+  servicio: "Pago de servicio",
+  recarga_celular: "Recarga de celular",
+  deposito: "Depósito",
+  retiro: "Retiro",
+  meta: "Abono a meta",
+};
+const nombreTipo = (t: string) =>
+  TIPOS[t.toLowerCase()] ?? (t ? t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, " ") : "—");
+
 const PantallaDetalleTransaccion = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -49,7 +63,7 @@ const PantallaDetalleTransaccion = () => {
   const monto = soles(tx.monto);
   const filas = [
     { etiqueta: ingreso ? "De" : "Para", valor: otro },
-    { etiqueta: "Tipo", valor: String(tx.tipo || "") },
+    { etiqueta: "Tipo", valor: nombreTipo(String(tx.tipo || "")) },
     { etiqueta: "Fecha y hora", valor: fechaHora(tx.fecha) },
     { etiqueta: "N.º de operación", valor: `TX-${tx.id_transaccion}` },
     { etiqueta: "Descripción", valor: tx.descripcion || "" },
