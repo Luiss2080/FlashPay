@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,7 +16,9 @@ type Props = {
 /** Ícono blanco dentro de un cuadrado redondeado con degradado (equivale a `IconoVerde`). */
 export function IconoMarca({ icono, tamano = 48, variante = "marca" }: Props) {
   const [desde, hasta] = variante === "acento" ? degradados.acento : degradados.icono;
-  const id = `degradado-${variante}`;
+  // Id único: en web los id de SVG son globales y, con un ícono igual en una pantalla
+  // oculta, Chrome no pinta el degradado (los íconos salían en blanco).
+  const id = `degradado-${variante}-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const radio = Math.round((radios.icono * tamano) / 48);
   return (
     <View
