@@ -37,7 +37,6 @@ const PantallaPersonalizacion = () => {
   return (
     <Pantalla encabezado={<EncabezadoApp titulo="Personalización" subtitulo="Ajusta FlashPay a tu gusto" onAtras={() => navigation.goBack()} />}>
       <Aparece>
-        <TituloSeccion titulo="Privacidad" />
         <Hoja relleno={espacios.s}>
           <View style={estilos.fila}>
             <IconoMarca icono="eye-off-outline" tamano={40} />
