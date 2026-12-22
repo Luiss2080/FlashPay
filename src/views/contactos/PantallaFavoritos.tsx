@@ -1,189 +1,167 @@
-import React, { useState, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  Alert,
-  TouchableOpacity,
-} from "react-native";
-import {
-  Text,
-  Avatar,
-  IconButton,
-  ActivityIndicator,
-  FAB,
-} from "react-native-paper";
-import { useNavigation } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useCallback, useMemo, useState } from "react";
+import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
+
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
 import { hapticFeedback } from "../../utils/haptics";
+import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  Aviso,
+  BotonDegradado,
+  Buscador,
+  CargandoLista,
+  EncabezadoApp,
+  Hoja,
+  Pantalla,
+  Pulsa,
+  useDialogos,
+} from "../../components/ui";
 
+const conEspacios = (t: string) => String(t || "").replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
+
+/** Mis contactos: enviar dinero con un toque, buscar y eliminar. */
 const PantallaFavoritos = () => {
   const navigation = useNavigation<any>();
-  const [contacts, setContacts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { opciones, confirmar, avisar } = useDialogos();
+  const [contactos, setContactos] = useState<any[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
+  const [error, setError] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
 
-  useEffect(() => {
-    fetchContacts();
+  const cargar = useCallback(async () => {
+    setError(false);
+    try {
+      const r = await api.get("/api/contacts");
+      if (r.data.status === "success") setContactos(r.data.contacts || []);
+      else setError(true);
+    } catch {
+      setError(true);
+    } finally {
+      setCargando(false);
+      setRefrescando(false);
+    }
   }, []);
 
-  const fetchContacts = async () => {
+  useFocusEffect(
+    useCallback(() => {
+      cargar();
+    }, [cargar]),
+  );
+
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    const digitos = q.replace(/\D/g, "");
+    return contactos.filter((c) => {
+      if (!q) return true;
+      const nombre = `${c.alias || ""} ${c.nombre || ""}`.toLowerCase();
+      return nombre.includes(q) || (digitos.length > 0 && String(c.telefono || "").includes(digitos));
+    });
+  }, [contactos, busqueda]);
+
+  const eliminar = async (c: any, nombre: string) => {
+    hapticFeedback.warning();
+    const ok = await confirmar({
+      titulo: `¿Eliminar a ${nombre}?`,
+      mensaje: "Dejará de aparecer en tus contactos. Puedes volver a agregarlo al enviarle dinero.",
+      icono: "trash-outline",
+      textoAceptar: "Eliminar",
+    });
+    if (!ok) return;
     try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      if (storedUser) {
-        const user = JSON.parse(storedUser);
-        const response = await api.get(
-          `/api/contacts?user_id=${user.id_usuario}`,
-        );
-        if (response.data.status === "success") {
-          setContacts(response.data.contacts);
-        }
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
+      const r = await api.delete(`/api/contacts/${c.id_contacto}`);
+      if (r.data.status !== "success") throw new Error();
+      setContactos((lista) => lista.filter((x) => x.id_contacto !== c.id_contacto));
+      hapticFeedback.success();
+    } catch {
+      hapticFeedback.error();
+      avisar({ tipo: "error", titulo: "No se pudo eliminar", mensaje: "Revisa tu conexión e inténtalo de nuevo." });
     }
   };
 
-  const handleDelete = (contactId: number, alias: string) => {
-    hapticFeedback.warning();
-    Alert.alert(
-      "Eliminar Contacto",
-      `¿Seguro que deseas eliminar a ${alias}?`,
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Eliminar",
-          style: "destructive",
-          onPress: async () => {
-            // Call backend to delete (Needs endpoint)
-            // For MVP, just update state simulation or assume endpoint exists
-            // We haven't built delete contact endpoint yet in Phase 3 plan, but let's simulate
-            const updated = contacts.filter((c) => c.id_contacto !== contactId);
-            setContacts(updated);
-            // await api.delete(`/api/contacts/${contactId}`);
-            hapticFeedback.success();
-          },
-        },
-      ],
-    );
+  const abrir = (c: any) => {
+    const nombre = c.alias || c.nombre || "Contacto";
+    hapticFeedback.selection();
+    opciones(nombre, [
+      {
+        icono: "paper-plane-outline",
+        texto: "Enviar dinero",
+        detalle: conEspacios(c.telefono),
+        onPress: () => navigation.navigate("Transfer", { phone: c.telefono }),
+      },
+      { icono: "trash-outline", texto: "Eliminar contacto", peligro: true, onPress: () => eliminar(c, nombre) },
+    ]);
   };
 
-  const renderItem = ({ item }: { item: any }) => (
-    <View style={styles.itmeContainer}>
-      <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-        <Avatar.Text
-          size={45}
-          label={getInitials(item.alias)}
-          style={{
-            backgroundColor: getAvatarColor(item.alias),
-            marginRight: 15,
-          }}
-          color="white"
-        />
-        <View>
-          <Text style={styles.name}>{item.alias}</Text>
-          <Text style={styles.phone}>{item.telefono || item.email}</Text>
-        </View>
-      </View>
-      <IconButton
-        icon="trash-can-outline"
-        iconColor={colors.error}
-        onPress={() => handleDelete(item.id_contacto, item.alias)}
-      />
-    </View>
-  );
-
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
+    <Pantalla
+      encabezado={
+        <EncabezadoApp
+          titulo="Mis contactos"
+          subtitulo={contactos.length ? `${contactos.length} ${contactos.length === 1 ? "contacto" : "contactos"}` : "Las personas a las que envías dinero"}
+          onAtras={() => navigation.goBack()}
         />
-        <Text style={styles.headerTitle}>Mis Contactos</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      {loading ? (
-        <ActivityIndicator style={{ marginTop: 50 }} color={colors.primary} />
+      }
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />}
+      pie={<BotonDegradado texto="Enviar a un número nuevo" icono="person-add-outline" onPress={() => navigation.navigate("Transfer")} />}
+    >
+      {contactos.length > 0 ? (
+        <Aparece>
+          <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre o número" />
+        </Aparece>
+      ) : null}
+      {cargando ? (
+        <CargandoLista filas={5} />
+      ) : error ? (
+        <Aviso icono="cloud-offline-outline" mensaje="No pudimos cargar tus contactos." accion="Reintentar" onAccion={() => { setCargando(true); cargar(); }} />
+      ) : contactos.length === 0 ? (
+        <Aviso icono="people-outline" mensaje="Aún no tienes contactos. Se guardan solos cuando envías dinero." accion="Enviar dinero" onAccion={() => navigation.navigate("Transfer")} />
+      ) : filtrados.length === 0 ? (
+        <Aviso icono="search-outline" mensaje="Ningún contacto coincide con la búsqueda." accion="Borrar búsqueda" onAccion={() => setBusqueda("")} />
       ) : (
-        <FlatList
-          data={contacts}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id_contacto.toString()}
-          contentContainerStyle={{ padding: 20 }}
-          ListEmptyComponent={
-            <Text style={styles.empty}>No tienes contactos guardados.</Text>
-          }
-        />
+        <Aparece indice={1}>
+          <Hoja relleno={espacios.s}>
+            {filtrados.map((c, i) => {
+              const nombre = c.alias || c.nombre || "Contacto";
+              return (
+                <Pulsa
+                  key={c.id_contacto ?? i}
+                  accessibilityLabel={`${nombre}, ${conEspacios(c.telefono)}. Opciones`}
+                  onPress={() => abrir(c)}
+                  style={[estilos.fila, i < filtrados.length - 1 && estilos.separador]}
+                >
+                  <View style={[estilos.avatar, { backgroundColor: getAvatarColor(nombre) }]}>
+                    <Text style={estilos.iniciales}>{getInitials(nombre)}</Text>
+                  </View>
+                  <View style={estilos.textos}>
+                    <Text style={estilos.nombre} numberOfLines={1}>
+                      {nombre}
+                    </Text>
+                    <Text style={estilos.telefono}>{conEspacios(c.telefono) || c.email}</Text>
+                  </View>
+                  <Ionicons name="ellipsis-horizontal" size={20} color={neutros.gris} />
+                </Pulsa>
+              );
+            })}
+          </Hoja>
+        </Aparece>
       )}
-
-      <FAB
-        icon="plus"
-        style={styles.fab}
-        onPress={() => navigation.navigate("Transfer")} // Los contactos se agregan desde Transferir
-        color={colors.onSecondary}
-      />
-    </View>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  itmeContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "white",
-    padding: 15,
-    borderRadius: 12,
-    marginBottom: 10,
-    elevation: 1,
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: colors.text,
-  },
-  phone: {
-    fontSize: 12,
-    color: "#888",
-  },
-  empty: {
-    textAlign: "center",
-    marginTop: 50,
-    color: "#888",
-  },
-  fab: {
-    position: "absolute",
-    margin: 16,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.secondary,
-  },
+const estilos = StyleSheet.create({
+  fila: { flexDirection: "row", alignItems: "center", minHeight: 64, paddingHorizontal: espacios.m, paddingVertical: espacios.s },
+  separador: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: neutros.linea },
+  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  iniciales: { color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
+  textos: { flex: 1, marginLeft: espacios.m },
+  nombre: { fontSize: 15.5, fontWeight: "700", color: neutros.tinta },
+  telefono: { fontSize: 13.5, color: neutros.gris, marginTop: 2 },
 });
 
 export default PantallaFavoritos;
