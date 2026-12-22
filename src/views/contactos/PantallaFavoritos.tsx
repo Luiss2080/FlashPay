@@ -8,6 +8,7 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
 import { espacios, neutros } from "../../ui/tokens";
+import { vacios } from "../../ui/imagenes";
 import {
   Aparece,
   Aviso,
@@ -119,7 +120,7 @@ const PantallaFavoritos = () => {
       ) : error ? (
         <Aviso icono="cloud-offline-outline" mensaje="No pudimos cargar tus contactos." accion="Reintentar" onAccion={() => { setCargando(true); cargar(); }} />
       ) : contactos.length === 0 ? (
-        <Aviso icono="people-outline" mensaje="Aún no tienes contactos. Se guardan solos cuando envías dinero." accion="Enviar dinero" onAccion={() => navigation.navigate("Transfer")} />
+        <Aviso imagen={vacios.favoritos} icono="people-outline" mensaje="Aún no tienes contactos. Se guardan solos cuando envías dinero." accion="Enviar dinero" onAccion={() => navigation.navigate("Transfer")} />
       ) : filtrados.length === 0 ? (
         <Aviso icono="search-outline" mensaje="Ningún contacto coincide con la búsqueda." accion="Borrar búsqueda" onAccion={() => setBusqueda("")} />
       ) : (
