@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -18,15 +19,14 @@ import { hapticFeedback } from "../../utils/haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../utils/theme";
 import * as LocalAuthentication from "expo-local-authentication";
-import { degradados, neutros } from "../../ui/tokens";
+import { neutros } from "../../ui/tokens";
+import { cabeceras } from "../../ui/imagenes";
 import {
   Aparece,
   BotonDegradado,
   Campo,
   DialogoApp,
-  FondoDegradado,
   Hoja,
-  IconoMarca,
 } from "../../components/ui";
 
 /** Correo guardado cuando el usuario marca «Recordarme». */
@@ -155,20 +155,20 @@ const PantallaLogin = () => {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }}
+          contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Cabecera: degradado de marca. TODO: usar assets/cabecera-login.png cuando Codex la genere. */}
-          <View style={[styles.cabecera, { paddingTop: insets.top + 32 }]}>
-            <FondoDegradado colores={degradados.boton} id="login-cabecera" />
-            <Aparece>
-              <IconoMarca icono="flash" tamano={64} variante="acento" />
-              <Text style={styles.marca} accessibilityRole="header">
-                Flash<Text style={styles.marcaAcento}>Pay</Text>
-              </Text>
-              <Text style={styles.eslogan}>Tu billetera digital, al instante</Text>
-            </Aparece>
+          {/* Cabecera: la imagen ya trae el logo, «FlashPay» y el eslogan dibujados. */}
+          <View style={[styles.cabecera, { paddingTop: insets.top }]}>
+            <Image
+              source={cabeceras.login}
+              style={styles.imagenCabecera}
+              resizeMode="cover"
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel="FlashPay. Tu billetera digital, al instante"
+            />
           </View>
 
           <Aparece indice={1} style={styles.tarjetaExterior}>
@@ -258,6 +258,14 @@ const PantallaLogin = () => {
               <Text style={styles.enlace}>Regístrate aquí</Text>
             </Pressable>
           </View>
+          <View style={{ flex: 1 }} />
+          {/* Ola de marca con el eslogan «Paga fácil, paga con FlashPay» dibujado. */}
+          <Image
+            source={cabeceras.pieLogin}
+            style={styles.imagenPie}
+            resizeMode="cover"
+            accessibilityLabel="Paga fácil, paga con FlashPay"
+          />
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -281,17 +289,11 @@ const PantallaLogin = () => {
 
 const styles = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
-  cabecera: {
-    paddingHorizontal: 28,
-    paddingBottom: 72,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: "hidden",
-  },
-  marca: { marginTop: 16, fontSize: 34, fontWeight: "800", color: "#FFFFFF" },
-  marcaAcento: { color: colors.secondary },
-  eslogan: { marginTop: 4, fontSize: 15, color: "rgba(255,255,255,0.88)" },
-  tarjetaExterior: { marginTop: -48, marginHorizontal: 20 },
+  cabecera: { backgroundColor: "#FFFFFF" },
+  // 1536 × 977: la parte de abajo es blanca, por eso la tarjeta la cubre.
+  imagenCabecera: { width: "100%", aspectRatio: 1536 / 977 },
+  tarjetaExterior: { marginTop: -64, marginHorizontal: 20 },
+  imagenPie: { width: "100%", aspectRatio: 1536 / 466, marginTop: 16 },
   tituloFila: { flexDirection: "row", alignItems: "center" },
   tituloBarra: {
     width: 4,
