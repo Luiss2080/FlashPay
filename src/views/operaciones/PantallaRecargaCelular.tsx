@@ -1,187 +1,120 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Alert, TouchableOpacity } from "react-native";
-import { Text, TextInput, Button, RadioButton } from "react-native-paper";
 import { useNavigation } from "@react-navigation/native";
-import { colors } from "../../utils/theme";
-import api from "../../services/api";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Ionicons } from "@expo/vector-icons";
 
+import api from "../../services/api";
+import { hapticFeedback } from "../../utils/haptics";
+import { leerMonto, soles } from "../../utils/formato";
+import { espacios } from "../../ui/tokens";
+import {
+  Aparece,
+  BotonDegradado,
+  Campo,
+  Chips,
+  EncabezadoApp,
+  Hoja,
+  Pantalla,
+  TituloSeccion,
+  useDialogos,
+} from "../../components/ui";
+
+const OPERADORES = ["Claro", "Movistar", "Entel", "Bitel"].map((o) => ({ valor: o, texto: o }));
+const MONTOS = ["5", "10", "20", "30", "50"];
+
+const soloDigitos = (t: string) => t.replace(/\D/g, "").slice(0, 9);
+
+/** Recarga de saldo a un celular. */
 const PantallaRecargaCelular = () => {
   const navigation = useNavigation<any>();
-  const [phone, setPhone] = useState("");
-  const [amount, setAmount] = useState("");
-  const [operator, setOperator] = useState("Claro");
-  const [loading, setLoading] = useState(false);
+  const { avisar, confirmar } = useDialogos();
+  const [operador, setOperador] = useState("Claro");
+  const [telefono, setTelefono] = useState("");
+  const [texto, setTexto] = useState("");
+  const [intentado, setIntentado] = useState(false);
+  const [cargando, setCargando] = useState(false);
 
-  const handleTopUp = async () => {
-    if (!phone || !amount) {
-      Alert.alert("Error", "Completa los campos");
+  const monto = leerMonto(texto);
+  const errores = {
+    telefono: telefono.length !== 9 ? "Escribe un celular de 9 dígitos" : undefined,
+    monto: !texto ? "Elige o escribe un monto" : monto === null ? "Escribe un monto válido" : undefined,
+  };
+
+  const recargar = async () => {
+    setIntentado(true);
+    if (errores.telefono || errores.monto || monto === null) {
+      hapticFeedback.warning();
       return;
     }
-    setLoading(true);
+    const ok = await confirmar({
+      titulo: `¿Recargar ${soles(monto)}?`,
+      mensaje: `${operador} · ${telefono}`,
+      icono: "phone-portrait-outline",
+      textoAceptar: "Recargar",
+    });
+    if (!ok) return;
+    setCargando(true);
     try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      if (storedUser) {
-        const user = JSON.parse(storedUser);
-        const response = await api.post("/api/topup", {
-          id_usuario: user.id_usuario,
-          telefono: phone,
-          operador: operator,
-          monto: parseFloat(amount),
-        });
-
-        if (response.data.status === "success") {
-          navigation.navigate("Comprobante", {
-            amount: parseFloat(amount),
-            date: new Date().toLocaleString(),
-            transactionId: "REC-" + Math.floor(Math.random() * 1000000),
-            serviceName: operator,
-            recipient: phone,
-            type: "RECARGA",
-            status: "EXITOSO",
-          });
-        } else {
-          Alert.alert("Error", response.data.message);
-        }
-      }
-    } catch (error: any) {
-      Alert.alert("Error", error.toString());
+      const r = await api.post("/api/topup", { telefono, operador, monto });
+      if (r.data.status !== "success") throw new Error(r.data.message);
+      hapticFeedback.success();
+      navigation.replace("Comprobante", {
+        amount: monto,
+        type: "RECARGA",
+        recipient: telefono,
+        serviceName: operador,
+        transactionId: r.data.id_transaccion ? `TX-${r.data.id_transaccion}` : undefined,
+        date: new Date().toLocaleString("es-PE"),
+        status: "EXITOSO",
+      });
+    } catch (e: any) {
+      hapticFeedback.error();
+      avisar({
+        tipo: "error",
+        titulo: "No se pudo recargar",
+        mensaje: e?.response?.data?.message || e?.message || "Revisa tu conexión e inténtalo de nuevo.",
+      });
     } finally {
-      setLoading(false);
+      setCargando(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
-        />
-        <Text style={styles.title}>Recargas Móviles</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <View style={styles.content}>
-        <Text style={styles.label}>Operador</Text>
-        <RadioButton.Group onValueChange={setOperator} value={operator}>
-          <View style={styles.radioRow}>
-            <View style={styles.radioItem}>
-              <RadioButton value="Claro" />
-              <Text>Claro</Text>
-            </View>
-            <View style={styles.radioItem}>
-              <RadioButton value="Movistar" />
-              <Text>Movistar</Text>
-            </View>
-            <View style={styles.radioItem}>
-              <RadioButton value="Entel" />
-              <Text>Entel</Text>
-            </View>
-          </View>
-        </RadioButton.Group>
-
-        <TextInput
-          label="Número de Celular"
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          mode="outlined"
-          style={styles.input}
-          right={<TextInput.Icon icon="contacts" />}
-        />
-
-        <Text style={styles.label}>Monto</Text>
-        <View style={styles.amountOptions}>
-          {[5, 10, 20, 30].map((val) => (
-            <TouchableOpacity
-              key={val}
-              onPress={() => setAmount(val.toString())}
-              style={[
-                styles.amountChip,
-                amount === val.toString() && styles.activeChip,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.amountText,
-                  amount === val.toString() && styles.activeText,
-                ]}
-              >
-                S/ {val}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <TextInput
-          label="Otro monto"
-          value={amount}
-          onChangeText={setAmount}
-          keyboardType="numeric"
-          mode="outlined"
-          style={styles.input}
-        />
-
-        <Button
-          mode="contained"
-          onPress={handleTopUp}
-          loading={loading}
-          disabled={loading}
-          style={styles.button}
-        >
-          Recargar
-        </Button>
-      </View>
-    </View>
+    <Pantalla
+      encabezado={
+        <EncabezadoApp titulo="Recarga de celular" subtitulo="Saldo para tu línea o la de alguien más" onAtras={() => navigation.goBack()} />
+      }
+    >
+      <Aparece>
+        <TituloSeccion titulo="Operador" />
+        <Chips opciones={OPERADORES} valor={operador} onCambiar={setOperador} />
+      </Aparece>
+      <Aparece indice={1}>
+        <Hoja relleno={espacios.xl}>
+          <Campo
+            etiqueta="Número de celular"
+            icono="call-outline"
+            placeholder="987654321"
+            keyboardType="phone-pad"
+            value={telefono}
+            onChangeText={(t) => setTelefono(soloDigitos(t))}
+            error={intentado && errores.telefono}
+          />
+          <Campo
+            etiqueta="Monto"
+            icono="cash-outline"
+            placeholder="0.00"
+            keyboardType="decimal-pad"
+            value={texto}
+            onChangeText={setTexto}
+            error={intentado && errores.monto}
+          />
+          <Chips opciones={MONTOS.map((m) => ({ valor: m, texto: `S/ ${m}` }))} valor={MONTOS.includes(texto) ? texto : null} onCambiar={setTexto} />
+        </Hoja>
+      </Aparece>
+      <Aparece indice={2}>
+        <BotonDegradado texto={monto ? `Recargar ${soles(monto)}` : "Recargar"} icono="flash-outline" onPress={recargar} cargando={cargando} />
+      </Aparece>
+    </Pantalla>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: { color: "white", fontSize: 18, fontWeight: "bold" },
-  content: { padding: 20 },
-  label: { fontSize: 16, color: "#555", marginBottom: 10, marginTop: 10 },
-  radioRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 15,
-  },
-  radioItem: { flexDirection: "row", alignItems: "center" },
-  input: { backgroundColor: "white", marginBottom: 15 },
-  amountOptions: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 15,
-  },
-  amountChip: {
-    padding: 10,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: 20,
-    width: "22%",
-    alignItems: "center",
-  },
-  activeChip: { backgroundColor: colors.primary },
-  amountText: { color: colors.primary, fontWeight: "bold" },
-  activeText: { color: "white" },
-  button: {
-    marginTop: 20,
-    backgroundColor: colors.primary,
-    paddingVertical: 5,
-  },
-});
 
 export default PantallaRecargaCelular;
