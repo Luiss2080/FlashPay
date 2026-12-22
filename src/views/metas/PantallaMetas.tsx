@@ -24,10 +24,10 @@ import {
 
 const ABONOS = [10, 20, 50, 100];
 
-/** Metas de ahorro con su avance; tocar una permite abonarle. */
+/** Metas de ahorro con su avance; tocar una permite abonar, retirar o eliminarla. */
 const PantallaMetas = () => {
   const navigation = useNavigation<any>();
-  const { opciones, avisar } = useDialogos();
+  const { opciones, avisar, confirmar } = useDialogos();
   const [metas, setMetas] = useState<any[]>([]);
   const [cargando, setCargando] = useState(true);
   const [refrescando, setRefrescando] = useState(false);
@@ -71,12 +71,67 @@ const PantallaMetas = () => {
     }
   };
 
+  const retirar = async (meta: any, monto: number) => {
+    try {
+      const r = await api.post("/api/metas/withdraw", { meta_id: meta.id_meta, amount: monto });
+      if (r.data.status !== "success") throw new Error();
+      hapticFeedback.success();
+      avisar({ tipo: "exito", titulo: "Listo", mensaje: `${soles(monto)} volvieron a tu saldo.` });
+      cargar();
+    } catch (e: any) {
+      hapticFeedback.error();
+      avisar({ tipo: "error", titulo: "No se pudo retirar", mensaje: e?.response?.data?.message || "Revisa tu conexión e inténtalo de nuevo." });
+    }
+  };
+
+  const eliminar = async (meta: any) => {
+    const ahorrado = parseFloat(meta.monto_actual) || 0;
+    const ok = await confirmar({
+      titulo: `¿Eliminar «${meta.titulo}»?`,
+      mensaje: ahorrado > 0 ? `Los ${soles(ahorrado)} ahorrados vuelven a tu saldo.` : "La meta se borrará de tu lista.",
+      icono: "trash-outline",
+      textoAceptar: "Eliminar",
+    });
+    if (!ok) return;
+    try {
+      const r = await api.delete(`/api/metas/${meta.id_meta}`);
+      if (r.data.status !== "success") throw new Error();
+      hapticFeedback.success();
+      cargar();
+    } catch (e: any) {
+      hapticFeedback.error();
+      avisar({ tipo: "error", titulo: "No se pudo eliminar", mensaje: e?.response?.data?.message || "Revisa tu conexión e inténtalo de nuevo." });
+    }
+  };
+
+  /** Montos que se pueden retirar: los fijos que no pasan de lo ahorrado, más «todo». */
+  const abrirRetiro = (meta: any) => {
+    const ahorrado = parseFloat(meta.monto_actual) || 0;
+    const montos = ABONOS.filter((m) => m < ahorrado);
+    opciones(`Retirar de «${meta.titulo}»`, [
+      ...montos.map((m) => ({ icono: "arrow-undo-outline" as const, texto: `Retirar ${soles(m)}`, onPress: () => retirar(meta, m) })),
+      { icono: "wallet-outline", texto: `Retirar todo (${soles(ahorrado)})`, onPress: () => retirar(meta, ahorrado) },
+    ]);
+  };
+
   const abrir = (meta: any) => {
     hapticFeedback.selection();
-    opciones(
-      `Abonar a «${meta.titulo}»`,
-      ABONOS.map((m) => ({ icono: "add-circle-outline", texto: `Abonar ${soles(m)}`, onPress: () => abonar(meta, m) })),
-    );
+    const ahorrado = parseFloat(meta.monto_actual) || 0;
+    opciones(meta.titulo, [
+      ...ABONOS.map((m) => ({ icono: "add-circle-outline" as const, texto: `Abonar ${soles(m)}`, onPress: () => abonar(meta, m) })),
+      ...(ahorrado > 0
+        ? [
+            {
+              icono: "arrow-undo-outline" as const,
+              texto: "Retirar a mi saldo",
+              detalle: `Tienes ${soles(ahorrado)} ahorrados`,
+              // La hoja se cierra antes de onPress: se abre la siguiente en el próximo ciclo.
+              onPress: () => setTimeout(() => abrirRetiro(meta), 250),
+            },
+          ]
+        : []),
+      { icono: "trash-outline", texto: "Eliminar meta", peligro: true, onPress: () => setTimeout(() => eliminar(meta), 250) },
+    ]);
   };
 
   const total = metas.reduce((s, m) => s + (parseFloat(m.monto_actual) || 0), 0);
@@ -110,7 +165,7 @@ const PantallaMetas = () => {
           return (
             <Aparece key={m.id_meta ?? i} indice={i}>
               <Pulsa
-                accessibilityLabel={`${m.titulo}: ${soles(actual)} de ${soles(objetivo)}, ${Math.round(avance * 100)} por ciento. Abonar`}
+                accessibilityLabel={`${m.titulo}: ${soles(actual)} de ${soles(objetivo)}, ${Math.round(avance * 100)} por ciento. Abonar, retirar o eliminar`}
                 onPress={() => abrir(m)}
               >
                 <Hoja>
