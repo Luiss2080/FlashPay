@@ -328,3 +328,45 @@ describe("POST /auth/forgot-password", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("POST /api/metas/add", () => {
+  const token = () => signToken(5);
+
+  it("descuenta el abono del saldo y lo suma a la meta", async () => {
+    connQuery
+      .mockResolvedValueOnce([[{ id_meta: 3 }]])
+      .mockResolvedValueOnce([{ affectedRows: 1 }])
+      .mockResolvedValueOnce([{ affectedRows: 1 }]);
+    const res = await request(app)
+      .post("/api/metas/add")
+      .set("Authorization", `Bearer ${token()}`)
+      .send({ meta_id: 3, amount: 10 });
+    expect(res.status).toBe(200);
+    expect(connQuery.mock.calls[1][0]).toMatch(/UPDATE Usuarios SET saldo = saldo - \?/);
+    expect(connQuery.mock.calls[1][1]).toEqual([10, 5, 10]);
+    expect(connQuery.mock.calls[2][0]).toMatch(/UPDATE Metas/);
+  });
+
+  it("rechaza el abono si el saldo no alcanza y no toca la meta", async () => {
+    connQuery
+      .mockResolvedValueOnce([[{ id_meta: 3 }]])
+      .mockResolvedValueOnce([{ affectedRows: 0 }]);
+    const res = await request(app)
+      .post("/api/metas/add")
+      .set("Authorization", `Bearer ${token()}`)
+      .send({ meta_id: 3, amount: 9999 });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("Saldo insuficiente");
+    expect(connQuery).toHaveBeenCalledTimes(2);
+  });
+
+  it("no abona a una meta de otro usuario", async () => {
+    connQuery.mockResolvedValueOnce([[]]);
+    const res = await request(app)
+      .post("/api/metas/add")
+      .set("Authorization", `Bearer ${token()}`)
+      .send({ meta_id: 99, amount: 5 });
+    expect(res.status).toBe(404);
+    expect(connQuery).toHaveBeenCalledTimes(1);
+  });
+});
