@@ -1,198 +1,146 @@
-import React, { useState, useEffect } from "react";
-import { View, StyleSheet, FlatList, RefreshControl } from "react-native";
-import { Text, Card, FAB, ProgressBar, IconButton } from "react-native-paper";
-import { useNavigation, useIsFocused } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useCallback, useState } from "react";
+import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { FadeInView } from "../../components/common/FadeInView";
+import { hapticFeedback } from "../../utils/haptics";
+import { soles } from "../../utils/formato";
+import { iconoMeta } from "../../utils/iconosMeta";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  Aviso,
+  BotonDegradado,
+  CargandoLista,
+  EncabezadoApp,
+  Hoja,
+  IconoMarca,
+  Pantalla,
+  Pulsa,
+  useDialogos,
+} from "../../components/ui";
 
+const ABONOS = [10, 20, 50, 100];
+
+/** Metas de ahorro con su avance; tocar una permite abonarle. */
 const PantallaMetas = () => {
   const navigation = useNavigation<any>();
-  const isFocused = useIsFocused();
+  const { opciones, avisar } = useDialogos();
   const [metas, setMetas] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
-    if (isFocused) {
-      fetchMetas();
-    }
-  }, [isFocused]);
-
-  const fetchMetas = async () => {
+  const cargar = useCallback(async () => {
+    setError(false);
     try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      if (storedUser) {
-        const user = JSON.parse(storedUser);
-        const response = await api.get(`/api/metas?user_id=${user.id_usuario}`);
-        if (response.data.status === "success") {
-          setMetas(response.data.metas);
-        }
-      }
-    } catch (e) {
-      console.error(e);
+      const r = await api.get("/api/metas");
+      if (r.data.status === "success") setMetas(r.data.metas || []);
+      else setError(true);
+    } catch {
+      setError(true);
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      setCargando(false);
+      setRefrescando(false);
+    }
+  }, []);
+
+  // Recarga al volver de «Nueva meta».
+  useFocusEffect(
+    useCallback(() => {
+      cargar();
+    }, [cargar]),
+  );
+
+  const abonar = async (meta: any, monto: number) => {
+    try {
+      const r = await api.post("/api/metas/add", { meta_id: meta.id_meta, amount: monto });
+      if (r.data.status !== "success") throw new Error();
+      hapticFeedback.success();
+      cargar();
+    } catch {
+      hapticFeedback.error();
+      avisar({ tipo: "error", titulo: "No se pudo abonar", mensaje: "Revisa tu conexión e inténtalo de nuevo." });
     }
   };
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchMetas();
+  const abrir = (meta: any) => {
+    hapticFeedback.selection();
+    opciones(
+      `Abonar a «${meta.titulo}»`,
+      ABONOS.map((m) => ({ icono: "add-circle-outline", texto: `Abonar ${soles(m)}`, onPress: () => abonar(meta, m) })),
+    );
   };
 
-  const renderItem = ({ item }: { item: any }) => {
-    const progress = Math.min(
-      item.monto_actual / parseFloat(item.monto_objetivo),
-      1,
-    );
-    return (
-      <Card style={styles.card}>
-        <Card.Content>
-          <View style={styles.cardHeader}>
-            <View style={styles.iconContainer}>
-              <Ionicons
-                name={item.icono || "piggy-bank"}
-                size={24}
-                color="white"
-              />
-            </View>
-            <View style={{ flex: 1, marginLeft: 15 }}>
-              <Text style={styles.goalTitle}>{item.titulo}</Text>
-              <Text style={styles.goalAmount}>
-                S/ {parseFloat(item.monto_actual).toFixed(2)} de S/{" "}
-                {parseFloat(item.monto_objetivo).toFixed(2)}
-              </Text>
-            </View>
-          </View>
-          <ProgressBar
-            progress={progress}
-            color={progress >= 1 ? colors.success : colors.secondary}
-            style={styles.progressBar}
-          />
-          <Text style={styles.percentage}>{Math.round(progress * 100)}%</Text>
-        </Card.Content>
-      </Card>
-    );
-  };
+  const total = metas.reduce((s, m) => s + (parseFloat(m.monto_actual) || 0), 0);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
+    <Pantalla
+      encabezado={
+        <EncabezadoApp
+          titulo="Mis metas"
+          subtitulo={metas.length ? `Llevas ahorrado ${soles(total)}` : "Ahorra para lo que quieres"}
+          onAtras={() => navigation.goBack()}
         />
-        <Text style={styles.headerTitle}>Mis Metas</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <FadeInView style={{ flex: 1 }}>
-        <FlatList
-          data={metas}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id_meta.toString()}
-          contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          ListEmptyComponent={
-            <Text style={styles.empty}>
-              No tienes metas de ahorro. ¡Crea una!
-            </Text>
-          }
-        />
-      </FadeInView>
-
-      <FAB
-        style={styles.fab}
-        icon="plus"
-        onPress={() => navigation.navigate("CreateMeta")}
-        label="Nueva Meta"
-      />
-    </View>
+      }
+      refreshControl={
+        <RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />
+      }
+      pie={<BotonDegradado texto="Nueva meta" icono="add" onPress={() => navigation.navigate("CreateMeta")} />}
+    >
+      {cargando ? (
+        <CargandoLista filas={3} />
+      ) : error ? (
+        <Aviso icono="cloud-offline-outline" mensaje="No pudimos cargar tus metas." accion="Reintentar" onAccion={() => { setCargando(true); cargar(); }} />
+      ) : metas.length === 0 ? (
+        <Aviso icono="flag-outline" mensaje="Todavía no tienes metas de ahorro. Crea la primera." accion="Crear meta" onAccion={() => navigation.navigate("CreateMeta")} />
+      ) : (
+        metas.map((m, i) => {
+          const actual = parseFloat(m.monto_actual) || 0;
+          const objetivo = parseFloat(m.monto_objetivo) || 0;
+          const avance = objetivo > 0 ? Math.min(actual / objetivo, 1) : 0;
+          const lograda = avance >= 1;
+          return (
+            <Aparece key={m.id_meta ?? i} indice={i}>
+              <Pulsa
+                accessibilityLabel={`${m.titulo}: ${soles(actual)} de ${soles(objetivo)}, ${Math.round(avance * 100)} por ciento. Abonar`}
+                onPress={() => abrir(m)}
+              >
+                <Hoja>
+                  <View style={estilos.fila}>
+                    <IconoMarca icono={iconoMeta(m.icono)} variante={lograda ? "acento" : "marca"} />
+                    <View style={estilos.textos}>
+                      <Text style={estilos.titulo}>{m.titulo}</Text>
+                      <Text style={estilos.montos}>
+                        {soles(actual)} de {soles(objetivo)}
+                      </Text>
+                    </View>
+                    <Text style={[estilos.porcentaje, lograda && { color: colors.success }]}>{Math.round(avance * 100)}%</Text>
+                  </View>
+                  <View style={estilos.barra}>
+                    <View style={[estilos.relleno, { width: `${avance * 100}%`, backgroundColor: lograda ? colors.success : colors.secondary }]} />
+                  </View>
+                  {lograda ? <Text style={estilos.lograda}>¡Meta cumplida!</Text> : null}
+                </Hoja>
+              </Pulsa>
+            </Aparece>
+          );
+        })
+      )}
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  list: {
-    padding: 20,
-    paddingBottom: 80,
-  },
-  card: {
-    marginBottom: 15,
-    backgroundColor: "white",
-    borderRadius: 15,
-    elevation: 2,
-  },
-  cardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.accent,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  goalTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: colors.textDark,
-  },
-  goalAmount: {
-    fontSize: 14,
-    color: "#666",
-  },
-  progressBar: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#eee",
-  },
-  percentage: {
-    marginTop: 5,
-    textAlign: "right",
-    fontSize: 12,
-    color: "#888",
-  },
-  fab: {
-    position: "absolute",
-    margin: 16,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.primary,
-  },
-  empty: {
-    textAlign: "center",
-    marginTop: 50,
-    color: "#888",
-  },
+const estilos = StyleSheet.create({
+  fila: { flexDirection: "row", alignItems: "center" },
+  textos: { flex: 1, marginLeft: espacios.m },
+  titulo: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
+  montos: { fontSize: 13.5, color: neutros.gris, marginTop: 2 },
+  porcentaje: { fontSize: 16, fontWeight: "800", color: colors.primary },
+  barra: { height: 10, borderRadius: 5, backgroundColor: "#EDE9FE", marginTop: espacios.m, overflow: "hidden" },
+  relleno: { height: 10, borderRadius: 5 },
+  lograda: { marginTop: espacios.s, color: colors.success, fontWeight: "700", fontSize: 13.5 },
 });
 
 export default PantallaMetas;
