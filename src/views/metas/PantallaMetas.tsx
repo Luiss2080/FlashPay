@@ -60,9 +60,14 @@ const PantallaMetas = () => {
       if (r.data.status !== "success") throw new Error();
       hapticFeedback.success();
       cargar();
-    } catch {
+    } catch (e: any) {
       hapticFeedback.error();
-      avisar({ tipo: "error", titulo: "No se pudo abonar", mensaje: "Revisa tu conexión e inténtalo de nuevo." });
+      const motivo = e?.response?.data?.message;
+      avisar({
+        tipo: "error",
+        titulo: "No se pudo abonar",
+        mensaje: motivo === "Saldo insuficiente" ? `No tienes saldo suficiente para abonar ${soles(monto)}.` : "Revisa tu conexión e inténtalo de nuevo.",
+      });
     }
   };
 
