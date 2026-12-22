@@ -1,254 +1,120 @@
 import React, { useState } from "react";
-import { View, StyleSheet, ScrollView, Alert } from "react-native";
-import { Text, Button, Surface, List, Divider } from "react-native-paper";
+import { StyleSheet, Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { colors } from "../../utils/theme";
 import { Ionicons } from "@expo/vector-icons";
-import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
 
+import { colors } from "../../utils/theme";
+import { compartirComprobantePdf } from "../../utils/comprobante";
+import { fechaHora, soles } from "../../utils/formato";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  Aviso,
+  BotonDegradado,
+  EncabezadoApp,
+  FilaDato,
+  Hoja,
+  OpcionHoja,
+  Pantalla,
+  useDialogos,
+} from "../../components/ui";
+
+/** Detalle de un movimiento con su comprobante en PDF. */
 const PantallaDetalleTransaccion = () => {
-  // ...
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { transaction } = route.params || {};
-  const [sharing, setSharing] = useState(false);
+  const { avisar } = useDialogos();
+  const { transaction: tx } = route.params || {};
+  const [compartiendo, setCompartiendo] = useState(false);
 
-  if (!transaction) {
+  const encabezado = (
+    <EncabezadoApp titulo="Detalle del movimiento" onAtras={() => navigation.goBack()} />
+  );
+
+  if (!tx) {
     return (
-      <View style={styles.container}>
-        <Text>No se encontró la transacción</Text>
-        <Button onPress={() => navigation.goBack()}>Volver</Button>
-      </View>
+      <Pantalla encabezado={encabezado}>
+        <Aviso
+          icono="search-outline"
+          mensaje="No encontramos este movimiento."
+          accion="Volver"
+          onAccion={() => navigation.goBack()}
+        />
+      </Pantalla>
     );
   }
 
-  const isIngreso = transaction.direccion === "ingreso";
+  const ingreso = tx.direccion === "ingreso";
+  const otro = tx.otro_usuario_nombre || "FlashPay";
+  const monto = soles(tx.monto);
+  const filas = [
+    { etiqueta: ingreso ? "De" : "Para", valor: otro },
+    { etiqueta: "Tipo", valor: String(tx.tipo || "") },
+    { etiqueta: "Fecha y hora", valor: fechaHora(tx.fecha) },
+    { etiqueta: "N.º de operación", valor: `TX-${tx.id_transaccion}` },
+    { etiqueta: "Descripción", valor: tx.descripcion || "" },
+  ].filter((f) => f.valor);
 
-  const generateAndSharePDF = async () => {
-    setSharing(true);
+  const compartir = async () => {
+    setCompartiendo(true);
     try {
-      const html = `
-        <html>
-          <head>
-            <style>
-              body { font-family: 'Helvetica', sans-serif; padding: 40px; color: #333; }
-              .header { text-align: center; margin-bottom: 30px; }
-              .logo { font-size: 30px; font-weight: bold; color: ${colors.primary}; margin-bottom: 10px; }
-              .success { color: ${colors.success}; font-size: 18px; font-weight: bold; }
-              .amount-box { background: #f5f5f5; padding: 20px; border-radius: 10px; text-align: center; margin: 20px 0; }
-              .amount { font-size: 40px; font-weight: bold; color: ${colors.primary}; }
-              .label { color: #888; font-size: 14px; margin-bottom: 5px; }
-              .value { font-size: 18px; margin-bottom: 15px; font-weight: 500; }
-              .footer { margin-top: 50px; text-align: center; border-top: 1px solid #eee; padding-top: 20px; font-size: 12px; color: #aaa; }
-            </style>
-          </head>
-          <body>
-            <div class="header">
-              <div class="logo">FlashPay</div>
-              <div class="success">Comprobante de Operación</div>
-            </div>
-            
-            <div class="amount-box">
-              <div class="label">Monto</div>
-              <div class="amount">S/ ${parseFloat(transaction.monto).toFixed(2)}</div>
-            </div>
-
-            <div class="details">
-              <div class="label">Tipo de Movimiento</div>
-              <div class="value">${transaction.tipo.toUpperCase()}</div>
-
-              <div class="label">${isIngreso ? "De" : "Para"}</div>
-              <div class="value">${transaction.otro_usuario_nombre || "Sistema"}</div>
-
-              <div class="label">Fecha y Hora</div>
-              <div class="value">${new Date(transaction.fecha).toLocaleString()}</div>
-
-              <div class="label">Nro. Operación</div>
-              <div class="value">Tx-${transaction.id_transaccion}</div>
-              
-              <div class="label">Descripción</div>
-              <div class="value">${transaction.descripcion || "Sin descripción"}</div>
-            </div>
-
-            <div class="footer">
-              Este comprobante es válido para confirmar la operación realizada a través de FlashPay.
-            </div>
-          </body>
-        </html>
-      `;
-
-      const { uri } = await Print.printToFileAsync({ html });
-      await Sharing.shareAsync(uri, {
-        UTI: ".pdf",
-        mimeType: "application/pdf",
-      });
-    } catch (error) {
-      Alert.alert("Error", "No se pudo generar el comprobante");
-      console.error(error);
+      await compartirComprobantePdf({ titulo: "Comprobante de operación", monto, filas });
+    } catch {
+      avisar({ tipo: "error", titulo: "No se pudo compartir", mensaje: "Inténtalo de nuevo en un momento." });
     } finally {
-      setSharing(false);
+      setCompartiendo(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
-        />
-        <Text style={styles.headerTitle}>Detalle del Movimiento</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content}>
-        <Surface style={styles.card}>
-          <View
-            style={[
-              styles.iconContainer,
-              { backgroundColor: isIngreso ? "#E8F5E9" : "#FFEBEE" },
-            ]}
-          >
-            <Ionicons
-              name={isIngreso ? "arrow-down" : "arrow-up"}
-              size={40}
-              color={isIngreso ? colors.success : colors.error}
-            />
+    <Pantalla encabezado={encabezado}>
+      <Aparece>
+        <Hoja style={estilos.resumen} relleno={espacios.xxl}>
+          <View style={[estilos.icono, { backgroundColor: ingreso ? "#DCFCE7" : "#FEE2E2" }]}>
+            <Ionicons name={ingreso ? "arrow-down" : "arrow-up"} size={34} color={ingreso ? colors.success : colors.error} />
           </View>
-
-          <Text style={styles.amount}>
-            {isIngreso ? "+" : "-"} S/{" "}
-            {parseFloat(transaction.monto).toFixed(2)}
+          <Text style={[estilos.monto, { color: ingreso ? colors.success : neutros.tinta }]}>
+            {ingreso ? "+" : "−"} {monto}
           </Text>
-          <Text style={styles.status}>Operación Exitosa</Text>
-
-          <Divider style={{ width: "100%", marginVertical: 20 }} />
-
-          <View style={styles.row}>
-            <Text style={styles.label}>Fecha</Text>
-            <Text style={styles.value}>
-              {new Date(transaction.fecha).toLocaleString()}
-            </Text>
+          <View style={estilos.estado}>
+            <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+            <Text style={estilos.textoEstado}>Operación exitosa</Text>
           </View>
+        </Hoja>
+      </Aparece>
 
-          <View style={styles.row}>
-            <Text style={styles.label}>{isIngreso ? "Origen" : "Destino"}</Text>
-            <Text style={styles.value}>
-              {transaction.otro_usuario_nombre || "Sistema"}
-            </Text>
-          </View>
+      <Aparece indice={1}>
+        <Hoja>
+          {filas.map((f, i) => (
+            <FilaDato key={f.etiqueta} etiqueta={f.etiqueta} valor={f.valor} separador={i < filas.length - 1} />
+          ))}
+        </Hoja>
+      </Aparece>
 
-          <View style={styles.row}>
-            <Text style={styles.label}>Tipo</Text>
-            <Text style={styles.value}>{transaction.tipo}</Text>
-          </View>
+      <Aparece indice={2}>
+        <BotonDegradado texto="Compartir comprobante" icono="share-social-outline" onPress={compartir} cargando={compartiendo} />
+      </Aparece>
 
-          <View style={styles.row}>
-            <Text style={styles.label}>ID Transacción</Text>
-            <Text style={styles.value}>{transaction.id_transaccion}</Text>
-          </View>
-        </Surface>
-
-        <Button
-          mode="contained"
-          icon="share-variant"
-          onPress={generateAndSharePDF}
-          loading={sharing}
-          style={styles.shareButton}
-          textColor={colors.onSecondary}
-        >
-          Compartir Comprobante
-        </Button>
-
-        <Button
-          mode="text"
-          onPress={() => navigation.navigate("SupportTicket")}
-          textColor={colors.error}
-          style={{ marginTop: 10 }}
-        >
-          Reportar un problema
-        </Button>
-      </ScrollView>
-    </View>
+      <Aparece indice={3}>
+        <Hoja relleno={espacios.s}>
+          <OpcionHoja
+            icono="help-buoy-outline"
+            texto="Reportar un problema"
+            detalle="Abre un ticket con soporte"
+            onPress={() => navigation.navigate("SupportTicket", { transactionId: tx.id_transaccion })}
+          />
+        </Hoja>
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    padding: 20,
-    alignItems: "center",
-  },
-  card: {
-    backgroundColor: "white",
-    borderRadius: 20,
-    padding: 20,
-    width: "100%",
-    alignItems: "center",
-    elevation: 2,
-    marginBottom: 20,
-  },
-  iconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-  amount: {
-    fontSize: 32,
-    fontWeight: "bold",
-    color: colors.text,
-  },
-  status: {
-    color: colors.success,
-    fontWeight: "bold",
-    fontSize: 16,
-    marginTop: 5,
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    width: "100%",
-    marginBottom: 15,
-  },
-  label: {
-    color: "#888",
-    fontSize: 14,
-  },
-  value: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: "bold",
-    maxWidth: "60%",
-    textAlign: "right",
-  },
-  shareButton: {
-    backgroundColor: colors.secondary,
-    width: "100%",
-    paddingVertical: 5,
-  },
+const estilos = StyleSheet.create({
+  resumen: { alignItems: "center" },
+  icono: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center" },
+  monto: { fontSize: 32, fontWeight: "800", marginTop: espacios.m },
+  estado: { flexDirection: "row", alignItems: "center", marginTop: espacios.s, gap: 6 },
+  textoEstado: { color: colors.success, fontWeight: "700", fontSize: 14 },
 });
 
 export default PantallaDetalleTransaccion;
