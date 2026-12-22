@@ -1,187 +1,125 @@
-import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Share, Alert } from "react-native";
-import { Text, TextInput, Button, Card, IconButton } from "react-native-paper";
+import React, { useEffect, useMemo, useState } from "react";
+import { Share, StyleSheet, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
-import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { FadeInView } from "../../components/common/FadeInView";
 
+import { colors } from "../../utils/theme";
+import { leerMonto, soles } from "../../utils/formato";
+import { crearQRCobro } from "../../utils/qr";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  Aviso,
+  BotonDegradado,
+  BotonRedondo,
+  Campo,
+  Chips,
+  EncabezadoApp,
+  Hoja,
+  Pantalla,
+} from "../../components/ui";
+import { Skeleton } from "../../components/common/Skeleton";
+
+const MONTOS = ["10", "20", "50", "100"] as const;
+
+/** Cobrar: QR propio con monto opcional para que otro usuario de FlashPay te pague. */
 const PantallaCobrar = () => {
   const navigation = useNavigation<any>();
-  const [amount, setAmount] = useState("");
-  const [user, setUser] = useState<any>(null);
-  const [qrValue, setQrValue] = useState("");
+  const [usuario, setUsuario] = useState<any>(null);
+  const [cargando, setCargando] = useState(true);
+  const [texto, setTexto] = useState("");
 
   useEffect(() => {
-    loadUser();
+    AsyncStorage.getItem("userData")
+      .then((g) => g && setUsuario(JSON.parse(g)))
+      .finally(() => setCargando(false));
   }, []);
 
-  const loadUser = async () => {
-    const stored = await AsyncStorage.getItem("userData");
-    if (stored) {
-      const u = JSON.parse(stored);
-      setUser(u);
-      updateQR(u, "");
-    }
-  };
+  const monto = leerMonto(texto);
+  const errorMonto = texto && monto === null ? "Escribe un monto válido, por ejemplo 25.50" : undefined;
+  const qr = useMemo(() => (usuario ? crearQRCobro(usuario, monto) : ""), [usuario, monto]);
 
-  const updateQR = (u: any, amt: string) => {
-    // Format: "flashpay:USER_ID:AMOUNT:NAME"
-    // Or JSON? Let's use a simple format "flashpayv1|ID|AMOUNT|NAME"
-    // To be safe and handling names with spaces, JSON is better but takes more space.
-    // Let's use JSON for robustness.
-    const payload = {
-      app: "flashpay",
-      id: u.id_usuario,
-      name: u.nombre,
-      amount: amt ? parseFloat(amt) : 0,
-    };
-    setQrValue(JSON.stringify(payload));
-  };
-
-  const handleChangeAmount = (text: string) => {
-    setAmount(text);
-    if (user) {
-      updateQR(user, text);
-    }
-  };
-
-  const handleShare = async () => {
-    try {
-      await Share.share({
-        message: `¡Págame S/ ${amount || "0.00"} con FlashPay! Escanea mi QR.`,
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  const compartir = () =>
+    Share.share({
+      message: monto
+        ? `Págame ${soles(monto)} con FlashPay${usuario?.telefono ? ` al ${usuario.telefono}` : ""}.`
+        : `Págame con FlashPay${usuario?.telefono ? ` al ${usuario.telefono}` : ""}.`,
+    }).catch(() => undefined);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
+    <Pantalla
+      encabezado={
+        <EncabezadoApp
+          titulo="Cobrar con QR"
+          subtitulo="Muestra tu código para que te paguen"
+          onAtras={() => navigation.goBack()}
+          acciones={<BotonRedondo icono="share-social-outline" etiqueta="Compartir cobro" onPress={compartir} />}
         />
-        <Text style={styles.title}>Cobrar con QR</Text>
-        <Ionicons
-          name="share-social-outline"
-          size={24}
-          color="white"
-          onPress={handleShare}
-        />
-      </View>
+      }
+    >
+      {cargando ? (
+        <Hoja style={estilos.centro}>
+          <Skeleton width={220} height={220} />
+        </Hoja>
+      ) : !usuario ? (
+        <Aviso icono="person-outline" mensaje="Inicia sesión para crear tu QR de cobro." accion="Ir al inicio de sesión" onAccion={() => navigation.replace("Login")} />
+      ) : (
+        <>
+          <Aparece>
+            <Hoja style={estilos.centro} relleno={espacios.xxl}>
+              <View style={estilos.marcoQR} accessible accessibilityLabel={`Código QR de cobro${monto ? ` por ${soles(monto)}` : ""}`}>
+                <QRCode value={qr} size={208} color={neutros.tinta} backgroundColor="#FFFFFF" />
+              </View>
+              <Text style={estilos.nombre}>{usuario.nombre}</Text>
+              {usuario.telefono ? <Text style={estilos.telefono}>{usuario.telefono}</Text> : null}
+              <View style={estilos.pildora}>
+                <Text style={estilos.textoPildora}>{monto ? `Cobro de ${soles(monto)}` : "Monto libre"}</Text>
+              </View>
+            </Hoja>
+          </Aparece>
 
-      <FadeInView style={styles.content}>
-        <Card style={styles.qrCard}>
-          <View style={styles.qrContainer}>
-            {qrValue ? (
-              <QRCode value={qrValue} size={200} />
-            ) : (
-              <View style={{ width: 200, height: 200 }} />
-            )}
-            <Text style={styles.qrLabel}>Escanea para pagar</Text>
-            <Text style={styles.userName}>{user?.nombre}</Text>
-          </View>
-        </Card>
+          <Aparece indice={1}>
+            <Hoja>
+              <Campo
+                etiqueta="Monto a cobrar (opcional)"
+                icono="cash-outline"
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+                value={texto}
+                onChangeText={setTexto}
+                error={errorMonto}
+              />
+              <Chips
+                opciones={MONTOS.map((m) => ({ valor: m as string, texto: `S/ ${m}` }))}
+                valor={MONTOS.find((m) => m === texto) ?? null}
+                onCambiar={setTexto}
+              />
+            </Hoja>
+          </Aparece>
 
-        <View style={styles.inputContainer}>
-          <Text style={styles.label}>Monto a cobrar (Opcional)</Text>
-          <TextInput
-            mode="outlined"
-            value={amount}
-            onChangeText={handleChangeAmount}
-            keyboardType="numeric"
-            placeholder="0.00"
-            left={<TextInput.Affix text="S/ " />}
-            style={styles.input}
-            contentStyle={{ fontSize: 24, fontWeight: "bold" }}
-          />
-        </View>
-
-        <Button
-          mode="contained"
-          onPress={handleShare}
-          style={styles.shareButton}
-          icon="share-variant"
-        >
-          Compartir Enlace de Cobro
-        </Button>
-      </FadeInView>
-    </View>
+          <Aparece indice={2}>
+            <BotonDegradado texto="Compartir cobro" icono="share-social-outline" onPress={compartir} />
+          </Aparece>
+        </>
+      )}
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
+const estilos = StyleSheet.create({
+  centro: { alignItems: "center" },
+  marcoQR: { padding: espacios.m, borderRadius: 18, borderWidth: 2, borderColor: "#EDE9FE" },
+  nombre: { marginTop: espacios.l, fontSize: 18, fontWeight: "800", color: neutros.tinta },
+  telefono: { marginTop: 2, fontSize: 14, color: neutros.gris },
+  pildora: {
+    marginTop: espacios.m,
+    backgroundColor: "#FEF3C7",
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
   },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    padding: 20,
-    flex: 1,
-    alignItems: "center",
-  },
-  qrCard: {
-    padding: 20,
-    borderRadius: 20,
-    backgroundColor: "white",
-    alignItems: "center",
-    elevation: 4,
-    width: "100%",
-    maxWidth: 320,
-    marginBottom: 30,
-  },
-  qrContainer: {
-    alignItems: "center",
-    padding: 10,
-  },
-  qrLabel: {
-    marginTop: 15,
-    color: "#666",
-    fontSize: 14,
-  },
-  userName: {
-    marginTop: 5,
-    fontSize: 18,
-    fontWeight: "bold",
-    color: colors.primary,
-  },
-  inputContainer: {
-    width: "100%",
-    marginBottom: 20,
-  },
-  label: {
-    color: "white",
-    marginBottom: 10,
-    fontSize: 16,
-  },
-  input: {
-    backgroundColor: "white",
-  },
-  shareButton: {
-    backgroundColor: colors.accent,
-    width: "100%",
-    paddingVertical: 5,
-  },
+  textoPildora: { color: colors.secondaryDark, fontWeight: "700", fontSize: 13.5 },
 });
 
 export default PantallaCobrar;
