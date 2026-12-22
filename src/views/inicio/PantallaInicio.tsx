@@ -51,10 +51,10 @@ const PantallaInicio = () => {
           `/api/home-data?id_usuario=${user.id_usuario}`,
         );
         if (response.data.status === "success") {
-          setUserData((prev: any) => ({
-            ...prev,
-            saldo: response.data.data.user.saldo,
-          }));
+          const saldo = response.data.data.user.saldo;
+          setUserData((prev: any) => ({ ...prev, saldo }));
+          // Guarda el saldo al día para las demás pantallas (Enviar lo muestra).
+          await AsyncStorage.setItem("userData", JSON.stringify({ ...user, saldo }));
           setTransactions(response.data.data.transactions || []);
           setNotifications(response.data.data.notifications || []);
           setContacts(response.data.data.contacts || []);
