@@ -47,7 +47,9 @@ const PantallaBienvenida = () => {
 
   const handleFinish = async () => {
     await AsyncStorage.setItem("hasSeenOnboarding", "true");
-    navigation.replace("Login");
+    // Si se abrió desde Personalización, vuelve allí sin tocar la sesión.
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.replace("Login");
   };
 
   const RenderItem = ({ item }: any) => {
