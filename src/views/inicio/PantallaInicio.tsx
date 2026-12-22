@@ -23,6 +23,7 @@ import { FadeInView } from "../../components/common/FadeInView";
 const PantallaInicio = () => {
   // ...
   const navigation = useNavigation<any>();
+  const insets = useSafeAreaInsets();
   const [userData, setUserData] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   // ... (keep state)
@@ -160,8 +161,6 @@ const PantallaInicio = () => {
       </View>
     );
   }
-
-  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.container}>
