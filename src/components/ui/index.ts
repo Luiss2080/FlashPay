@@ -23,3 +23,5 @@ export { FilaDato } from "./FilaDato";
 export { FilaMovimiento } from "./FilaMovimiento";
 export { ImagenAncha } from "./ImagenAncha";
 export { ImagenFondo } from "./ImagenFondo";
+export { CuentasDemo } from "./CuentasDemo";
+export type { CuentaDemo } from "./CuentasDemo";
