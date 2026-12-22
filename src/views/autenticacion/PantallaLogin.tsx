@@ -24,10 +24,18 @@ import {
   Aparece,
   BotonDegradado,
   Campo,
+  CuentaDemo,
+  CuentasDemo,
   DialogoApp,
   Hoja,
   ImagenAncha,
 } from "../../components/ui";
+
+/** Cuentas de los seeders, para entrar rápido mientras se prueba la app. */
+const CUENTAS_DEMO: CuentaDemo[] = [
+  { etiqueta: "Luis", detalle: "Con metas", icono: "person", email: "admin@flashpay.com", clave: "123456" },
+  { etiqueta: "Juan", detalle: "Para recibir", icono: "person-outline", email: "juan@flashpay.com", clave: "123456" },
+];
 
 /** Correo guardado cuando el usuario marca «Recordarme». */
 const CLAVE_RECORDAR = "login_correoRecordado";
@@ -230,6 +238,16 @@ const PantallaLogin = () => {
                   <Text style={styles.enlace}>¿Olvidaste tu contraseña?</Text>
                 </Pressable>
               </View>
+
+              <CuentasDemo
+                cuentas={CUENTAS_DEMO}
+                elegida={formik.values.email.trim().toLowerCase()}
+                onElegir={(c) => {
+                  hapticFeedback.light();
+                  formik.setValues({ ...formik.values, email: c.email, password: c.clave });
+                  formik.setErrors({});
+                }}
+              />
 
               <BotonDegradado
                 texto="Ingresar"
