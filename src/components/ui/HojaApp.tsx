@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, ImageSourcePropType, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -15,15 +15,21 @@ export type OpcionHojaDatos = {
   onPress: () => void;
   /** Acción destructiva (se pinta en rojo). */
   peligro?: boolean;
+  /** Imagen de catálogo en lugar del ícono (por ejemplo, la categoría de un servicio). */
+  imagen?: ImageSourcePropType;
 };
 
 /** Fila de opción con ícono, texto y flecha (equivale a `OpcionHoja`). */
-export function OpcionHoja({ icono, texto, detalle, onPress, peligro }: OpcionHojaDatos) {
+export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen }: OpcionHojaDatos) {
   return (
     <Pulsa onPress={onPress} accessibilityLabel={detalle ? `${texto}. ${detalle}` : texto} style={estilos.opcion}>
       {peligro ? (
         <View style={estilos.iconoPeligro}>
           <Ionicons name={icono} size={22} color={colors.error} />
+        </View>
+      ) : imagen ? (
+        <View style={estilos.cajaImagen}>
+          <Image source={imagen} style={estilos.imagen} accessibilityIgnoresInvertColors />
         </View>
       ) : (
         <IconoMarca icono={icono} tamano={42} />
@@ -93,6 +99,15 @@ const estilos = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  cajaImagen: {
+    width: 42,
+    height: 42,
+    borderRadius: radios.icono,
+    backgroundColor: "#F5F3FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  imagen: { width: 38, height: 38 },
   textos: { flex: 1, marginLeft: espacios.m },
   texto: { fontSize: 15.5, fontWeight: "700", color: neutros.tinta },
   detalle: { fontSize: 13, color: neutros.gris, marginTop: 2 },
