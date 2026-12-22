@@ -21,7 +21,6 @@ import {
   OpcionHoja,
   Pantalla,
   Pulsa,
-  TituloSeccion,
   useDialogos,
 } from "../../components/ui";
 
@@ -133,9 +132,12 @@ const PantallaDeposito = () => {
     <Pantalla
       encabezado={<EncabezadoApp titulo="Agregar saldo" subtitulo="Elige cómo quieres recargar tu billetera" onAtras={() => navigation.goBack()} />}
     >
+      {/* La primera hoja se monta sobre la cabecera, como en CrucePass. */}
       <Aparece>
-        <TituloSeccion titulo="Método" />
-        <Chips opciones={METODOS} valor={metodo} onCambiar={cambiarMetodo} />
+        <Hoja relleno={espacios.l}>
+          <Text style={estilos.etiquetaMetodo}>¿Cómo quieres recargar?</Text>
+          <Chips opciones={METODOS} valor={metodo} onCambiar={cambiarMetodo} />
+        </Hoja>
       </Aparece>
 
       {metodo !== "agente" ? (
@@ -277,6 +279,7 @@ const PantallaDeposito = () => {
 };
 
 const estilos = StyleSheet.create({
+  etiquetaMetodo: { fontSize: 14, fontWeight: "700", color: neutros.tinta, marginBottom: espacios.m },
   fila: { flexDirection: "row", gap: espacios.m },
   nota: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
   textoNota: { fontSize: 13.5, color: neutros.gris, textAlign: "center", lineHeight: 19 },
