@@ -1,339 +1,211 @@
-import React, { useState, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Share,
-  RefreshControl,
-} from "react-native";
-import {
-  Text,
-  Searchbar,
-  Chip,
-  ActivityIndicator,
-  IconButton,
-} from "react-native-paper";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { RefreshControl, Share, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
-import { Skeleton } from "../../components/common/Skeleton";
 import { hapticFeedback } from "../../utils/haptics";
+import { fechaHora, soles } from "../../utils/formato";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  Aviso,
+  Buscador,
+  CargandoLista,
+  Chips,
+  EncabezadoApp,
+  FilaMovimiento,
+  Hoja,
+  Pantalla,
+  useDialogos,
+} from "../../components/ui";
 
+type Filtro = "all" | "ingreso" | "egreso";
+
+const FILTROS: { valor: Filtro; texto: string }[] = [
+  { valor: "all", texto: "Todos" },
+  { valor: "ingreso", texto: "Ingresos" },
+  { valor: "egreso", texto: "Egresos" },
+];
+
+/** Historial: todos los movimientos con búsqueda, filtros y totales. */
 const PantallaHistorial = () => {
-  // ...
   const navigation = useNavigation<any>();
-  const [transactions, setTransactions] = useState<any[]>([]);
-  const [filteredTransactions, setFilteredTransactions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [filter, setFilter] = useState<"all" | "ingreso" | "egreso">("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const { opciones } = useDialogos();
+  const [movimientos, setMovimientos] = useState<any[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [refrescando, setRefrescando] = useState(false);
+  const [error, setError] = useState(false);
+  const [filtro, setFiltro] = useState<Filtro>("all");
+  const [busqueda, setBusqueda] = useState("");
 
-  useEffect(() => {
-    fetchHistory();
+  const cargar = useCallback(async () => {
+    setError(false);
+    try {
+      const guardado = await AsyncStorage.getItem("userData");
+      if (!guardado) return;
+      const usuario = JSON.parse(guardado);
+      const respuesta = await api.get(`/api/home-data?id_usuario=${usuario.id_usuario}`);
+      if (respuesta.data.status === "success") {
+        setMovimientos(respuesta.data.data.transactions || []);
+      } else {
+        setError(true);
+      }
+    } catch {
+      setError(true);
+    } finally {
+      setCargando(false);
+      setRefrescando(false);
+    }
   }, []);
 
-  const fetchHistory = async () => {
-    try {
-      const storedUser = await AsyncStorage.getItem("userData");
-      if (storedUser) {
-        const user = JSON.parse(storedUser);
-        const response = await api.get(
-          `/api/home-data?id_usuario=${user.id_usuario}`,
-        );
-        if (response.data.status === "success") {
-          setTransactions(response.data.data.transactions || []);
-          setFilteredTransactions(response.data.data.transactions || []);
-        }
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      // Small delay for skeleton demo
-      setTimeout(() => {
-        setLoading(false);
-        setRefreshing(false);
-      }, 500);
-    }
-  };
-
-  const onRefresh = () => {
-    hapticFeedback.light();
-    setRefreshing(true);
-    fetchHistory();
-  };
-
-  const handleShare = async (item: any) => {
-    hapticFeedback.selection();
-    try {
-      const message = `
-🧾 *Constancia de Transferencia - FlashPay*
-
-👤 *Origen:* ${item.direccion === "egreso" ? "Tú" : item.otro_usuario_nombre || "Sistema"}
-➡️ *Destino:* ${item.direccion === "egreso" ? item.otro_usuario_nombre || "Sistema" : "Tú"}
-💰 *Monto:* S/ ${parseFloat(item.monto).toFixed(2)}
-📅 *Fecha:* ${new Date(item.fecha).toLocaleString()}
-🔖 *ID:* ${item.id_transaccion}
-
-¡Operación exitosa con FlashPay! 🚀
-      `.trim();
-
-      await Share.share({
-        message,
-        title: "Constancia FlashPay",
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
-    let filtered = transactions;
+    cargar();
+  }, [cargar]);
 
-    if (filter !== "all") {
-      filtered = filtered.filter((t) => t.direccion === filter);
+  const refrescar = () => {
+    hapticFeedback.light();
+    setRefrescando(true);
+    cargar();
+  };
+
+  const filtrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return movimientos.filter(
+      (t) =>
+        (filtro === "all" || t.direccion === filtro) &&
+        (!q ||
+          (t.otro_usuario_nombre || "FlashPay").toLowerCase().includes(q) ||
+          String(t.tipo || "").toLowerCase().includes(q)),
+    );
+  }, [movimientos, filtro, busqueda]);
+
+  const totales = useMemo(() => {
+    let ingresos = 0;
+    let egresos = 0;
+    for (const t of filtrados) {
+      const n = parseFloat(t.monto) || 0;
+      if (t.direccion === "ingreso") ingresos += n;
+      else egresos += n;
     }
+    return { ingresos, egresos };
+  }, [filtrados]);
 
-    if (searchQuery) {
-      filtered = filtered.filter(
-        (t) =>
-          (t.otro_usuario_nombre || "Sistema")
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          t.tipo.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
-    }
+  const compartir = async (t: any) => {
+    const egreso = t.direccion === "egreso";
+    const otro = t.otro_usuario_nombre || "FlashPay";
+    await Share.share({
+      title: "Constancia FlashPay",
+      message: [
+        "Constancia de operación · FlashPay",
+        `Origen: ${egreso ? "Tú" : otro}`,
+        `Destino: ${egreso ? otro : "Tú"}`,
+        `Monto: ${soles(t.monto)}`,
+        `Fecha: ${fechaHora(t.fecha)}`,
+        `N.º de operación: ${t.id_transaccion}`,
+      ].join("\n"),
+    }).catch(() => undefined);
+  };
 
-    setFilteredTransactions(filtered);
-  }, [filter, searchQuery, transactions]);
-
-  const renderItem = ({ item }: { item: any }) => (
-    <TouchableOpacity
-      style={styles.transactionItem}
-      onPress={() =>
-        navigation.navigate("TransactionDetail", { transaction: item })
-      }
-    >
-      <View
-        style={[
-          styles.iconBox,
-          {
-            backgroundColor:
-              item.direccion === "ingreso" ? "#E8F5E9" : "#FFEBEE",
-          },
-        ]}
-      >
-        <Ionicons
-          name={item.direccion === "ingreso" ? "arrow-down" : "arrow-up"}
-          size={20}
-          color={item.direccion === "ingreso" ? colors.success : colors.error}
-        />
-      </View>
-      <View style={{ flex: 1, marginLeft: 15 }}>
-        <Text style={styles.txName}>
-          {item.otro_usuario_nombre || "Sistema"}
-        </Text>
-        <Text style={styles.txDate}>
-          {item.tipo} • {new Date(item.fecha).toLocaleDateString()}
-        </Text>
-      </View>
-      <View style={{ alignItems: "flex-end" }}>
-        <Text
-          style={[
-            styles.txAmount,
-            {
-              color:
-                item.direccion === "ingreso" ? colors.success : colors.error,
-            },
-          ]}
-        >
-          {item.direccion === "ingreso" ? "+" : "-"} S/{" "}
-          {parseFloat(item.monto).toFixed(2)}
-        </Text>
-        <Ionicons
-          name="chevron-forward"
-          size={18}
-          color="#ccc"
-          style={{ marginTop: 5 }}
-        />
-      </View>
-    </TouchableOpacity>
-  );
+  const abrirOpciones = (t: any) => {
+    hapticFeedback.selection();
+    opciones(t.otro_usuario_nombre || "Movimiento", [
+      {
+        icono: "document-text-outline",
+        texto: "Ver detalle",
+        onPress: () => navigation.navigate("TransactionDetail", { transaction: t }),
+      },
+      { icono: "share-social-outline", texto: "Compartir constancia", onPress: () => compartir(t) },
+    ]);
+  };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
+    <Pantalla
+      conBarraInferior
+      encabezado={<EncabezadoApp titulo="Movimientos" subtitulo="Todo lo que enviaste y recibiste" />}
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.primary} />}
+    >
+      <Aparece>
+        <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre o tipo" />
+      </Aparece>
+      <Aparece indice={1}>
+        <Chips
+          opciones={FILTROS}
+          valor={filtro}
+          onCambiar={(f) => {
+            hapticFeedback.selection();
+            setFiltro(f);
+          }}
         />
-        <Text style={styles.headerTitle}>Movimientos</Text>
-        <View style={{ width: 24 }} />
-      </View>
+      </Aparece>
 
-      <View style={styles.filterContainer}>
-        <Searchbar
-          placeholder="Buscar..."
-          onChangeText={setSearchQuery}
-          value={searchQuery}
-          style={styles.searchBar}
-          inputStyle={{ fontSize: 14 }}
+      {cargando ? (
+        <CargandoLista />
+      ) : error ? (
+        <Aviso
+          icono="cloud-offline-outline"
+          mensaje="No pudimos cargar tus movimientos. Revisa tu conexión."
+          accion="Reintentar"
+          onAccion={() => {
+            setCargando(true);
+            cargar();
+          }}
         />
-        <View style={styles.chipsRow}>
-          <Chip
-            selected={filter === "all"}
-            onPress={() => {
-              hapticFeedback.selection();
-              setFilter("all");
-            }}
-            style={styles.chip}
-            showSelectedOverlay
-          >
-            Todos
-          </Chip>
-          <Chip
-            selected={filter === "ingreso"}
-            onPress={() => {
-              hapticFeedback.selection();
-              setFilter("ingreso");
-            }}
-            style={styles.chip}
-            showSelectedOverlay
-          >
-            Ingresos
-          </Chip>
-          <Chip
-            selected={filter === "egreso"}
-            onPress={() => {
-              hapticFeedback.selection();
-              setFilter("egreso");
-            }}
-            style={styles.chip}
-            showSelectedOverlay
-          >
-            Egresos
-          </Chip>
-        </View>
-      </View>
-
-      {loading && !refreshing ? (
-        <View style={{ padding: 20 }}>
-          {[1, 2, 3, 4, 5].map((i) => (
-            <View
-              key={i}
-              style={{
-                flexDirection: "row",
-                marginBottom: 15,
-                alignItems: "center",
-              }}
-            >
-              <Skeleton variant="circle" width={40} height={40} />
-              <View style={{ marginLeft: 15, flex: 1 }}>
-                <Skeleton width="60%" height={15} style={{ marginBottom: 5 }} />
-                <Skeleton width="40%" height={12} />
-              </View>
-              <Skeleton width={60} height={15} />
-            </View>
-          ))}
-        </View>
+      ) : filtrados.length === 0 ? (
+        <Aviso
+          icono="receipt-outline"
+          mensaje={
+            movimientos.length === 0
+              ? "Todavía no tienes movimientos."
+              : "Ningún movimiento coincide con la búsqueda."
+          }
+          accion={movimientos.length === 0 ? "Enviar dinero" : "Quitar filtros"}
+          onAccion={() => {
+            if (movimientos.length === 0) navigation.navigate("Transfer");
+            else {
+              setBusqueda("");
+              setFiltro("all");
+            }
+          }}
+        />
       ) : (
-        <FlatList
-          data={filteredTransactions}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id_transaccion.toString()}
-          contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          ListEmptyComponent={
-            <Text style={styles.empty}>No se encontraron movimientos.</Text>
-          }
-        />
+        <>
+          <Aparece indice={2}>
+            <View style={estilos.totales}>
+              <Hoja style={estilos.total}>
+                <Text style={estilos.totalEtiqueta}>Ingresos</Text>
+                <Text style={[estilos.totalMonto, { color: colors.success }]}>{soles(totales.ingresos)}</Text>
+              </Hoja>
+              <Hoja style={estilos.total}>
+                <Text style={estilos.totalEtiqueta}>Egresos</Text>
+                <Text style={[estilos.totalMonto, { color: colors.error }]}>{soles(totales.egresos)}</Text>
+              </Hoja>
+            </View>
+          </Aparece>
+          <Aparece indice={3}>
+            <Hoja relleno={espacios.s}>
+              {filtrados.map((t, i) => (
+                <FilaMovimiento
+                  key={t.id_transaccion ?? i}
+                  movimiento={t}
+                  separador={i > 0}
+                  onPress={() => abrirOpciones(t)}
+                />
+              ))}
+            </Hoja>
+          </Aparece>
+        </>
       )}
-    </View>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  filterContainer: {
-    backgroundColor: "white",
-    padding: 15,
-  },
-  searchBar: {
-    borderRadius: 10,
-    height: 45,
-    backgroundColor: "#f5f5f5",
-    marginBottom: 10,
-    elevation: 0,
-  },
-  chipsRow: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-  },
-  chip: {
-    backgroundColor: "#f5f5f5",
-  },
-  list: {
-    padding: 20,
-  },
-  transactionItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "white",
-    padding: 15,
-    borderRadius: 12,
-    marginBottom: 10,
-    elevation: 1,
-  },
-  iconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  txName: {
-    fontWeight: "bold",
-    fontSize: 15,
-    color: colors.textDark,
-  },
-  txDate: {
-    fontSize: 12,
-    color: "#999",
-    marginTop: 2,
-  },
-  txAmount: {
-    fontWeight: "bold",
-    fontSize: 15,
-  },
-  empty: {
-    textAlign: "center",
-    marginTop: 50,
-    color: "#ccc",
-  },
+const estilos = StyleSheet.create({
+  totales: { flexDirection: "row", gap: espacios.m },
+  total: { flex: 1 },
+  totalEtiqueta: { fontSize: 13, color: neutros.gris },
+  totalMonto: { fontSize: 18, fontWeight: "800", marginTop: 4 },
 });
 
 export default PantallaHistorial;
