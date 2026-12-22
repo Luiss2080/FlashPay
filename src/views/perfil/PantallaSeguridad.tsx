@@ -1,203 +1,122 @@
-import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Alert } from "react-native";
-import {
-  TextInput,
-  Button,
-  Text,
-  Switch,
-  List,
-  Divider,
-} from "react-native-paper";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Switch, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import api from "../../services/api";
-import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
 import * as LocalAuthentication from "expo-local-authentication";
 
+import api from "../../services/api";
+import { colors } from "../../utils/theme";
+import { hapticFeedback } from "../../utils/haptics";
+import { soles } from "../../utils/formato";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  EncabezadoApp,
+  FilaDato,
+  Hoja,
+  IconoMarca,
+  OpcionHoja,
+  Pantalla,
+  TituloSeccion,
+  useDialogos,
+} from "../../components/ui";
+
+/** Seguridad: contraseña, ingreso con huella o rostro y límites de la cuenta. */
 const PantallaSeguridad = () => {
   const navigation = useNavigation<any>();
-  const [userId, setUserId] = useState<number | null>(null);
-
-  const [biometricsEnabled, setBiometricsEnabled] = useState(false);
-  const [hasBiometrics, setHasBiometrics] = useState(false);
-  const [limit, setLimit] = useState("500");
+  const { avisar } = useDialogos();
+  const [disponible, setDisponible] = useState<boolean | null>(null);
+  const [activa, setActiva] = useState(false);
+  const [limites, setLimites] = useState<{ daily_transfer: number; daily_service: number } | null>(null);
 
   useEffect(() => {
-    loadUser();
-    checkBiometrics();
-    loadLimits();
+    (async () => {
+      const hw = await LocalAuthentication.hasHardwareAsync();
+      const registrada = hw && (await LocalAuthentication.isEnrolledAsync());
+      setDisponible(registrada);
+      setActiva((await AsyncStorage.getItem("biometricsEnabled")) === "true");
+    })();
+    api
+      .get("/api/user/limits")
+      .then((r) => r.data.status === "success" && setLimites(r.data.limits))
+      .catch(() => undefined);
   }, []);
 
-  const loadUser = async () => {
-    const storedUser = await AsyncStorage.getItem("userData");
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      setUserId(user.id_usuario);
-    }
-    const bio = await AsyncStorage.getItem("biometricsEnabled");
-    setBiometricsEnabled(bio === "true");
-  };
-
-  const loadLimits = async () => {
-    try {
-      const response = await api.get("/api/user/limits");
-      if (response.data.status === "success") {
-        setLimit(response.data.limits.daily_transfer.toString());
+  const cambiarHuella = async (valor: boolean) => {
+    if (valor) {
+      // Se confirma con la huella antes de activarla, para saber que funciona.
+      const r = await LocalAuthentication.authenticateAsync({ promptMessage: "Confirma tu identidad", fallbackLabel: "Cancelar" });
+      if (!r.success) {
+        hapticFeedback.warning();
+        return;
       }
-    } catch (error) {
-      console.error(error);
     }
-  };
-
-  const checkBiometrics = async () => {
-    const compatible = await LocalAuthentication.hasHardwareAsync();
-    setHasBiometrics(compatible);
-  };
-
-  const toggleBiometrics = async () => {
-    const newValue = !biometricsEnabled;
-    setBiometricsEnabled(newValue);
-    await AsyncStorage.setItem("biometricsEnabled", newValue.toString());
-  };
-
-  const updateLimit = async () => {
-    // Mock update
-    Alert.alert("Límites", "Límite actualizado correctamente (Simulado).");
-    // In real app: await api.post("/api/user/limits", { limit });
+    setActiva(valor);
+    await AsyncStorage.setItem("biometricsEnabled", String(valor));
+    hapticFeedback.success();
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
-        />
-        <Text style={styles.headerTitle}>Seguridad</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <View style={styles.content}>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Biometría</Text>
-          {hasBiometrics ? (
-            <List.Item
-              title="Ingreso con Biometría"
-              description="Usar Huella o FaceID"
-              left={(props) => (
-                <List.Icon
-                  {...props}
-                  icon="fingerprint"
-                  color={colors.primary}
-                />
-              )}
-              right={() => (
-                <Switch
-                  value={biometricsEnabled}
-                  onValueChange={toggleBiometrics}
-                  color={colors.secondary}
-                />
-              )}
-            />
-          ) : (
-            <Text style={{ padding: 15, color: "#666" }}>
-              Este dispositivo no soporta biometría.
-            </Text>
-          )}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Límites de Transacción</Text>
-          <View style={{ paddingHorizontal: 15, paddingBottom: 15 }}>
-            <Text style={{ marginBottom: 10, color: "#555" }}>
-              Límite Diario (S/)
-            </Text>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <TextInput
-                value={limit}
-                onChangeText={setLimit}
-                mode="outlined"
-                style={{ flex: 1, backgroundColor: "white", height: 40 }}
-                keyboardType="numeric"
-              />
-              <Button
-                mode="contained"
-                style={{ marginLeft: 10, backgroundColor: colors.secondary }}
-                textColor={colors.onSecondary}
-                onPress={updateLimit}
-              >
-                Guardar
-              </Button>
+    <Pantalla encabezado={<EncabezadoApp titulo="Seguridad" subtitulo="Protege tu cuenta y tu dinero" onAtras={() => navigation.goBack()} />}>
+      <Aparece>
+        <TituloSeccion titulo="Acceso" />
+        <Hoja relleno={espacios.s}>
+          <OpcionHoja icono="key-outline" texto="Cambiar contraseña" detalle="Te recomendamos cambiarla cada cierto tiempo" onPress={() => navigation.navigate("ChangePassword")} />
+          <View style={estilos.fila}>
+            <IconoMarca icono="finger-print-outline" tamano={40} />
+            <View style={estilos.textos}>
+              <Text style={estilos.titulo}>Ingresar con huella o rostro</Text>
+              <Text style={estilos.detalle}>
+                {disponible === false
+                  ? "Tu teléfono no tiene huella ni rostro registrados."
+                  : "Desbloquea FlashPay sin escribir tu contraseña mientras tu sesión siga abierta."}
+              </Text>
             </View>
+            <Switch
+              value={activa}
+              onValueChange={cambiarHuella}
+              disabled={!disponible}
+              trackColor={{ true: colors.primary, false: neutros.linea }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel="Ingresar con huella o rostro"
+            />
           </View>
-        </View>
-
-        <Divider style={{ marginVertical: 20 }} />
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Contraseña</Text>
-          <List.Item
-            title="Cambiar contraseña"
-            description="Usa una contraseña nueva y segura"
-            titleStyle={{ color: "#0E1B2C", fontWeight: "600" }}
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("ChangePassword")}
-            left={(props) => <List.Icon {...props} icon="lock-reset" color={colors.primary} />}
-            right={(props) => <List.Icon {...props} icon="chevron-right" color="#5E6B78" />}
+        </Hoja>
+      </Aparece>
+      <Aparece indice={1}>
+        <TituloSeccion titulo="Límites diarios" />
+        <Hoja>
+          <FilaDato etiqueta="Envíos a otras cuentas" valor={limites ? soles(limites.daily_transfer) : "—"} separador />
+          <FilaDato etiqueta="Pago de servicios" valor={limites ? soles(limites.daily_service) : "—"} />
+          <Text style={estilos.nota}>Para cambiar tus límites, escríbenos y lo revisamos contigo.</Text>
+        </Hoja>
+        <View style={{ height: espacios.s }} />
+        <Hoja relleno={espacios.s}>
+          <OpcionHoja icono="chatbubbles-outline" texto="Pedir cambio de límites" onPress={() => navigation.navigate("SupportTicket")} />
+          <OpcionHoja
+            icono="alert-circle-outline"
+            texto="¿Perdiste tu teléfono?"
+            detalle="Qué hacer para proteger tu cuenta"
+            onPress={() =>
+              avisar({
+                tipo: "aviso",
+                titulo: "Protege tu cuenta",
+                mensaje: "Cambia tu contraseña desde otro dispositivo y escríbenos a soporte para bloquear temporalmente tu cuenta.",
+              })
+            }
           />
-        </View>
-      </View>
-    </View>
+        </Hoja>
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    padding: 20,
-  },
-  section: {
-    backgroundColor: "white",
-    padding: 15,
-    borderRadius: 10,
-    elevation: 1,
-    marginBottom: 15,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: colors.primary,
-    marginBottom: 15,
-  },
-  input: {
-    marginBottom: 15,
-    backgroundColor: "white",
-  },
-  button: {
-    marginTop: 10,
-    backgroundColor: colors.secondary,
-    paddingVertical: 6,
-  },
+const estilos = StyleSheet.create({
+  fila: { flexDirection: "row", alignItems: "center", minHeight: 64, paddingHorizontal: espacios.m, paddingVertical: espacios.s },
+  textos: { flex: 1, marginHorizontal: espacios.m },
+  titulo: { fontSize: 15.5, fontWeight: "700", color: neutros.tinta },
+  detalle: { fontSize: 13, color: neutros.gris, marginTop: 2, lineHeight: 18 },
+  nota: { fontSize: 13, color: neutros.gris, marginTop: espacios.m, lineHeight: 18 },
 });
 
 export default PantallaSeguridad;
