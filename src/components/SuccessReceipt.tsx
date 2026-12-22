@@ -100,7 +100,7 @@ const SuccessReceipt = ({
               color={colors.success}
             />
           </View>
-          <Text style={styles.title}>¡Yapeo Exitoso!</Text>
+          <Text style={styles.title}>¡Pago exitoso!</Text>
 
           <View style={styles.amountContainer}>
             <Text style={styles.currency}>S/</Text>
@@ -117,14 +117,23 @@ const SuccessReceipt = ({
             icon="share-variant"
             style={[
               styles.button,
-              { marginBottom: 10, borderColor: colors.secondary },
+              {
+                marginBottom: 10,
+                borderColor: colors.secondaryDark,
+                backgroundColor: "white",
+              },
             ]}
-            textColor={colors.secondary}
+            textColor={colors.secondaryDark}
           >
             Compartir Comprobante
           </Button>
 
-          <Button mode="contained" onPress={onClose} style={styles.button}>
+          <Button
+            mode="contained"
+            onPress={onClose}
+            style={styles.button}
+            textColor={colors.onSecondary}
+          >
             Volver al Inicio
           </Button>
         </Surface>

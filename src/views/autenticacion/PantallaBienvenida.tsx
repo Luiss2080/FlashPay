@@ -131,6 +131,7 @@ const PantallaBienvenida = () => {
                 }
           }
           style={styles.button}
+          textColor={colors.onSecondary}
           contentStyle={{ paddingVertical: 5 }}
         >
           {currentIndex === slides.length - 1 ? "Empezar" : "Siguiente"}
@@ -143,7 +144,7 @@ const PantallaBienvenida = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.primary, // MORADO
+    backgroundColor: colors.background,
   },
   slide: {
     width,
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
   button: {
-    backgroundColor: colors.secondary, // Turquesa button
+    backgroundColor: colors.secondary,
     borderRadius: 25,
     elevation: 4,
   },

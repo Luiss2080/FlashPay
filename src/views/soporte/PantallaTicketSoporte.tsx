@@ -84,6 +84,7 @@ const PantallaTicketSoporte = () => {
           loading={loading}
           disabled={loading || !subject || !message}
           style={styles.button}
+          textColor={colors.onSecondary}
         >
           Enviar Ticket
         </Button>

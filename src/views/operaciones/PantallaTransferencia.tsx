@@ -137,7 +137,7 @@ const PantallaTransferencia = () => {
           color="white"
           onPress={() => navigation.goBack()}
         />
-        <Text style={styles.headerTitle}>Yapear a...</Text>
+        <Text style={styles.headerTitle}>Enviar a...</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -223,7 +223,7 @@ const PantallaTransferencia = () => {
               style={styles.button}
               contentStyle={{ paddingVertical: 8 }}
             >
-              Yapear
+              Enviar
             </Button>
           </FadeInView>
         </ScrollView>
@@ -264,7 +264,7 @@ const PantallaTransferencia = () => {
                     size={40}
                     label={c.alias.substring(0, 2)}
                     style={{ backgroundColor: colors.secondary }}
-                    color="white"
+                    color={colors.onSecondary}
                   />
                   <View style={{ marginLeft: 15 }}>
                     <Text style={styles.contactName}>{c.alias}</Text>

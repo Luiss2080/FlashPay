@@ -112,6 +112,7 @@ const PantallaEditarPerfil = () => {
           loading={loading}
           disabled={loading}
           style={styles.button}
+          textColor={colors.onSecondary}
         >
           Guardar Cambios
         </Button>

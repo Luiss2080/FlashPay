@@ -158,6 +158,7 @@ const PantallaDetalleTransaccion = () => {
           onPress={generateAndSharePDF}
           loading={sharing}
           style={styles.shareButton}
+          textColor={colors.onSecondary}
         >
           Compartir Comprobante
         </Button>

@@ -216,8 +216,8 @@ const PantallaDeposito = () => {
               {!generatedCode ? (
                 <View style={styles.infoBox}>
                   <Text style={styles.infoText}>
-                    Genera un código CIP único para pagar en efectivo en
-                    cualquier agente bancario (BCP, Interbank, BBVA, etc).
+                    Genera un código de pago único para depositar en efectivo
+                    en cualquier agente o banco afiliado.
                   </Text>
                 </View>
               ) : (
@@ -297,6 +297,7 @@ const PantallaDeposito = () => {
             loading={loading}
             disabled={loading || (method === "code" && !!generatedCode)}
             style={styles.button}
+            textColor={colors.onSecondary}
           >
             {method === "card"
               ? "Pagar e Ingresar"

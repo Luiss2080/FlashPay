@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   discount: {
-    color: colors.secondary,
+    color: colors.secondaryDark,
     fontWeight: "bold",
     marginTop: 5,
   },

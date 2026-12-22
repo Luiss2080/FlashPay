@@ -127,6 +127,7 @@ const PantallaCrearMeta = () => {
           onPress={handleCreate}
           loading={loading}
           style={styles.button}
+          textColor={colors.onSecondary}
         >
           Crear Meta
         </Button>

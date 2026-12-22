@@ -158,6 +158,7 @@ const PantallaLogin = () => {
           loading={loading}
           disabled={loading}
           style={styles.button}
+          textColor={colors.onSecondary}
           labelStyle={styles.buttonLabel}
         >
           INGRESAR
@@ -187,7 +188,7 @@ const PantallaLogin = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.primary, // MORADO INTENSO
+    backgroundColor: colors.background,
   },
   logoContainer: {
     flex: 0.45,
@@ -242,9 +243,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   button: {
-    backgroundColor: colors.secondary, // Turquesa/Greenish contrasting with Purple
+    backgroundColor: colors.secondary,
     paddingVertical: 6,
-    borderRadius: 30, // Highly rounded buttons like Yape
+    borderRadius: 30,
     elevation: 4,
     width: "100%",
   },

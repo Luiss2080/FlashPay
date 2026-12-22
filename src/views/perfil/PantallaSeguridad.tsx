@@ -171,6 +171,7 @@ const PantallaSeguridad = () => {
               <Button
                 mode="contained"
                 style={{ marginLeft: 10, backgroundColor: colors.secondary }}
+                textColor={colors.onSecondary}
                 onPress={updateLimit}
               >
                 Guardar
@@ -214,6 +215,7 @@ const PantallaSeguridad = () => {
             loading={loading}
             disabled={loading}
             style={styles.button}
+            textColor={colors.onSecondary}
           >
             Actualizar Contraseña
           </Button>

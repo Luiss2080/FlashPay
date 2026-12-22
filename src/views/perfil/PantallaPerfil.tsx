@@ -89,7 +89,7 @@ const PantallaPerfil = () => {
             size={80}
             label={user.nombre.substring(0, 2).toUpperCase()}
             style={{ backgroundColor: colors.secondary, marginBottom: 10 }}
-            color="white"
+            color={colors.onSecondary}
           />
           <Text style={styles.name}>{user.nombre}</Text>
           <Text style={styles.email}>{user.email}</Text>

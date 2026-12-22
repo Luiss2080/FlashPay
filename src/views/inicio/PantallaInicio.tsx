@@ -218,7 +218,7 @@ const PantallaInicio = () => {
       {/* Quick Actions Floating Card */}
       <FadeInView delay={100} style={styles.actionsContainer}>
         <TouchableOpacity
-          style={styles.yapearButton}
+          style={styles.botonPagarQR}
           activeOpacity={0.8}
           onPress={() => {
             hapticFeedback.medium();
@@ -228,7 +228,7 @@ const PantallaInicio = () => {
           <View style={styles.qrIconContainer}>
             <Ionicons name="qr-code" size={32} color="white" />
           </View>
-          <Text style={styles.yapearText}>YAPEAR</Text>
+          <Text style={styles.textoPagarQR}>PAGAR</Text>
         </TouchableOpacity>
 
         <View style={styles.secondaryActions}>
@@ -240,8 +240,8 @@ const PantallaInicio = () => {
               navigation.navigate("Transfer");
             }}
           >
-            <View style={[styles.actionIcon, { backgroundColor: "#E0F2F1" }]}>
-              <Ionicons name="send" size={24} color={colors.secondary} />
+            <View style={[styles.actionIcon, { backgroundColor: "#FEF3C7" }]}>
+              <Ionicons name="send" size={24} color={colors.secondaryDark} />
             </View>
             <Text style={styles.actionLabel}>Transferir</Text>
           </TouchableOpacity>
@@ -268,7 +268,7 @@ const PantallaInicio = () => {
               navigation.navigate("Services");
             }}
           >
-            <View style={[styles.actionIcon, { backgroundColor: "#E1F5FE" }]}>
+            <View style={[styles.actionIcon, { backgroundColor: "#EDE9FE" }]}>
               <Ionicons name="bulb-outline" size={24} color={colors.primary} />
             </View>
             <Text style={styles.actionLabel}>Servicios</Text>
@@ -282,7 +282,7 @@ const PantallaInicio = () => {
               navigation.navigate("Promos");
             }}
           >
-            <View style={[styles.actionIcon, { backgroundColor: "#FCE4EC" }]}>
+            <View style={[styles.actionIcon, { backgroundColor: "#EDE9FE" }]}>
               <Ionicons name="gift-outline" size={24} color={colors.accent} />
             </View>
             <Text style={styles.actionLabel}>Promos</Text>
@@ -515,8 +515,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginBottom: 20,
   },
-  yapearButton: {
-    backgroundColor: colors.accent, // A prominent pink/purple color
+  botonPagarQR: {
+    backgroundColor: colors.accent,
     width: 80,
     height: 80,
     borderRadius: 40,
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   qrIconContainer: {
     marginBottom: -5,
   },
-  yapearText: {
+  textoPagarQR: {
     color: "white",
     fontSize: 10,
     fontWeight: "bold",

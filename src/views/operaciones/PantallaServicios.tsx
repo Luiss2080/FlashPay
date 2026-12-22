@@ -290,6 +290,7 @@ const PantallaServicios = () => {
                   loading={paymentLoading}
                   disabled={paymentLoading}
                   style={styles.payButton}
+                  textColor={colors.onSecondary}
                 >
                   Pagar Servicio
                 </Button>

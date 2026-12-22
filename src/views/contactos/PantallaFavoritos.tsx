@@ -128,8 +128,8 @@ const PantallaFavoritos = () => {
       <FAB
         icon="plus"
         style={styles.fab}
-        onPress={() => navigation.navigate("Transfer")} // Logic to add contact is in Transfer flow currently
-        color="white"
+        onPress={() => navigation.navigate("Transfer")} // Los contactos se agregan desde Transferir
+        color={colors.onSecondary}
       />
     </View>
   );
