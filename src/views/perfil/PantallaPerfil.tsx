@@ -1,255 +1,120 @@
-import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Alert, ScrollView } from "react-native";
-import {
-  Text,
-  Avatar,
-  List,
-  Switch,
-  Button,
-  Divider,
-} from "react-native-paper";
-import { useNavigation } from "@react-navigation/native";
+import React, { useCallback, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
-import * as LocalAuthentication from "expo-local-authentication";
+import { hapticFeedback } from "../../utils/haptics";
+import { getInitials } from "../../utils/avatarUtils";
+import { espacios, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  BotonRedondo,
+  EncabezadoApp,
+  Hoja,
+  OpcionHoja,
+  Pantalla,
+  TituloSeccion,
+  useDialogos,
+} from "../../components/ui";
 
+const conEspacios = (t: string) => String(t || "").replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
+
+/** Mi perfil: datos de la cuenta y accesos a ajustes, ayuda y cierre de sesión. */
 const PantallaPerfil = () => {
-  // ...
   const navigation = useNavigation<any>();
-  const [user, setUser] = useState<any>(null);
-  const [biometricsEnabled, setBiometricsEnabled] = useState(false);
-  const [hasBiometrics, setHasBiometrics] = useState(false);
+  const { confirmar } = useDialogos();
+  const [usuario, setUsuario] = useState<any>(null);
 
-  useEffect(() => {
-    loadProfile();
-    checkBiometrics();
-  }, []);
+  // Se relee al volver de «Editar perfil».
+  useFocusEffect(
+    useCallback(() => {
+      AsyncStorage.getItem("userData").then((g) => setUsuario(g ? JSON.parse(g) : null));
+    }, []),
+  );
 
-  const loadProfile = async () => {
-    const storedUser = await AsyncStorage.getItem("userData");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    const bio = await AsyncStorage.getItem("biometricsEnabled");
-    setBiometricsEnabled(bio === "true");
+  const salir = async () => {
+    hapticFeedback.warning();
+    const ok = await confirmar({
+      titulo: "¿Cerrar sesión?",
+      mensaje: "Tendrás que volver a ingresar con tu correo y contraseña.",
+      icono: "log-out-outline",
+      textoAceptar: "Cerrar sesión",
+    });
+    if (!ok) return;
+    await AsyncStorage.multiRemove(["userToken", "userData"]);
+    navigation.reset({ index: 0, routes: [{ name: "Login" }] });
   };
 
-  const checkBiometrics = async () => {
-    const compatible = await LocalAuthentication.hasHardwareAsync();
-    setHasBiometrics(compatible);
-  };
-
-  const toggleBiometrics = async () => {
-    const newValue = !biometricsEnabled;
-    setBiometricsEnabled(newValue);
-    await AsyncStorage.setItem("biometricsEnabled", newValue.toString());
-  };
-
-  const handleLogout = async () => {
-    Alert.alert("Cerrar Sesión", "¿Estás seguro?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Salir",
-        onPress: async () => {
-          await AsyncStorage.removeItem("userToken");
-          await AsyncStorage.removeItem("userData");
-          navigation.reset({
-            index: 0,
-            routes: [{ name: "Login" }],
-          });
-        },
-      },
-    ]);
-  };
-
-  if (!user) return null;
+  const nombre = usuario?.nombre || "Tu cuenta";
+  const ir = (ruta: string) => () => navigation.navigate(ruta);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
-        />
-        <Text style={styles.headerTitle}>Mi Perfil</Text>
-        <Ionicons
-          name="settings-outline"
-          size={24}
-          color="white"
-          onPress={() => navigation.navigate("Customization")}
-        />
-      </View>
-
-      <ScrollView style={styles.content}>
-        <View style={styles.profileHeader}>
-          <Avatar.Text
-            size={80}
-            label={user.nombre.substring(0, 2).toUpperCase()}
-            style={{ backgroundColor: colors.secondary, marginBottom: 10 }}
-            color={colors.onSecondary}
-          />
-          <Text style={styles.name}>{user.nombre}</Text>
-          <Text style={styles.email}>{user.email}</Text>
-          <Text style={styles.phone}>{user.telefono}</Text>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Mi Cuenta</Text>
-          <List.Item
-            title="Editar Perfil"
-            description="Actualizar nombre y datos"
-            left={(props) => (
-              <List.Icon
-                {...props}
-                icon="account-edit"
-                color={colors.primary}
-              />
-            )}
-            onPress={() => navigation.navigate("ProfileEdit")}
-          />
-          <Divider />
-          <List.Item
-            title="Seguridad"
-            description="Contraseña y Biometría"
-            left={(props) => (
-              <List.Icon {...props} icon="shield-lock" color={colors.primary} />
-            )}
-            onPress={() => navigation.navigate("SecuritySettings")}
-          />
-          <Divider />
-          <List.Item
-            title="Cobrar con QR"
-            description="Mi código personal"
-            left={(props) => (
-              <List.Icon {...props} icon="qrcode" color={colors.primary} />
-            )}
-            onPress={() => navigation.navigate("ReceiveMoney")}
-          />
-          <Divider />
-          <List.Item
-            title="Mis Contactos"
-            description="Administrar favoritos"
-            left={(props) => (
-              <List.Icon
-                {...props}
-                icon="account-group"
-                color={colors.primary}
-              />
-            )}
-            onPress={() => navigation.navigate("Favorites")}
-          />
-          <Divider />
-          <List.Item
-            title="Mis Metas de Ahorro"
-            description="Ahorra para tus sueños"
-            left={(props) => (
-              <List.Icon {...props} icon="piggy-bank" color={colors.primary} />
-            )}
-            onPress={() => navigation.navigate("Metas")}
-          />
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Ayuda</Text>
-          <List.Item
-            title="Centro de Ayuda"
-            left={(props) => (
-              <List.Icon
-                {...props}
-                icon="help-circle-outline"
-                color={colors.primary}
-              />
-            )}
-            onPress={() => navigation.navigate("SupportTicket")}
-          />
-          <List.Item
-            title="Términos y Condiciones"
-            left={(props) => (
-              <List.Icon
-                {...props}
-                icon="file-document-outline"
-                color={colors.primary}
-              />
-            )}
-            onPress={() => navigation.navigate("Terms")}
-          />
-        </View>
-
-        <Button
-          mode="outlined"
-          onPress={handleLogout}
-          style={styles.logoutButton}
-          textColor={colors.error}
+    <Pantalla
+      conBarraInferior
+      solape={44}
+      encabezado={
+        <EncabezadoApp
+          titulo="Mi perfil"
+          acciones={<BotonRedondo icono="color-palette-outline" etiqueta="Personalizar" onPress={ir("Customization")} />}
         >
-          Cerrar Sesión
-        </Button>
-      </ScrollView>
-    </View>
+          <View style={estilos.identidad}>
+            <View style={estilos.avatar}>
+              <Text style={estilos.iniciales}>{getInitials(nombre)}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={estilos.nombre} numberOfLines={1}>
+                {nombre}
+              </Text>
+              {usuario?.email ? <Text style={estilos.dato}>{usuario.email}</Text> : null}
+              {usuario?.telefono ? <Text style={estilos.dato}>{conEspacios(usuario.telefono)}</Text> : null}
+            </View>
+          </View>
+        </EncabezadoApp>
+      }
+    >
+      <Aparece>
+        <TituloSeccion titulo="Mi cuenta" />
+        <Hoja relleno={espacios.s}>
+          <OpcionHoja icono="person-outline" texto="Editar perfil" detalle="Nombre, correo y celular" onPress={ir("ProfileEdit")} />
+          <OpcionHoja icono="shield-checkmark-outline" texto="Seguridad" detalle="Contraseña, huella y límites" onPress={ir("SecuritySettings")} />
+          <OpcionHoja icono="qr-code-outline" texto="Cobrar con QR" onPress={ir("ReceiveMoney")} />
+          <OpcionHoja icono="people-outline" texto="Mis contactos" onPress={ir("Favorites")} />
+          <OpcionHoja icono="flag-outline" texto="Mis metas de ahorro" onPress={ir("Metas")} />
+        </Hoja>
+      </Aparece>
+      <Aparece indice={1}>
+        <TituloSeccion titulo="Ayuda" />
+        <Hoja relleno={espacios.s}>
+          <OpcionHoja icono="help-circle-outline" texto="Centro de ayuda" detalle="Preguntas frecuentes" onPress={ir("Help")} />
+          <OpcionHoja icono="chatbubbles-outline" texto="Escribir a soporte" onPress={ir("SupportTicket")} />
+          <OpcionHoja icono="document-text-outline" texto="Términos y condiciones" onPress={ir("Terms")} />
+        </Hoja>
+      </Aparece>
+      <Aparece indice={2}>
+        <Hoja relleno={espacios.s}>
+          <OpcionHoja icono="log-out-outline" texto="Cerrar sesión" peligro onPress={salir} />
+        </Hoja>
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
+const estilos = StyleSheet.create({
+  identidad: { flexDirection: "row", alignItems: "center", gap: espacios.m, marginTop: espacios.m },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.secondary,
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "center",
+    borderWidth: 3,
+    borderColor: "rgba(255,255,255,0.6)",
   },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    flex: 1,
-  },
-  profileHeader: {
-    alignItems: "center",
-    padding: 30,
-    backgroundColor: "white",
-    marginBottom: 10,
-  },
-  name: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: colors.textDark,
-  },
-  email: {
-    color: "#666",
-    fontSize: 14,
-  },
-  phone: {
-    color: "#888",
-    fontSize: 14,
-    marginTop: 2,
-  },
-  section: {
-    backgroundColor: "white",
-    marginBottom: 10,
-    paddingVertical: 10,
-  },
-  sectionTitle: {
-    marginLeft: 15,
-    marginBottom: 5,
-    fontSize: 14,
-    fontWeight: "bold",
-    color: colors.primary,
-  },
-  logoutButton: {
-    margin: 20,
-    borderColor: colors.error,
-    borderWidth: 1,
-  },
+  iniciales: { fontSize: 22, fontWeight: "800", color: colors.onSecondary },
+  nombre: { fontSize: 19, fontWeight: "800", color: "#FFFFFF" },
+  dato: { fontSize: 13.5, color: "rgba(255,255,255,0.88)", marginTop: 2 },
 });
 
 export default PantallaPerfil;
