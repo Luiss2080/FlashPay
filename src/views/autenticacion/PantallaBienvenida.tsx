@@ -1,184 +1,114 @@
 import React, { useRef, useState } from "react";
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  Dimensions,
-  Animated,
-} from "react-native";
-import { Text, Button, Title } from "react-native-paper";
+import { Animated, FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import { colors } from "../../utils/theme";
-import { IconoMarca } from "../../components/ui/IconoMarca";
+import { degradados, espacios } from "../../ui/tokens";
+import { BotonDegradado, FondoDegradado, IconoMarca, Pulsa } from "../../components/ui";
 
-const { width, height } = Dimensions.get("window");
-
-const slides = [
-  {
-    id: "1",
-    title: "Envía dinero al instante",
-    description:
-      "Transfiere a tus amigos y familiares en segundos, sin comisiones.",
-    icon: "paper-plane" as const,
-  },
-  {
-    id: "2",
-    title: "Paga tus servicios",
-    description:
-      "Olvídate de las colas. Luz, agua, teléfono y más, desde tu celular.",
-    icon: "flash" as const,
-  },
-  {
-    id: "3",
-    title: "Seguridad Total",
-    description:
-      "Tus transacciones protegidas con la mejor tecnología de encriptación.",
-    icon: "shield-checkmark" as const,
-  },
+const DIAPOSITIVAS: { id: string; titulo: string; texto: string; icono: keyof typeof Ionicons.glyphMap }[] = [
+  { id: "1", titulo: "Envía dinero al instante", texto: "A tus amigos y familia en segundos, solo con su número de celular.", icono: "paper-plane" },
+  { id: "2", titulo: "Paga y recarga sin colas", texto: "Luz, agua, internet y recargas de celular desde donde estés.", icono: "flash" },
+  { id: "3", titulo: "Cobra con tu QR", texto: "Muestra tu código y recibe pagos al momento, con o sin monto fijo.", icono: "qr-code" },
+  { id: "4", titulo: "Tu dinero, protegido", texto: "Contraseña segura, ingreso con huella y avisos de cada movimiento.", icono: "shield-checkmark" },
 ];
 
+/** Presentación de la app la primera vez (o desde Personalización). */
 const PantallaBienvenida = () => {
-  // ...
   const navigation = useNavigation<any>();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [actual, setActual] = useState(0);
   const scrollX = useRef(new Animated.Value(0)).current;
-  const slidesRef = useRef(null);
+  const lista = useRef<FlatList>(null);
+  const ultima = actual === DIAPOSITIVAS.length - 1;
 
-  const handleFinish = async () => {
+  const terminar = async () => {
     await AsyncStorage.setItem("hasSeenOnboarding", "true");
     // Si se abrió desde Personalización, vuelve allí sin tocar la sesión.
     if (navigation.canGoBack()) navigation.goBack();
     else navigation.replace("Login");
   };
 
-  const RenderItem = ({ item }: any) => {
-    return (
-      <View style={styles.slide}>
-        {/* TODO: usar las ilustraciones de bienvenida de docs/IMAGENES-CODEX.md cuando existan. */}
-        <View style={{ marginBottom: 50 }}>
-          <IconoMarca icono={item.icon} tamano={Math.round(width * 0.42)} variante="acento" />
-        </View>
-        <Title style={styles.title}>{item.title}</Title>
-        <Text style={styles.description}>{item.description}</Text>
-      </View>
-    );
+  const siguiente = () => {
+    if (ultima) terminar();
+    else lista.current?.scrollToIndex({ index: actual + 1 });
   };
 
   return (
-    <View style={styles.container}>
-      <FlatList
-        ref={slidesRef}
-        data={slides}
-        renderItem={({ item }) => <RenderItem item={item} />}
+    <View style={estilos.contenedor}>
+      <FondoDegradado colores={degradados.boton} id="bienvenida-fondo" />
+      <View style={[estilos.arriba, { paddingTop: insets.top + espacios.m }]}>
+        <Text style={estilos.marca}>FlashPay</Text>
+        {!ultima ? (
+          <Pulsa accessibilityLabel="Saltar la presentación" onPress={terminar} style={estilos.saltar}>
+            <Text style={estilos.textoSaltar}>Saltar</Text>
+          </Pulsa>
+        ) : null}
+      </View>
+      <Animated.FlatList
+        ref={lista as any}
+        data={DIAPOSITIVAS}
         horizontal
-        showsHorizontalScrollIndicator={false}
         pagingEnabled
         bounces={false}
-        keyExtractor={(item) => item.id}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-          {
-            useNativeDriver: false,
-          },
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(d) => d.id}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true })}
+        onMomentumScrollEnd={(e) => setActual(Math.round(e.nativeEvent.contentOffset.x / width))}
+        renderItem={({ item }) => (
+          <View style={[estilos.diapositiva, { width }]} accessible accessibilityLabel={`${item.titulo}. ${item.texto}`}>
+            {/* Las ilustraciones de docs/IMAGENES-CODEX.md reemplazarán al ícono cuando existan. */}
+            <IconoMarca icono={item.icono} tamano={Math.round(Math.min(width, 420) * 0.42)} variante="acento" />
+            <Text style={estilos.titulo}>{item.titulo}</Text>
+            <Text style={estilos.texto}>{item.texto}</Text>
+          </View>
         )}
-        onMomentumScrollEnd={(event) => {
-          const index = Math.round(event.nativeEvent.contentOffset.x / width);
-          setCurrentIndex(index);
-        }}
       />
-
-      <View style={styles.footer}>
-        <View style={styles.dotsContainer}>
-          {slides.map((_, i) => {
-            const inputRange = [(i - 1) * width, i * width, (i + 1) * width];
-            const dotWidth = scrollX.interpolate({
-              inputRange,
-              outputRange: [10, 20, 10],
-              extrapolate: "clamp",
-            });
-            const opacity = scrollX.interpolate({
-              inputRange,
-              outputRange: [0.3, 1, 0.3],
-              extrapolate: "clamp",
-            });
+      <View style={[estilos.pie, { paddingBottom: insets.bottom + espacios.xl }]}>
+        <View style={estilos.puntos} accessibilityLabel={`Paso ${actual + 1} de ${DIAPOSITIVAS.length}`}>
+          {DIAPOSITIVAS.map((_, i) => {
+            const rango = [(i - 1) * width, i * width, (i + 1) * width];
             return (
               <Animated.View
                 key={i}
-                style={[styles.dot, { width: dotWidth, opacity }]}
+                style={[
+                  estilos.punto,
+                  {
+                    opacity: scrollX.interpolate({ inputRange: rango, outputRange: [0.35, 1, 0.35], extrapolate: "clamp" }),
+                    transform: [{ scaleX: scrollX.interpolate({ inputRange: rango, outputRange: [1, 2.2, 1], extrapolate: "clamp" }) }],
+                  },
+                ]}
               />
             );
           })}
         </View>
-
-        <Button
-          mode="contained"
-          onPress={
-            currentIndex === slides.length - 1
-              ? handleFinish
-              : () => {
-                  //@ts-ignore
-                  slidesRef.current?.scrollToIndex({ index: currentIndex + 1 });
-                }
-          }
-          style={styles.button}
-          textColor={colors.onSecondary}
-          contentStyle={{ paddingVertical: 5 }}
-        >
-          {currentIndex === slides.length - 1 ? "Empezar" : "Siguiente"}
-        </Button>
+        <BotonDegradado
+          texto={ultima ? "Empezar" : "Siguiente"}
+          icono={ultima ? "checkmark" : "arrow-forward"}
+          variante="acento"
+          onPress={siguiente}
+        />
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  slide: {
-    width,
-    height: height * 0.75, // Occupy top 75%
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "white", // White text
-    marginBottom: 10,
-    textAlign: "center",
-  },
-  description: {
-    fontSize: 16,
-    color: "rgba(255,255,255,0.8)", // Light white text
-    textAlign: "center",
-    paddingHorizontal: 20,
-  },
-  footer: {
-    height: height * 0.25,
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 50,
-  },
-  dotsContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    height: 20,
-  },
-  dot: {
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: "white", // White dots
-    marginHorizontal: 5,
-  },
-  button: {
-    backgroundColor: colors.secondary,
-    borderRadius: 25,
-    elevation: 4,
-  },
+const estilos = StyleSheet.create({
+  contenedor: { flex: 1, backgroundColor: colors.primaryDark },
+  arriba: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: espacios.xl },
+  marca: { color: "#FFFFFF", fontSize: 20, fontWeight: "800", letterSpacing: 0.5 },
+  saltar: { minHeight: 48, minWidth: 48, justifyContent: "center", alignItems: "flex-end" },
+  textoSaltar: { color: "rgba(255,255,255,0.9)", fontWeight: "700", fontSize: 15 },
+  diapositiva: { alignItems: "center", justifyContent: "center", paddingHorizontal: 36 },
+  titulo: { marginTop: 44, fontSize: 26, fontWeight: "800", color: "#FFFFFF", textAlign: "center" },
+  texto: { marginTop: espacios.m, fontSize: 16, color: "rgba(255,255,255,0.88)", textAlign: "center", lineHeight: 23 },
+  pie: { paddingHorizontal: espacios.xl, gap: espacios.xl },
+  puntos: { flexDirection: "row", justifyContent: "center", gap: 14 },
+  punto: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.secondary },
 });
 
 export default PantallaBienvenida;
