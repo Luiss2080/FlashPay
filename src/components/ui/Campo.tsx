@@ -22,7 +22,7 @@ export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Prop
   return (
     <View style={estilos.bloque}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
-      <View style={[estilos.caja, { borderColor: borde }]}>
+      <View style={[estilos.caja, resto.multiline && estilos.cajaVarias, { borderColor: borde }]}>
         <View style={estilos.circulo}>
           <Ionicons name={icono} size={18} color={colors.primary} />
         </View>
@@ -76,6 +76,8 @@ const estilos = StyleSheet.create({
     paddingRight: 14,
     height: 54,
   },
+  // Texto largo: la caja crece y deja de ser una píldora.
+  cajaVarias: { height: undefined, minHeight: 120, alignItems: "flex-start", borderRadius: radios.boton, paddingVertical: 8 },
   circulo: {
     width: 40,
     height: 40,
