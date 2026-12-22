@@ -370,3 +370,56 @@ describe("POST /api/metas/add", () => {
     expect(connQuery).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("POST /auth/register", () => {
+  const datos = { nombre: "Rosa Díaz", telefono: "912 345 678", email: "Rosa@Correo.com", password: "clave1234" };
+
+  it("crea la cuenta con la clave cifrada y devuelve un token", async () => {
+    query
+      .mockResolvedValueOnce([[]]) // no hay cuenta con ese correo ni celular
+      .mockResolvedValueOnce([{ insertId: 9 }]) // INSERT Usuarios
+      .mockResolvedValueOnce([{}]); // notificación de bienvenida
+    const res = await request(app).post("/auth/register").send(datos);
+    expect(res.status).toBe(201);
+    expect(res.body.token).toBeTruthy();
+    expect(res.body.user).toMatchObject({ id_usuario: 9, email: "rosa@correo.com", telefono: "912345678" });
+    const [, params] = query.mock.calls[1];
+    expect(params[3]).not.toBe("clave1234");
+    expect(String(params[3]).startsWith("$2")).toBe(true);
+  });
+
+  it("rechaza datos inválidos sin tocar la base", async () => {
+    for (const malo of [
+      { ...datos, nombre: "A" },
+      { ...datos, telefono: "81234567" },
+      { ...datos, email: "sin-arroba" },
+      { ...datos, password: "solotexto" },
+      { ...datos, password: "1234567" },
+    ]) {
+      const res = await request(app).post("/auth/register").send(malo);
+      expect(res.status).toBe(400);
+    }
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("responde 409 si el correo ya existe", async () => {
+    query.mockResolvedValueOnce([[{ email: "rosa@correo.com", telefono: "900000000" }]]);
+    const res = await request(app).post("/auth/register").send(datos);
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/correo/);
+  });
+});
+
+describe("POST /api/topup", () => {
+  it("rechaza un celular inválido o un operador fuera de la lista", async () => {
+    const token = signToken(5);
+    for (const body of [
+      { telefono: "98765", operador: "Claro", monto: 10 },
+      { telefono: "987654321", operador: "Otro", monto: 10 },
+    ]) {
+      const res = await request(app).post("/api/topup").set("Authorization", `Bearer ${token}`).send(body);
+      expect(res.status).toBe(400);
+    }
+    expect(connQuery).not.toHaveBeenCalled();
+  });
+});
