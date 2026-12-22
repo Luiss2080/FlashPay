@@ -23,18 +23,22 @@ export function Pantalla({ encabezado, children, solape = 28, refreshControl, pi
   return (
     <View style={estilos.raiz}>
       {encabezado}
-      <ScrollView
-        style={[estilos.scroll, { marginTop: -solape }]}
-        contentContainerStyle={[
-          estilos.contenido,
-          { paddingBottom: espacios.xxl + (pie || conBarraInferior ? 0 : bottom) },
-        ]}
-        refreshControl={refreshControl}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-      </ScrollView>
+      {/* El margen va en una vista envolvente: en web, el ScrollView aplica su marginTop
+          también al contenido, que quedaba recortado arriba. */}
+      <View style={[estilos.scroll, { marginTop: -solape }]}>
+        <ScrollView
+          style={estilos.scroll}
+          contentContainerStyle={[
+            estilos.contenido,
+            { paddingBottom: espacios.xxl + (pie || conBarraInferior ? 0 : bottom) },
+          ]}
+          refreshControl={refreshControl}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      </View>
       {pie ? <View style={[estilos.pie, { paddingBottom: bottom + espacios.m }]}>{pie}</View> : null}
     </View>
   );
@@ -42,7 +46,8 @@ export function Pantalla({ encabezado, children, solape = 28, refreshControl, pi
 
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
-  scroll: { flex: 1 },
+  // zIndex: en web, las capas absolutas de la cabecera se pintaban encima del contenido que la solapa.
+  scroll: { flex: 1, zIndex: 1 },
   contenido: { paddingHorizontal: espacios.xl, gap: espacios.xl },
   pie: {
     paddingHorizontal: espacios.xl,
