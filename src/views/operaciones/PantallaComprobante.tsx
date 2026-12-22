@@ -65,7 +65,7 @@ const PantallaComprobante = () => {
   };
 
   const handleClose = () => {
-    navigation.navigate("Dashboard"); // Or 'Inicio' depending on your route name
+    navigation.navigate("Home", { screen: "Inicio" });
   };
 
   return (

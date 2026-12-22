@@ -176,7 +176,15 @@ const PantallaLogin = () => {
 
         <View style={styles.footerContainer}>
           <Text style={styles.footerText}>¿No tienes cuenta?</Text>
-          <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() =>
+              Alert.alert(
+                "Registro",
+                "El registro desde la app todavía no está disponible. Pide tu cuenta en soporte.",
+              )
+            }
+          >
             <Text style={styles.registerText}>Regístrate aquí</Text>
           </TouchableOpacity>
         </View>
