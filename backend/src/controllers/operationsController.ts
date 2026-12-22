@@ -34,14 +34,17 @@ export const transfer = async (req: Request, res: Response) => {
 
     // 2. Get Receiver
     const [receiverRows] = await connection.query<RowDataPacket[]>(
-      "SELECT id_usuario FROM Usuarios WHERE telefono = ?",
+      "SELECT id_usuario, nombre FROM Usuarios WHERE telefono = ?",
       [telefono],
     );
 
     if (receiverRows.length === 0) {
-      throw new Error("Destinatario no encontrado (teléfono inválido)");
+      throw new Error("No hay ninguna cuenta FlashPay con ese número");
     }
     const receiver = receiverRows[0];
+    if (Number(receiver.id_usuario) === Number(id_emisor)) {
+      throw new Error("No puedes enviarte dinero a ti mismo");
+    }
 
     // 3. Deduct from Sender
     await connection.query(
@@ -56,13 +59,18 @@ export const transfer = async (req: Request, res: Response) => {
     );
 
     // 5. Record Transaction
-    await connection.query(
-      "INSERT INTO Transacciones (id_emisor, id_receptor, monto, tipo, descripcion) VALUES (?, ?, ?, 'transferencia', 'Yapeo')",
+    const [insert]: any = await connection.query(
+      "INSERT INTO Transacciones (id_emisor, id_receptor, monto, tipo, descripcion) VALUES (?, ?, ?, 'transferencia', 'Transferencia')",
       [id_emisor, receiver.id_usuario, monto],
     );
 
     await connection.commit();
-    res.json({ status: "success", message: "Transferencia realizada" });
+    res.json({
+      status: "success",
+      message: "Transferencia realizada",
+      id_transaccion: insert?.insertId ?? null,
+      destinatario: receiver.nombre ?? null,
+    });
   } catch (error: any) {
     await connection.rollback();
     res.status(400).json({ status: "error", message: error.message });

@@ -123,6 +123,41 @@ describe("/api requires a valid token", () => {
     expect(debit[1]).toEqual([20, 7]);
   });
 
+  it("transfer returns the new operation id and the receiver's name", async () => {
+    connQuery.mockImplementation(async (sql: string) => {
+      if (/FROM Usuarios WHERE id_usuario/.test(sql))
+        return [[{ id_usuario: 7, saldo: "100.00" }]];
+      if (/WHERE telefono/.test(sql)) return [[{ id_usuario: 8, nombre: "Beto" }]];
+      if (/INSERT INTO Transacciones/.test(sql)) return [{ insertId: 321 }];
+      return [{}];
+    });
+    const res = await request(app)
+      .post("/api/transfer")
+      .set("Authorization", `Bearer ${signToken(7)}`)
+      .send({ telefono: "555", monto: 20 });
+    expect(res.status).toBe(200);
+    expect(res.body.id_transaccion).toBe(321);
+    expect(res.body.destinatario).toBe("Beto");
+    const insert = connQuery.mock.calls.find((c) => /INSERT INTO Transacciones/.test(c[0]))!;
+    expect(insert[0]).not.toMatch(/Yape/i);
+  });
+
+  it("transfer to your own number is rejected without moving money", async () => {
+    connQuery.mockImplementation(async (sql: string) => {
+      if (/FROM Usuarios WHERE id_usuario/.test(sql))
+        return [[{ id_usuario: 7, saldo: "100.00" }]];
+      if (/WHERE telefono/.test(sql)) return [[{ id_usuario: 7, nombre: "Ana" }]];
+      return [{}];
+    });
+    const res = await request(app)
+      .post("/api/transfer")
+      .set("Authorization", `Bearer ${signToken(7)}`)
+      .send({ telefono: "555", monto: 20 });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/ti mismo/);
+    expect(connQuery.mock.calls.some((c) => /saldo = saldo/.test(c[0]))).toBe(false);
+  });
+
   it("rejects negative, zero and non-numeric amounts", async () => {
     for (const monto of [-50, "abc", 0]) {
       const res = await request(app)
