@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Image,
   ImageSourcePropType,
   Pressable,
   StyleSheet,
@@ -12,6 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { degradados, espacios } from "../../ui/tokens";
 import { FondoDegradado } from "./FondoDegradado";
+import { ImagenFondo } from "./ImagenFondo";
 
 type BotonRedondoProps = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -74,7 +74,7 @@ export function EncabezadoApp({
       <FondoDegradado colores={degradados.boton} id="encabezado-degradado" />
       {imagen ? (
         <>
-          <Image source={imagen} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+          <ImagenFondo source={imagen} accessibilityIgnoresInvertColors />
           <View style={[StyleSheet.absoluteFill, estilos.veloImagen]} />
         </>
       ) : null}
