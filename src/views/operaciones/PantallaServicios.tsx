@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -7,7 +7,8 @@ import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { leerMonto, soles } from "../../utils/formato";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios, neutros, radios, sombra } from "../../ui/tokens";
+import { categoriaServicio, categoriasServicio } from "../../ui/imagenes";
 import {
   Aparece,
   Aviso,
@@ -21,6 +22,7 @@ import {
   OpcionHoja,
   Pantalla,
   Pulsa,
+  TituloSeccion,
   useDialogos,
 } from "../../components/ui";
 
@@ -46,6 +48,7 @@ const PantallaServicios = () => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
   const [busqueda, setBusqueda] = useState("");
+  const [categoria, setCategoria] = useState<string | null>(null);
   const [elegido, setElegido] = useState<any>(null);
   const [codigo, setCodigo] = useState("");
   const [texto, setTexto] = useState("");
@@ -72,10 +75,24 @@ const PantallaServicios = () => {
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return servicios.filter(
-      (s) => !q || String(s.nombre).toLowerCase().includes(q) || String(s.categoria || "").toLowerCase().includes(q),
-    );
-  }, [servicios, busqueda]);
+    return servicios.filter((s) => {
+      const cat = categoriaServicio(s.categoria || "", s.nombre);
+      if (categoria && cat?.clave !== categoria) return false;
+      return (
+        !q ||
+        String(s.nombre).toLowerCase().includes(q) ||
+        String(s.categoria || "").toLowerCase().includes(q) ||
+        (cat?.nombre.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [servicios, busqueda, categoria]);
+
+  /** Categorías que tienen al menos un servicio, para no mostrar casillas vacías. */
+  const conServicios = useMemo(
+    () => categoriasServicio.filter((c) => servicios.some((s) => categoriaServicio(s.categoria || "", s.nombre)?.clave === c.clave)),
+    [servicios],
+  );
+  const catElegido = elegido ? categoriaServicio(elegido.categoria || "", elegido.nombre) : null;
 
   const monto = leerMonto(texto);
   const errores = {
@@ -137,10 +154,16 @@ const PantallaServicios = () => {
           <Aparece>
             <Hoja>
               <View style={estilos.elegido}>
-                <IconoMarca icono={iconoServicio(elegido.categoria || "", elegido.nombre)} tamano={52} />
+                {catElegido ? (
+                  <View style={estilos.cajaElegido}>
+                    <Image source={catElegido.imagen} style={estilos.imagenElegido} accessibilityIgnoresInvertColors />
+                  </View>
+                ) : (
+                  <IconoMarca icono={iconoServicio(elegido.categoria || "", elegido.nombre)} tamano={52} />
+                )}
                 <View style={{ flex: 1, marginLeft: espacios.m }}>
                   <Text style={estilos.nombre}>{elegido.nombre}</Text>
-                  {elegido.categoria ? <Text style={estilos.categoria}>{elegido.categoria}</Text> : null}
+                  <Text style={estilos.categoria}>{catElegido?.nombre ?? elegido.categoria ?? "Servicio"}</Text>
                 </View>
                 <Pulsa accessibilityLabel="Cambiar de servicio" onPress={() => setElegido(null)} style={estilos.cambiar}>
                   <Text style={estilos.textoCambiar}>Cambiar</Text>
@@ -179,6 +202,34 @@ const PantallaServicios = () => {
           <Aparece>
             <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar empresa o servicio" />
           </Aparece>
+          {!cargando && !error && conServicios.length > 1 ? (
+            <Aparece indice={1}>
+              <TituloSeccion titulo="Categorías" />
+              <View style={estilos.grilla}>
+                {conServicios.map((c) => {
+                  const activa = categoria === c.clave;
+                  return (
+                    <Pulsa
+                      key={c.clave}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: activa }}
+                      accessibilityLabel={`Ver servicios de ${c.nombre}`}
+                      onPress={() => {
+                        hapticFeedback.selection();
+                        setCategoria(activa ? null : c.clave);
+                      }}
+                      style={[estilos.casilla, activa && estilos.casillaActiva]}
+                    >
+                      <Image source={c.imagen} style={estilos.imagenCasilla} accessibilityIgnoresInvertColors />
+                      <Text style={[estilos.textoCasilla, activa && { color: colors.primary }]} numberOfLines={1}>
+                        {c.nombre}
+                      </Text>
+                    </Pulsa>
+                  );
+                })}
+              </View>
+            </Aparece>
+          ) : null}
           {cargando ? (
             <CargandoLista filas={6} />
           ) : error ? (
@@ -187,18 +238,29 @@ const PantallaServicios = () => {
             <Aviso
               icono="search-outline"
               mensaje={servicios.length ? "Ningún servicio coincide con la búsqueda." : "Todavía no hay servicios disponibles."}
-              accion={servicios.length ? "Borrar búsqueda" : undefined}
-              onAccion={servicios.length ? () => setBusqueda("") : undefined}
+              accion={servicios.length ? "Ver todos" : undefined}
+              onAccion={
+                servicios.length
+                  ? () => {
+                      setBusqueda("");
+                      setCategoria(null);
+                    }
+                  : undefined
+              }
             />
           ) : (
-            <Aparece indice={1}>
+            <Aparece indice={2}>
+              <TituloSeccion
+                titulo={categoria ? (categoriasServicio.find((c) => c.clave === categoria)?.nombre ?? "Empresas") : "Empresas"}
+              />
               <Hoja relleno={espacios.s}>
                 {filtrados.map((s, i) => (
                   <OpcionHoja
                     key={s.id_servicio ?? i}
                     icono={iconoServicio(s.categoria || "", s.nombre)}
+                    imagen={categoriaServicio(s.categoria || "", s.nombre)?.imagen}
                     texto={s.nombre}
-                    detalle={s.categoria || undefined}
+                    detalle={categoriaServicio(s.categoria || "", s.nombre)?.nombre ?? (s.categoria || undefined)}
                     onPress={() => {
                       hapticFeedback.selection();
                       setElegido(s);
@@ -219,6 +281,31 @@ const PantallaServicios = () => {
 
 const estilos = StyleSheet.create({
   elegido: { flexDirection: "row", alignItems: "center" },
+  cajaElegido: {
+    width: 56,
+    height: 56,
+    borderRadius: radios.icono,
+    backgroundColor: "#F5F3FF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  imagenElegido: { width: 50, height: 50 },
+  grilla: { flexDirection: "row", flexWrap: "wrap", gap: espacios.s },
+  casilla: {
+    width: "31.5%",
+    minHeight: 104,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: espacios.m,
+    borderRadius: radios.boton,
+    backgroundColor: neutros.blanco,
+    borderWidth: 2,
+    borderColor: "transparent",
+    ...sombra,
+  },
+  casillaActiva: { borderColor: colors.primary, backgroundColor: "#F5F3FF" },
+  imagenCasilla: { width: 56, height: 56 },
+  textoCasilla: { marginTop: 6, fontSize: 13, fontWeight: "700", color: neutros.tinta },
   nombre: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
   categoria: { fontSize: 13, color: neutros.gris, marginTop: 2, textTransform: "capitalize" },
   cambiar: { paddingHorizontal: 14, minHeight: 40, justifyContent: "center", borderRadius: 999, backgroundColor: "#EDE9FE" },
