@@ -2,7 +2,6 @@ import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Ionicons } from "@expo/vector-icons";
 
 // Importaciones actualizadas (Español)
 import PantallaLogin from "../views/autenticacion/PantallaLogin";
@@ -33,6 +32,7 @@ import PantallaMetas from "../views/metas/PantallaMetas";
 import PantallaCrearMeta from "../views/metas/PantallaCrearMeta";
 
 import { colors } from "../utils/theme";
+import { BarraInferior } from "../components/ui/BarraInferior";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -40,38 +40,11 @@ const Tab = createBottomTabNavigator();
 const MainTabNavigator = () => {
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: "gray",
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName;
-          if (route.name === "Inicio")
-            iconName = focused ? "home" : "home-outline";
-          else if (route.name === "QR")
-            iconName = focused ? "qr-code" : "qr-code-outline";
-          else if (route.name === "Promos")
-            iconName = focused ? "gift" : "gift-outline";
-          else if (route.name === "Perfil")
-            iconName = focused ? "person" : "person-outline";
-          return <Ionicons name={iconName as any} size={size} color={color} />;
-        },
-      })}
+      tabBar={(props) => <BarraInferior {...props} />}
+      screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="Inicio" component={PantallaInicio} />
-      <Tab.Screen
-        name="Historial"
-        component={PantallaHistorial}
-        options={{
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "time" : "time-outline"}
-              size={size}
-              color={color}
-            />
-          ),
-        }}
-      />
+      <Tab.Screen name="Historial" component={PantallaHistorial} />
       <Tab.Screen
         name="QR"
         component={PantallaEscanearQR}

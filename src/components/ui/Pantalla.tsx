@@ -13,7 +13,7 @@ type Props = {
   refreshControl?: React.ReactElement<RefreshControlProps>;
   /** Zona fija abajo (por ejemplo el botón Guardar). */
   pie?: React.ReactNode;
-  /** Deja espacio para la barra inferior de pestañas. */
+  /** La pantalla va dentro de las pestañas: la barra ya cubre el área segura de abajo. */
   conBarraInferior?: boolean;
 };
 
@@ -27,7 +27,7 @@ export function Pantalla({ encabezado, children, solape = 28, refreshControl, pi
         style={[estilos.scroll, { marginTop: -solape }]}
         contentContainerStyle={[
           estilos.contenido,
-          { paddingBottom: (conBarraInferior ? 96 : espacios.xxl) + (pie ? 0 : bottom) },
+          { paddingBottom: espacios.xxl + (pie || conBarraInferior ? 0 : bottom) },
         ]}
         refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
