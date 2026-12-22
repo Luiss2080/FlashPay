@@ -22,3 +22,4 @@ export { Chips } from "./Chips";
 export { FilaDato } from "./FilaDato";
 export { FilaMovimiento } from "./FilaMovimiento";
 export { ImagenAncha } from "./ImagenAncha";
+export { ImagenFondo } from "./ImagenFondo";
