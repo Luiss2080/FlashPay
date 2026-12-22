@@ -241,6 +241,53 @@ Ilustración plana minimalista para el estado vacío de una app móvil, estilo �
 
 ---
 
+## 11. Catálogo de servicios, recargas y promociones nuevas
+
+Imágenes para que el pago de servicios y la recarga se vean como un catálogo (igual que los accesos con imagen
+de CrucePass). Todas van **dentro del proyecto**, en su subcarpeta por tipo.
+
+### 11.1 Categorías de servicios — `assets/images/servicios/`
+
+- **Generar:** 1024×1024 · **Final:** 256×256, PNG **transparente**.
+- **Uso:** grilla de categorías arriba de la lista en `src/views/operaciones/PantallaServicios.tsx` y
+  la imagen de cada empresa según su categoría (catálogo `src/ui/imagenes.ts`).
+
+Plantilla común (reemplazar `{OBJETO}`):
+
+```
+Render 3D semirrealista estilo ícono de app: {OBJETO}, centrado ocupando el 70% del lienzo, apoyado sobre una pequeña base circular violeta claro #EDE9FE con borde violeta #7C3AED, un pequeño rayo ámbar #F59E0B como detalle brillante, iluminación de estudio suave, sombra elíptica difusa debajo. Fondo completamente transparente (PNG con canal alfa). Sin texto, sin marcas. Misma cámara, escala y luz que el resto de la serie de servicios (y que la serie de metas).
+```
+
+| Archivo | Categoría (`Servicios.categoria`) | `{OBJETO}` |
+|---|---|---|
+| `servicio-luz.png` | `luz` | una bombilla encendida con un brillo cálido ámbar y un enchufe |
+| `servicio-agua.png` | `agua` | una gota de agua grande y brillante con un pequeño grifo plateado |
+| `servicio-gas.png` | `gas` | un balón de gas doméstico redondeado violeta con una llama azul pequeña |
+| `servicio-internet.png` | `internet` | un router wifi redondeado con ondas de señal violetas |
+| `servicio-telefonia.png` | `telefonia` | un teléfono celular con burbujas de llamada y señal |
+| `servicio-cable.png` | `cable` | un televisor plano pequeño con una antena y un control remoto |
+
+### 11.2 Recarga de celular — `assets/images/ilustraciones/recarga-celular.png`
+
+- **Generar:** 1024×1024 · **Final:** 600×600, PNG **transparente**. Misma serie que las ilustraciones de bienvenida.
+- **Uso:** cabecera de la hoja en `src/views/operaciones/PantallaRecargaCelular.tsx`.
+
+```
+Render 3D semirrealista: un teléfono celular violeta #7C3AED de frente con la pantalla violeta claro, y desde abajo sube una flecha circular ámbar #F59E0B con monedas doradas pequeñas que entran a la pantalla, destellos ámbar. Centrado, ocupando el 75% del lienzo, iluminación de estudio suave, sombra elíptica difusa. Fondo completamente transparente (PNG con canal alfa). Sin texto, sin marcas, sin logos de operadores.
+```
+
+### 11.3 Promociones nuevas — `assets/images/promociones/`
+
+Mismo estilo común de la sección 5 (banner 2:1, texto a la izquierda, foto a la derecha). Final 1000×500.
+
+| Archivo | Promo (semilla) | Texto exacto | Escena de la derecha |
+|---|---|---|---|
+| `promo-pizza.png` | «Pizzería 2x1» | `"2x1"` y debajo `"en pizzas"` | dos pizzas medianas humeantes con queso fundido sobre tablas de madera, luz cálida |
+| `promo-cafe.png` | «Café gratis» | `"Café"` y debajo `"gratis"` | un vaso de café frío con hielo y crema junto a granos de café, sin logos ni marcas en el vaso |
+
+
+---
+
 ## 9. Checklist al recibir las imágenes
 
 - [ ] Los nombres y las rutas coinciden con este documento (`assets/` y `assets/images/`).
