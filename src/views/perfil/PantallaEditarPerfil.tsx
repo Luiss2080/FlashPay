@@ -90,6 +90,7 @@ const PantallaEditarPerfil = () => {
           <Campo
             etiqueta="Celular"
             icono="call-outline"
+            placeholder="987 654 321"
             keyboardType="phone-pad"
             autoComplete="tel"
             value={telefono}
