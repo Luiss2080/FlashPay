@@ -19,7 +19,8 @@ export const transfer = async (req: Request, res: Response) => {
 
     // 1. Get Sender
     const [senderRows] = await connection.query<RowDataPacket[]>(
-      "SELECT id_usuario, saldo FROM Usuarios WHERE id_usuario = ?",
+      // FOR UPDATE: bloquea la fila hasta el commit para que dos envíos a la vez no gasten el mismo saldo.
+      "SELECT id_usuario, saldo FROM Usuarios WHERE id_usuario = ? FOR UPDATE",
       [id_emisor],
     );
 
@@ -79,12 +80,24 @@ export const transfer = async (req: Request, res: Response) => {
   }
 };
 
+/** Operadores que ofrece la recarga (los mismos chips de la app). */
+const OPERADORES = ["Claro", "Movistar", "Entel", "Bitel"];
+
 export const topup = async (req: Request, res: Response) => {
   const id_usuario = uid(req);
-  const { telefono, operador } = req.body;
+  const telefono = String(req.body.telefono ?? "").replace(/\D/g, "");
+  const operador = String(req.body.operador ?? "").trim();
   const monto = parseAmount(req.body.monto);
   if (monto === null) {
     res.status(400).json({ status: "error", message: "Monto invalido" });
+    return;
+  }
+  if (!/^9\d{8}$/.test(telefono)) {
+    res.status(400).json({ status: "error", message: "El celular debe tener 9 dígitos y empezar con 9" });
+    return;
+  }
+  if (!OPERADORES.includes(operador)) {
+    res.status(400).json({ status: "error", message: "Elige un operador de la lista" });
     return;
   }
 
@@ -94,7 +107,7 @@ export const topup = async (req: Request, res: Response) => {
 
     // Check balance
     const [rows] = await connection.query<RowDataPacket[]>(
-      "SELECT saldo FROM Usuarios WHERE id_usuario = ?",
+      "SELECT saldo FROM Usuarios WHERE id_usuario = ? FOR UPDATE",
       [id_usuario],
     );
     if (rows.length === 0) throw new Error("Usuario no encontrado");
@@ -141,7 +154,7 @@ export const payService = async (req: Request, res: Response) => {
 
     // Check balance
     const [rows] = await connection.query<RowDataPacket[]>(
-      "SELECT saldo FROM Usuarios WHERE id_usuario = ?",
+      "SELECT saldo FROM Usuarios WHERE id_usuario = ? FOR UPDATE",
       [id_usuario],
     );
     if (rows.length === 0) throw new Error("Usuario no encontrado");
