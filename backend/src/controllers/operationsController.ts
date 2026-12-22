@@ -107,13 +107,17 @@ export const topup = async (req: Request, res: Response) => {
     );
 
     // Record (Self transaction or service payment style)
-    await connection.query(
+    const [insert]: any = await connection.query(
       "INSERT INTO Transacciones (id_emisor, id_receptor, monto, tipo, descripcion) VALUES (?, ?, ?, 'recarga', ?)",
       [id_usuario, id_usuario, monto, `Recarga ${operador} - ${telefono}`],
     );
 
     await connection.commit();
-    res.json({ status: "success", message: "Recarga realizada exitosamente" });
+    res.json({
+      status: "success",
+      message: "Recarga realizada exitosamente",
+      id_transaccion: insert?.insertId ?? null,
+    });
   } catch (error: any) {
     await connection.rollback();
     res.status(400).json({ status: "error", message: error.message });
@@ -150,7 +154,7 @@ export const payService = async (req: Request, res: Response) => {
     );
 
     // Record
-    await connection.query(
+    const [insert]: any = await connection.query(
       "INSERT INTO Transacciones (id_emisor, id_receptor, monto, tipo, descripcion) VALUES (?, ?, ?, 'servicio', ?)",
       [
         id_usuario,
@@ -161,7 +165,11 @@ export const payService = async (req: Request, res: Response) => {
     );
 
     await connection.commit();
-    res.json({ status: "success", message: "Servicio pagado exitosamente" });
+    res.json({
+      status: "success",
+      message: "Servicio pagado exitosamente",
+      id_transaccion: insert?.insertId ?? null,
+    });
   } catch (error: any) {
     await connection.rollback();
     res.status(400).json({ status: "error", message: error.message });
@@ -190,13 +198,17 @@ export const deposit = async (req: Request, res: Response) => {
     );
 
     // Record
-    await connection.query(
+    const [insert]: any = await connection.query(
       "INSERT INTO Transacciones (id_emisor, id_receptor, monto, tipo, descripcion) VALUES (?, ?, ?, 'ingreso', ?)",
       [id_usuario, id_usuario, monto, `Ingreso vía ${metodo}`],
     );
 
     await connection.commit();
-    res.json({ status: "success", message: "Depósito realizado exitosamente" });
+    res.json({
+      status: "success",
+      message: "Depósito realizado exitosamente",
+      id_transaccion: insert?.insertId ?? null,
+    });
   } catch (error: any) {
     await connection.rollback();
     res.status(400).json({ status: "error", message: error.message });
