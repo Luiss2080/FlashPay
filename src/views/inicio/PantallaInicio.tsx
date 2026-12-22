@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { ImageBackground, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,14 +10,14 @@ import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
 import { hapticFeedback } from "../../utils/haptics";
 import { saludo } from "../../utils/saludo";
 import { Skeleton } from "../../components/common/Skeleton";
-import { degradados, espacios, neutros, radios } from "../../ui/tokens";
+import { espacios, neutros, radios } from "../../ui/tokens";
+import { cabeceras, tarjetas } from "../../ui/imagenes";
 import {
   AccesoRapido,
   Aparece,
   Aviso,
   BotonRedondo,
   EncabezadoApp,
-  FondoDegradado,
   Hoja,
   IconoMarca,
   Pantalla,
@@ -118,6 +118,7 @@ const PantallaInicio = () => {
     <EncabezadoApp
       titulo={nombre ? `Hola, ${nombre}` : "Hola"}
       subtitulo={saludo(new Date())}
+      imagen={cabeceras.inicio}
       solape={SOLAPE}
       izquierda={
         <Pulsa
@@ -168,13 +169,34 @@ const PantallaInicio = () => {
     >
       {/* Saldo */}
       <Aparece>
-        <View style={estilos.saldo}>
-          <FondoDegradado colores={degradados.boton} id="inicio-saldo" radio={radios.tarjeta} />
+        {/* Tarjeta FlashPay (imagen): chip arriba a la izquierda, marca abajo a la derecha. */}
+        <ImageBackground
+          source={tarjetas.flashpay}
+          resizeMode="stretch"
+          style={estilos.saldo}
+          imageStyle={{ borderRadius: radios.tarjeta }}
+          accessibilityIgnoresInvertColors
+        >
+          <View style={estilos.saldoArriba}>
+            <Pulsa
+              accessibilityLabel="Pagar con QR"
+              onPress={() => {
+                hapticFeedback.medium();
+                navigation.navigate("QR");
+              }}
+              style={estilos.botonQR}
+            >
+              <Ionicons name="qr-code" size={18} color={colors.onSecondary} />
+              <Text style={estilos.textoQR}>Pagar con QR</Text>
+            </Pulsa>
+          </View>
           <View style={estilos.saldoFila}>
             <View style={{ flex: 1 }}>
               <Text style={estilos.saldoEtiqueta}>Saldo disponible</Text>
               <Text
                 style={estilos.saldoMonto}
+                adjustsFontSizeToFit
+                numberOfLines={1}
                 accessibilityLabel={
                   showBalance
                     ? `Saldo ${parseFloat(userData?.saldo || 0).toFixed(2)} soles`
@@ -190,18 +212,7 @@ const PantallaInicio = () => {
               onPress={toggleBalance}
             />
           </View>
-          <Pulsa
-            accessibilityLabel="Pagar con QR"
-            onPress={() => {
-              hapticFeedback.medium();
-              navigation.navigate("QR");
-            }}
-            style={estilos.botonQR}
-          >
-            <Ionicons name="qr-code" size={20} color={colors.onSecondary} />
-            <Text style={estilos.textoQR}>Pagar con QR</Text>
-          </Pulsa>
-        </View>
+        </ImageBackground>
       </Aparece>
 
       {errorCarga ? (
@@ -343,19 +354,20 @@ const estilos = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.7)",
   },
   textoAvatar: { color: "#FFFFFF", fontWeight: "800", fontSize: 16 },
-  saldo: { borderRadius: radios.tarjeta, padding: espacios.xl, overflow: "hidden" },
+  // Proporción de la imagen (1012 × 638); el contenido deja libres chip y marca.
+  saldo: { aspectRatio: 1012 / 638, borderRadius: radios.tarjeta, padding: espacios.l, justifyContent: "space-between", paddingBottom: "17%" },
+  saldoArriba: { flexDirection: "row", justifyContent: "flex-end" },
   saldoFila: { flexDirection: "row", alignItems: "center" },
   saldoEtiqueta: { color: "rgba(255,255,255,0.85)", fontSize: 14 },
   saldoMonto: { color: "#FFFFFF", fontSize: 32, fontWeight: "800", marginTop: 4 },
   botonQR: {
-    marginTop: espacios.l,
-    alignSelf: "flex-start",
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.secondary,
     borderRadius: radios.pildora,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     gap: 8,
   },
   textoQR: { color: colors.onSecondary, fontWeight: "800", fontSize: 15 },
