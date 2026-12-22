@@ -308,3 +308,23 @@ describe("POST /api/support", () => {
     expect(query).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /auth/forgot-password", () => {
+  it("gives the same answer whether or not the email exists", async () => {
+    query.mockResolvedValueOnce([[{ id_usuario: 5 }]]).mockResolvedValueOnce([{}]);
+    const existe = await request(app).post("/auth/forgot-password").send({ email: "A@a.com" });
+    query.mockResolvedValueOnce([[]]);
+    const noExiste = await request(app).post("/auth/forgot-password").send({ email: "nadie@a.com" });
+    expect(existe.status).toBe(200);
+    expect(noExiste.status).toBe(200);
+    expect(existe.body.message).toBe(noExiste.body.message);
+    expect(query.mock.calls[0][1]).toEqual(["a@a.com"]);
+    expect(query.mock.calls[1][0]).toMatch(/INSERT INTO SolicitudesClave/);
+    expect(query).toHaveBeenCalledTimes(3);
+  });
+
+  it("rejects an invalid email", async () => {
+    const res = await request(app).post("/auth/forgot-password").send({ email: "no-es-correo" });
+    expect(res.status).toBe(400);
+  });
+});

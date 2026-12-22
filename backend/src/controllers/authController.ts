@@ -60,3 +60,28 @@ export const login = async (req: Request, res: Response) => {
     res.status(500).json({ status: "error", message: "Error en el servidor" });
   }
 };
+
+const RESPUESTA_RECUPERAR =
+  "Si el correo está registrado, nuestro equipo te escribirá para ayudarte a crear una nueva contraseña.";
+
+/**
+ * «Olvidé mi contraseña»: registra el pedido para soporte. Responde lo mismo
+ * exista o no el correo, para no revelar qué cuentas hay.
+ */
+export const forgotPassword = async (req: Request, res: Response) => {
+  const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    res.status(400).json({ status: "error", message: "Escribe un correo válido" });
+    return;
+  }
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>("SELECT id_usuario FROM Usuarios WHERE email = ?", [email]);
+    if (rows.length > 0) {
+      await pool.query("INSERT INTO SolicitudesClave (id_usuario) VALUES (?)", [rows[0].id_usuario]);
+    }
+    res.json({ status: "success", message: RESPUESTA_RECUPERAR });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ status: "error", message: "No pudimos registrar tu pedido. Inténtalo más tarde." });
+  }
+};
