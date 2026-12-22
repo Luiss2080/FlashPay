@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
 import { hapticFeedback } from "../../utils/haptics";
 import { leerMonto, soles } from "../../utils/formato";
-import { espacios } from "../../ui/tokens";
+import { espacios, neutros } from "../../ui/tokens";
+import { ilustraciones } from "../../ui/imagenes";
 import {
   Aparece,
   BotonDegradado,
@@ -13,7 +15,6 @@ import {
   EncabezadoApp,
   Hoja,
   Pantalla,
-  TituloSeccion,
   useDialogos,
 } from "../../components/ui";
 
@@ -83,9 +84,19 @@ const PantallaRecargaCelular = () => {
         <EncabezadoApp titulo="Recarga de celular" subtitulo="Saldo para tu línea o la de alguien más" onAtras={() => navigation.goBack()} />
       }
     >
+      {/* Hoja con la ilustración y el operador, montada sobre la cabecera como en CrucePass. */}
       <Aparece>
-        <TituloSeccion titulo="Operador" />
-        <Chips opciones={OPERADORES} valor={operador} onCambiar={setOperador} />
+        <Hoja relleno={espacios.l}>
+          <View style={estilos.presentacion}>
+            <Image source={ilustraciones.recargaCelular} style={estilos.ilustracion} accessibilityIgnoresInvertColors />
+            <View style={{ flex: 1 }}>
+              <Text style={estilos.titulo}>Saldo al instante</Text>
+              <Text style={estilos.texto}>La recarga llega en segundos y se descuenta de tu billetera.</Text>
+            </View>
+          </View>
+          <Text style={estilos.etiqueta}>Operador</Text>
+          <Chips opciones={OPERADORES} valor={operador} onCambiar={setOperador} />
+        </Hoja>
       </Aparece>
       <Aparece indice={1}>
         <Hoja relleno={espacios.xl}>
@@ -116,5 +127,13 @@ const PantallaRecargaCelular = () => {
     </Pantalla>
   );
 };
+
+const estilos = StyleSheet.create({
+  presentacion: { flexDirection: "row", alignItems: "center", gap: espacios.m, marginBottom: espacios.m },
+  ilustracion: { width: 84, height: 84 },
+  titulo: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
+  texto: { fontSize: 13, color: neutros.gris, marginTop: 2, lineHeight: 18 },
+  etiqueta: { fontSize: 14, fontWeight: "700", color: neutros.tinta, marginBottom: espacios.s },
+});
 
 export default PantallaRecargaCelular;
