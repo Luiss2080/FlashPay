@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -8,6 +8,7 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { leerMonto } from "../../utils/formato";
 import { ICONOS_META } from "../../utils/iconosMeta";
+import { imagenMeta } from "../../ui/imagenes";
 import { espacios, neutros, radios } from "../../ui/tokens";
 import {
   Aparece,
@@ -101,8 +102,12 @@ const PantallaCrearMeta = () => {
                 }}
                 style={[estilos.opcion, activo && estilos.activa]}
               >
-                <Ionicons name={i.icono} size={26} color={activo ? "#FFFFFF" : colors.primary} />
-                <Text style={[estilos.texto, activo && { color: "#FFFFFF" }]}>{i.texto}</Text>
+                {imagenMeta(i.valor) ? (
+                  <Image source={imagenMeta(i.valor)!} style={estilos.imagen} accessibilityIgnoresInvertColors />
+                ) : (
+                  <Ionicons name={i.icono} size={26} color={colors.primary} />
+                )}
+                <Text style={[estilos.texto, activo && { color: colors.primary }]}>{i.texto}</Text>
               </Pulsa>
             );
           })}
@@ -125,7 +130,9 @@ const estilos = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: neutros.linea,
   },
-  activa: { backgroundColor: colors.primary, borderColor: colors.primary },
+  // Con imagen se marca con borde y fondo suave para no tapar el dibujo.
+  activa: { backgroundColor: "#EDE9FE", borderColor: colors.primary, borderWidth: 2.5 },
+  imagen: { width: 40, height: 40 },
   texto: { fontSize: 11.5, fontWeight: "700", color: neutros.tinta },
 });
 
