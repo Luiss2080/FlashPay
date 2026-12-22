@@ -1,106 +1,44 @@
 import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
-import { Text, Title, Paragraph } from "react-native-paper";
-import { colors } from "../../utils/theme";
-import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, Text } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
+import { espacios, neutros } from "../../ui/tokens";
+import { Aparece, EncabezadoApp, Hoja, Pantalla } from "../../components/ui";
+
+const SECCIONES = [
+  { t: "1. Uso del servicio", p: "FlashPay es una billetera digital para enviar y recibir dinero, pagar servicios y recargar celulares. Eres responsable de mantener en reserva tu contraseña y el acceso a tu teléfono." },
+  { t: "2. Operaciones", p: "Los envíos entre cuentas FlashPay son inmediatos y no se pueden revertir desde la app. Revisa el número y el monto antes de confirmar." },
+  { t: "3. Tarifas y comisiones", p: "FlashPay puede cobrar comisiones por algunos servicios. Siempre te las mostraremos antes de que confirmes la operación." },
+  { t: "4. Privacidad", p: "Protegemos tus datos personales conforme a la ley vigente y solo los usamos para darte el servicio. No vendemos tu información." },
+  { t: "5. Cambios en estos términos", p: "Podemos actualizar estos términos. Te avisaremos en la app y, si sigues usándola, se entenderá que aceptas la nueva versión." },
+];
+
+/** Términos y condiciones de FlashPay. */
 const PantallaTerminos = () => {
   const navigation = useNavigation<any>();
-
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="white"
-          onPress={() => navigation.goBack()}
-        />
-        <Text style={styles.headerTitle}>Términos y Condiciones</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.content}>
-        <Title style={styles.title}>Términos de Uso de FlashPay</Title>
-        <Paragraph style={styles.paragraph}>
-          Bienvenido a FlashPay. Al utilizar nuestra aplicación, aceptas los
-          siguientes términos y condiciones.
-        </Paragraph>
-
-        <Title style={styles.subtitle}>1. Uso del Servicio</Title>
-        <Paragraph style={styles.paragraph}>
-          FlashPay es una billetera digital que permite realizar transferencias
-          y pagos de servicios. El usuario es responsable de mantener la
-          confidencialidad de su cuenta.
-        </Paragraph>
-
-        <Title style={styles.subtitle}>2. Tarifas y Comisiones</Title>
-        <Paragraph style={styles.paragraph}>
-          FlashPay puede cobrar comisiones por ciertos servicios, las cuales
-          serán notificadas previamente al usuario.
-        </Paragraph>
-
-        <Title style={styles.subtitle}>3. Privacidad</Title>
-        <Paragraph style={styles.paragraph}>
-          Respetamos tu privacidad y protegemos tus datos personales conforme a
-          la ley vigente.
-        </Paragraph>
-
-        <Title style={styles.subtitle}>4. Modificaciones</Title>
-        <Paragraph style={styles.paragraph}>
-          Nos reservamos el derecho de modificar estos términos en cualquier
-          momento. El uso continuo de la app implica la aceptación de los
-          cambios.
-        </Paragraph>
-
-        <View style={{ height: 50 }} />
-      </ScrollView>
-    </View>
+    <Pantalla encabezado={<EncabezadoApp titulo="Términos y condiciones" subtitulo="Última actualización: diciembre de 2026" onAtras={() => navigation.goBack()} />}>
+      <Aparece>
+        <Hoja relleno={espacios.xl}>
+          <Text style={estilos.intro}>Al usar FlashPay aceptas estos términos. Léelos con calma; si tienes dudas, escríbenos desde Ayuda.</Text>
+          {SECCIONES.map((s) => (
+            <React.Fragment key={s.t}>
+              <Text style={estilos.titulo} accessibilityRole="header">
+                {s.t}
+              </Text>
+              <Text style={estilos.parrafo}>{s.p}</Text>
+            </React.Fragment>
+          ))}
+        </Hoja>
+      </Aparece>
+    </Pantalla>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    backgroundColor: colors.primary,
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  content: {
-    padding: 20,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginBottom: 10,
-    color: colors.primary,
-  },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginTop: 15,
-    marginBottom: 5,
-    color: colors.text,
-  },
-  paragraph: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: "#555",
-    textAlign: "justify",
-  },
+const estilos = StyleSheet.create({
+  intro: { fontSize: 14.5, color: neutros.tinta, lineHeight: 21 },
+  titulo: { fontSize: 16, fontWeight: "800", color: neutros.tinta, marginTop: espacios.l },
+  parrafo: { fontSize: 14.5, color: neutros.gris, lineHeight: 21, marginTop: 4 },
 });
 
 export default PantallaTerminos;
