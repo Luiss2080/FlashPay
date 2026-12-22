@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Alert, TouchableOpacity } from "react-native";
-import { TextInput, Button, Text, Title } from "react-native-paper";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import api from "../../services/api";
@@ -10,18 +18,42 @@ import { hapticFeedback } from "../../utils/haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../utils/theme";
 import * as LocalAuthentication from "expo-local-authentication";
+import { degradados, neutros } from "../../ui/tokens";
+import {
+  Aparece,
+  BotonDegradado,
+  Campo,
+  DialogoApp,
+  FondoDegradado,
+  Hoja,
+  IconoMarca,
+} from "../../components/ui";
+
+/** Correo guardado cuando el usuario marca «Recordarme». */
+const CLAVE_RECORDAR = "login_correoRecordado";
 
 const PantallaLogin = () => {
-  // ... (content implied, just changing declaration line)
-  // ...
   const navigation = useNavigation<any>();
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const [hasBiometrics, setHasBiometrics] = useState(false);
+  const [recordar, setRecordar] = useState(false);
+  const [aviso, setAviso] = useState<{ titulo: string; mensaje: string } | null>(null);
+  const [avisoRegistro, setAvisoRegistro] = useState(false);
 
   useEffect(() => {
     checkOnboarding();
     checkBiometrics();
+    cargarRecordado();
   }, []);
+
+  const cargarRecordado = async () => {
+    const correo = await AsyncStorage.getItem(CLAVE_RECORDAR);
+    if (correo) {
+      setRecordar(true);
+      formik.setFieldValue("email", correo);
+    }
+  };
 
   const checkOnboarding = async () => {
     const hasSeen = await AsyncStorage.getItem("hasSeenOnboarding");
@@ -49,7 +81,10 @@ const PantallaLogin = () => {
         navigation.replace("Home");
       } else {
         hapticFeedback.warning();
-        Alert.alert("Aviso", "Inicia sesión primero para habilitar biometría");
+        setAviso({
+          titulo: "Primero inicia sesión",
+          mensaje: "Entra una vez con tu correo y contraseña para usar la huella o el rostro.",
+        });
       }
     } else {
       hapticFeedback.error();
@@ -63,15 +98,17 @@ const PantallaLogin = () => {
     },
     validationSchema: Yup.object({
       email: Yup.string()
-        .email("Email inválido")
-        .required("El email es obligatorio"),
-      password: Yup.string().required("La contraseña es obligatoria"),
+        .trim()
+        .email("Escribe un correo válido")
+        .required("Escribe tu correo"),
+      password: Yup.string().required("Escribe tu contraseña"),
     }),
     onSubmit: async (values) => {
       setLoading(true);
       hapticFeedback.light();
       try {
-        const response = await api.post("/auth/login", values);
+        const email = values.email.trim();
+        const response = await api.post("/auth/login", { ...values, email });
         if (response.data.status === "success") {
           hapticFeedback.success();
           await AsyncStorage.setItem("userToken", response.data.token);
@@ -79,223 +116,212 @@ const PantallaLogin = () => {
             "userData",
             JSON.stringify(response.data.user),
           );
-          Alert.alert("Éxito", "Bienvenido a FlashPay");
+          if (recordar) await AsyncStorage.setItem(CLAVE_RECORDAR, email);
+          else await AsyncStorage.removeItem(CLAVE_RECORDAR);
           navigation.replace("Home");
         } else {
           hapticFeedback.error();
-          Alert.alert(
-            "Error",
-            response.data.message || "Credenciales incorrectas",
-          );
+          setAviso({
+            titulo: "No pudimos entrar",
+            mensaje: response.data.message || "Correo o contraseña incorrectos.",
+          });
         }
       } catch (error: any) {
-        console.error("Login Error:", error);
-        let errorMessage = "Error de conexión";
+        hapticFeedback.error();
+        let errorMessage = "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.";
         if (error.response) {
           errorMessage =
-            error.response.data.message || `Error ${error.response.status}`;
+            error.response.data?.message === "Credenciales incorrectas"
+              ? "Correo o contraseña incorrectos."
+              : error.response.data?.message || `Error ${error.response.status}`;
         }
-        Alert.alert("Error", errorMessage);
+        setAviso({ titulo: "No pudimos entrar", mensaje: errorMessage });
       } finally {
         setLoading(false);
       }
     },
   });
 
+  const errorEmail = formik.touched.email && formik.errors.email;
+  const errorClave = formik.touched.password && formik.errors.password;
+
   return (
-    <View style={styles.container}>
-      <View style={styles.logoContainer}>
-        <Ionicons name="wallet" size={120} color="white" />
-        <Text style={styles.appName}>FlashPay</Text>
-        <Text style={styles.appTagline}>Tu billetera digital</Text>
-      </View>
-
-      <View style={styles.formContainer}>
-        <TextInput
-          label="Email"
-          value={formik.values.email}
-          onChangeText={formik.handleChange("email")}
-          onBlur={formik.handleBlur("email")}
-          mode="flat"
-          style={styles.input}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          textColor="#333"
-          underlineColor="transparent"
-          activeUnderlineColor={colors.secondary}
-          error={formik.touched.email && Boolean(formik.errors.email)}
-          left={<TextInput.Icon icon="email" color="#777" />}
-        />
-        {formik.touched.email && formik.errors.email && (
-          <Text style={styles.errorText}>{formik.errors.email}</Text>
-        )}
-
-        <TextInput
-          label="Contraseña"
-          value={formik.values.password}
-          onChangeText={formik.handleChange("password")}
-          onBlur={formik.handleBlur("password")}
-          mode="flat"
-          style={styles.input}
-          secureTextEntry
-          textColor="#333"
-          underlineColor="transparent"
-          activeUnderlineColor={colors.secondary}
-          error={formik.touched.password && Boolean(formik.errors.password)}
-          left={<TextInput.Icon icon="lock" color="#777" />}
-        />
-        {formik.touched.password && formik.errors.password && (
-          <Text style={styles.errorText}>{formik.errors.password}</Text>
-        )}
-
-        <TouchableOpacity onPress={() => navigation.navigate("ForgotPassword")}>
-          <Text style={styles.forgotPassword}>¿Olvidaste tu contraseña?</Text>
-        </TouchableOpacity>
-
-        <Button
-          mode="contained"
-          onPress={() => formik.handleSubmit()}
-          loading={loading}
-          disabled={loading}
-          style={styles.button}
-          textColor={colors.onSecondary}
-          labelStyle={styles.buttonLabel}
+    <View style={styles.raiz}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          INGRESAR
-        </Button>
+          {/* Cabecera: degradado de marca. TODO: usar assets/cabecera-login.png cuando Codex la genere. */}
+          <View style={[styles.cabecera, { paddingTop: insets.top + 32 }]}>
+            <FondoDegradado colores={degradados.boton} id="login-cabecera" />
+            <Aparece>
+              <IconoMarca icono="flash" tamano={64} variante="acento" />
+              <Text style={styles.marca} accessibilityRole="header">
+                Flash<Text style={styles.marcaAcento}>Pay</Text>
+              </Text>
+              <Text style={styles.eslogan}>Tu billetera digital, al instante</Text>
+            </Aparece>
+          </View>
 
-        {hasBiometrics && (
-          <TouchableOpacity
-            style={styles.biometricButton}
-            onPress={handleBiometricLogin}
-          >
-            <Ionicons name="finger-print" size={35} color="white" />
-            <Text style={styles.biometricText}>Ingresar con Huella/Rostro</Text>
-          </TouchableOpacity>
-        )}
+          <Aparece indice={1} style={styles.tarjetaExterior}>
+            <Hoja relleno={24}>
+              <View style={styles.tituloFila}>
+                <View style={styles.tituloBarra} />
+                <Text style={styles.titulo}>Iniciar sesión</Text>
+              </View>
+              <Text style={styles.subtitulo}>Accede a tu cuenta para continuar</Text>
 
-        <View style={styles.footerContainer}>
-          <Text style={styles.footerText}>¿No tienes cuenta?</Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() =>
-              Alert.alert(
-                "Registro",
-                "El registro desde la app todavía no está disponible. Pide tu cuenta en soporte.",
-              )
-            }
-          >
-            <Text style={styles.registerText}>Regístrate aquí</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+              <Campo
+                etiqueta="Correo"
+                icono="mail-outline"
+                placeholder="tucorreo@ejemplo.com"
+                value={formik.values.email}
+                onChangeText={formik.handleChange("email")}
+                onBlur={formik.handleBlur("email")}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                textContentType="emailAddress"
+                returnKeyType="next"
+                error={errorEmail}
+              />
+              <Campo
+                etiqueta="Contraseña"
+                icono="lock-closed-outline"
+                placeholder="Tu contraseña"
+                value={formik.values.password}
+                onChangeText={formik.handleChange("password")}
+                onBlur={formik.handleBlur("password")}
+                secreto
+                autoComplete="password"
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={() => formik.handleSubmit()}
+                error={errorClave}
+              />
+
+              <View style={styles.filaOpciones}>
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: recordar }}
+                  onPress={() => setRecordar((v) => !v)}
+                  style={styles.recordar}
+                  hitSlop={6}
+                >
+                  <Ionicons
+                    name={recordar ? "checkbox" : "square-outline"}
+                    size={22}
+                    color={colors.primary}
+                  />
+                  <Text style={styles.textoOpcion}>Recordarme</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => navigation.navigate("ForgotPassword")}
+                  hitSlop={6}
+                >
+                  <Text style={styles.enlace}>¿Olvidaste tu contraseña?</Text>
+                </Pressable>
+              </View>
+
+              <BotonDegradado
+                texto="Ingresar"
+                icono="log-in-outline"
+                onPress={() => formik.handleSubmit()}
+                cargando={loading}
+              />
+
+              {hasBiometrics && (
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.biometria}
+                  onPress={handleBiometricLogin}
+                >
+                  <Ionicons name="finger-print" size={26} color={colors.primary} />
+                  <Text style={styles.textoBiometria}>Ingresar con huella o rostro</Text>
+                </Pressable>
+              )}
+            </Hoja>
+          </Aparece>
+
+          <View style={styles.pie}>
+            <Text style={styles.textoPie}>¿No tienes cuenta?</Text>
+            <Pressable accessibilityRole="button" onPress={() => setAvisoRegistro(true)} hitSlop={6}>
+              <Text style={styles.enlace}>Regístrate aquí</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      <DialogoApp
+        visible={!!aviso}
+        icono="alert-circle-outline"
+        titulo={aviso?.titulo ?? ""}
+        mensaje={aviso?.mensaje}
+        onAceptar={() => setAviso(null)}
+      />
+      <DialogoApp
+        visible={avisoRegistro}
+        icono="person-add-outline"
+        titulo="Registro"
+        mensaje="El registro desde la app todavía no está disponible. Pide tu cuenta en soporte."
+        onAceptar={() => setAvisoRegistro(false)}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
+  raiz: { flex: 1, backgroundColor: neutros.fondoClaro },
+  cabecera: {
+    paddingHorizontal: 28,
+    paddingBottom: 72,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    overflow: "hidden",
   },
-  logoContainer: {
-    flex: 0.45,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 40,
-  },
-  appName: {
-    fontSize: 40,
-    fontWeight: "bold",
-    color: "white",
-    marginTop: 10,
-    letterSpacing: 1,
-  },
-  appTagline: {
-    fontSize: 16,
-    color: "rgba(255,255,255,0.8)",
-    marginTop: 5,
-    letterSpacing: 0.5,
-  },
-  formContainer: {
-    flex: 0.55,
-    paddingHorizontal: 30,
-    justifyContent: "flex-start",
-  },
-  input: {
-    marginBottom: 15,
-    backgroundColor: "white",
-    borderRadius: 8,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    height: 55,
-    justifyContent: "center",
-    elevation: 2,
-  },
-  errorText: {
-    color: "#ffcdd2", // Light red for visibility on purple (though inputs are white, checking context)
-    // Wait, errors are usually below inputs. If background is purple, red might be hard to see?
-    // Actually inputs are white background. Errors below inputs...
-    // Let's make error text white/yellow for contrast on purple background?
-    // User requested "all views purple".
-    fontSize: 12,
-    marginBottom: 10,
-    marginLeft: 5,
-    fontWeight: "bold",
-  },
-  forgotPassword: {
-    textAlign: "right",
-    color: "rgba(255,255,255,0.9)",
-    marginBottom: 25,
-    marginTop: 5,
-    fontWeight: "600",
-  },
-  button: {
+  marca: { marginTop: 16, fontSize: 34, fontWeight: "800", color: "#FFFFFF" },
+  marcaAcento: { color: colors.secondary },
+  eslogan: { marginTop: 4, fontSize: 15, color: "rgba(255,255,255,0.88)" },
+  tarjetaExterior: { marginTop: -48, marginHorizontal: 20 },
+  tituloFila: { flexDirection: "row", alignItems: "center" },
+  tituloBarra: {
+    width: 4,
+    height: 22,
+    borderRadius: 2,
     backgroundColor: colors.secondary,
-    paddingVertical: 6,
-    borderRadius: 30,
-    elevation: 4,
-    width: "100%",
+    marginRight: 10,
   },
-  buttonLabel: {
-    fontWeight: "bold",
-    fontSize: 16,
-    letterSpacing: 1,
+  titulo: { fontSize: 22, fontWeight: "800", color: neutros.tinta },
+  subtitulo: { marginTop: 4, marginBottom: 20, fontSize: 14, color: neutros.gris },
+  filaOpciones: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 20,
+    marginTop: 2,
   },
-  biometricButton: {
+  recordar: { flexDirection: "row", alignItems: "center" },
+  textoOpcion: { marginLeft: 6, fontSize: 14, color: neutros.tinta },
+  enlace: { fontSize: 14, fontWeight: "700", color: colors.primary },
+  biometria: {
+    marginTop: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 25,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    paddingVertical: 12,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: neutros.linea,
   },
-  biometricText: {
-    color: "white",
-    marginLeft: 10,
-    fontWeight: "600",
-  },
-  linkButton: {
-    marginTop: 15,
-  },
-  footerContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginTop: 40,
-    alignItems: "center",
-  },
-  footerText: {
-    color: "rgba(255,255,255,0.7)",
-    marginRight: 5,
-  },
-  registerText: {
-    color: colors.secondary,
-    fontWeight: "bold",
-    textDecorationLine: "underline",
-  },
+  textoBiometria: { marginLeft: 8, fontSize: 15, fontWeight: "600", color: neutros.tinta },
+  pie: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 24, gap: 6 },
+  textoPie: { fontSize: 14, color: neutros.gris },
 });
 
 export default PantallaLogin;
