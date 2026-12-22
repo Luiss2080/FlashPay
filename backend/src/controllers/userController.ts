@@ -3,6 +3,7 @@ import { pool } from "../config/db";
 import { RowDataPacket } from "mysql2";
 import { uid } from "../middleware/auth";
 import { hashPassword, verifyPassword } from "../utils/auth";
+import { passwordProblem } from "../utils/passwordRules";
 
 export const updateProfile = async (req: Request, res: Response) => {
   const user_id = uid(req);
@@ -47,6 +48,20 @@ export const updatePassword = async (req: Request, res: Response) => {
     res
       .status(400)
       .json({ status: "error", message: "Faltan datos requeridos" });
+    return;
+  }
+
+  const problem = passwordProblem(new_password);
+  if (problem) {
+    res.status(400).json({ status: "error", message: problem });
+    return;
+  }
+
+  if (String(current_password) === String(new_password)) {
+    res.status(400).json({
+      status: "error",
+      message: "La contraseña nueva debe ser distinta de la actual",
+    });
     return;
   }
 

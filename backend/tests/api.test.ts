@@ -134,3 +134,64 @@ describe("/api requires a valid token", () => {
     expect(connQuery).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/user/password", () => {
+  const auth = () => ({ Authorization: `Bearer ${signToken(5)}` });
+
+  it("requires a token", async () => {
+    const res = await request(app)
+      .post("/api/user/password")
+      .send({ current_password: "vieja-123", new_password: "nueva-1234" });
+    expect(res.status).toBe(401);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("changes the password when the current one is right and stores a bcrypt hash", async () => {
+    query.mockResolvedValueOnce([[{ password: await hashPassword("vieja-123") }]]);
+    query.mockResolvedValueOnce([{}]);
+    const res = await request(app)
+      .post("/api/user/password")
+      .set(auth())
+      .send({ current_password: "vieja-123", new_password: "nueva-1234" });
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("success");
+    const [sql, params] = query.mock.calls[1];
+    expect(sql).toMatch(/UPDATE Usuarios SET password/);
+    expect(params[0]).toMatch(/^\$2[aby]\$/);
+    expect(params[0]).not.toContain("nueva-1234");
+    expect(params[1]).toBe(5);
+  });
+
+  it("rejects a wrong current password without updating", async () => {
+    query.mockResolvedValueOnce([[{ password: await hashPassword("vieja-123") }]]);
+    const res = await request(app)
+      .post("/api/user/password")
+      .set(auth())
+      .send({ current_password: "otra-999", new_password: "nueva-1234" });
+    expect(res.status).toBe(401);
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["corta1", "al menos 8"],
+    ["solo-letras", "un número"],
+    ["12345678", "una letra"],
+  ])("rejects a weak new password (%s)", async (nueva, motivo) => {
+    const res = await request(app)
+      .post("/api/user/password")
+      .set(auth())
+      .send({ current_password: "vieja-123", new_password: nueva });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toContain(motivo);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("rejects a new password equal to the current one", async () => {
+    const res = await request(app)
+      .post("/api/user/password")
+      .set(auth())
+      .send({ current_password: "misma-123", new_password: "misma-123" });
+    expect(res.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+});
