@@ -8,7 +8,7 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { leerMonto, soles } from "../../utils/formato";
 import { espacios, neutros, radios, sombra } from "../../ui/tokens";
-import { categoriaServicio, categoriasServicio } from "../../ui/imagenes";
+import { categoriaServicio, categoriasServicio, ilustraciones } from "../../ui/imagenes";
 import {
   Aparece,
   Aviso,
@@ -230,6 +230,22 @@ const PantallaServicios = () => {
               </View>
             </Aparece>
           ) : null}
+          {!categoria && !busqueda ? (
+            <Aparece indice={1}>
+              <Pulsa
+                accessibilityLabel="Recarga de celular"
+                onPress={() => navigation.navigate("TopUp")}
+                style={estilos.recarga}
+              >
+                <Image source={ilustraciones.recargaCelular} style={estilos.imagenRecarga} accessibilityIgnoresInvertColors />
+                <View style={{ flex: 1 }}>
+                  <Text style={estilos.tituloRecarga}>Recarga de celular</Text>
+                  <Text style={estilos.textoRecarga}>Saldo para tu línea o la de alguien más</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+              </Pulsa>
+            </Aparece>
+          ) : null}
           {cargando ? (
             <CargandoLista filas={6} />
           ) : error ? (
@@ -305,6 +321,19 @@ const estilos = StyleSheet.create({
   },
   casillaActiva: { borderColor: colors.primary, backgroundColor: "#F5F3FF" },
   imagenCasilla: { width: 56, height: 56 },
+  recarga: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: espacios.m,
+    padding: espacios.m,
+    borderRadius: radios.tarjeta,
+    backgroundColor: "#F5F3FF",
+    borderWidth: 1.5,
+    borderColor: "#DDD6FE",
+  },
+  imagenRecarga: { width: 64, height: 64 },
+  tituloRecarga: { fontSize: 15.5, fontWeight: "800", color: neutros.tinta },
+  textoRecarga: { fontSize: 13, color: neutros.gris, marginTop: 2 },
   textoCasilla: { marginTop: 6, fontSize: 13, fontWeight: "700", color: neutros.tinta },
   nombre: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
   categoria: { fontSize: 13, color: neutros.gris, marginTop: 2, textTransform: "capitalize" },
