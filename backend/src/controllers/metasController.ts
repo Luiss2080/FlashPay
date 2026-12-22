@@ -44,14 +44,42 @@ export const addFundsMeta = async (req: Request, res: Response) => {
     return;
   }
 
+  const userId = uid(req);
+  const connection = await pool.getConnection();
   try {
-    await pool.query(
-      "UPDATE Metas SET monto_actual = monto_actual + ? WHERE id_meta = ? AND id_usuario = ?",
-      [amount, meta_id, uid(req)],
+    await connection.beginTransaction();
+
+    const [metas]: any = await connection.query(
+      "SELECT id_meta FROM Metas WHERE id_meta = ? AND id_usuario = ? FOR UPDATE",
+      [meta_id, userId],
     );
-    // TODO: Deduct from main balance? For now just tracking visually.
+    if (!metas.length) {
+      await connection.rollback();
+      res.status(404).json({ status: "error", message: "Meta no encontrada" });
+      return;
+    }
+
+    // El abono sale del saldo: se descuenta solo si alcanza.
+    const [debito]: any = await connection.query(
+      "UPDATE Usuarios SET saldo = saldo - ? WHERE id_usuario = ? AND saldo >= ?",
+      [amount, userId, amount],
+    );
+    if (!debito.affectedRows) {
+      await connection.rollback();
+      res.status(400).json({ status: "error", message: "Saldo insuficiente" });
+      return;
+    }
+
+    await connection.query(
+      "UPDATE Metas SET monto_actual = monto_actual + ? WHERE id_meta = ? AND id_usuario = ?",
+      [amount, meta_id, userId],
+    );
+    await connection.commit();
     res.json({ status: "success", message: "Fondos agregados" });
   } catch (error) {
+    await connection.rollback();
     res.status(500).json({ status: "error" });
+  } finally {
+    connection.release();
   }
 };
