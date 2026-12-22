@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Dimensions, Image, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,6 +20,7 @@ import {
   Pantalla,
   Pulsa,
   useDialogos,
+  ImagenFondo,
 } from "../../components/ui";
 
 const LADO = Math.min(Dimensions.get("window").width * 0.68, 300);
@@ -140,7 +141,7 @@ const PantallaEscanearQR = () => {
         <Text style={estilos.subtitulo}>Apunta al código de cobro de FlashPay</Text>
         <View style={estilos.marco} accessibilityLabel="Zona de lectura del código">
           {/* Marco de marca (PNG transparente con esquinas en degradado y rayo). */}
-          <Image source={ilustraciones.marcoQr} style={StyleSheet.absoluteFill} resizeMode="contain" />
+          <ImagenFondo source={ilustraciones.marcoQr} resizeMode="contain" />
           {procesando ? <ActivityIndicator size="large" color="#FFFFFF" /> : null}
         </View>
         <View style={estilos.acciones}>
