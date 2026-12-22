@@ -7,7 +7,7 @@ import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { espacios, neutros } from "../../ui/tokens";
-import { Aparece, BotonDegradado, Campo, Chips, EncabezadoApp, Hoja, Pantalla, TituloSeccion, useDialogos } from "../../components/ui";
+import { Aparece, BotonDegradado, Campo, Chips, EncabezadoApp, Hoja, Pantalla, useDialogos } from "../../components/ui";
 
 const TEMAS = ["Envío o cobro", "Recarga o pago", "Mi cuenta", "Otro"].map((t) => ({ valor: t, texto: t }));
 
@@ -62,20 +62,19 @@ const PantallaTicketSoporte = () => {
       encabezado={<EncabezadoApp titulo="Escribir a soporte" subtitulo="Te respondemos en tu correo" onAtras={() => navigation.goBack()} />}
       pie={<BotonDegradado texto="Enviar mensaje" icono="send-outline" onPress={enviar} cargando={enviando} />}
     >
-      {idTx ? (
-        <Aparece>
-          <View style={estilos.enlace}>
-            <Ionicons name="link-outline" size={18} color={colors.primary} />
-            <Text style={estilos.textoEnlace}>Sobre la operación #{idTx}</Text>
-          </View>
-        </Aparece>
-      ) : null}
-      <Aparece indice={1}>
-        <TituloSeccion titulo="Tema" />
-        <Chips opciones={TEMAS} valor={tema} onCambiar={setTema} />
-      </Aparece>
-      <Aparece indice={2}>
+      {/* Todo va en una hoja que se monta sobre la cabecera, como en CrucePass. */}
+      <Aparece>
         <Hoja relleno={espacios.xl}>
+          {idTx ? (
+            <View style={estilos.enlace}>
+              <Ionicons name="link-outline" size={18} color={colors.primary} />
+              <Text style={estilos.textoEnlace}>Sobre la operación #{idTx}</Text>
+            </View>
+          ) : null}
+          <Text style={estilos.etiquetaTema}>Tema</Text>
+          <View style={{ marginBottom: espacios.l }}>
+            <Chips opciones={TEMAS} valor={tema} onCambiar={setTema} />
+          </View>
           <Campo
             etiqueta="Asunto"
             icono="create-outline"
@@ -104,7 +103,8 @@ const PantallaTicketSoporte = () => {
 };
 
 const estilos = StyleSheet.create({
-  enlace: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#EDE9FE", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  etiquetaTema: { fontSize: 14, fontWeight: "700", color: neutros.tinta, marginBottom: espacios.s },
+  enlace: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#EDE9FE", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginBottom: espacios.m },
   textoEnlace: { color: colors.primary, fontWeight: "700", fontSize: 13.5 },
   mensaje: { minHeight: 100, textAlignVertical: "top", paddingTop: 10 },
   contador: { alignSelf: "flex-end", fontSize: 12, color: neutros.gris },
