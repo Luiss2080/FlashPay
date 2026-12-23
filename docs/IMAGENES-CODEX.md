@@ -304,15 +304,15 @@ Estado: **hechas e integradas** en `assets/images/vacios/` (un commit cada una) 
 
 ## 9. Checklist al recibir las imágenes
 
-- [ ] Los nombres y las rutas coinciden con este documento (`assets/` y `assets/images/`).
-- [ ] Ninguna imagen usa el morado `#742384` ni el turquesa `#00CBB2`; todas son violeta `#7C3AED` / `#4C1D95` + ámbar `#F59E0B`.
-- [ ] No hay marcas reales (Yape, bancos, Visa, Mastercard), números de tarjeta reales, QR escaneables reales ni rostros identificables.
-- [ ] Los únicos textos son «FlashPay», «Tu billetera digital, al instante», «Paga fácil, paga con FlashPay», «•••• 4821» y los textos exactos de las promociones, sin errores.
-- [ ] Las series (metas y bienvenida) tienen la misma cámara, escala y luz.
-- [ ] Los PNG transparentes no tienen fondo blanco ni cuadriculado falso.
-- [ ] Las cabeceras dejan libre la zona izquierda y la curva inferior se funde con `#F1F4F7` o con blanco.
-- [ ] Se actualizó `src/utils/theme.ts` a la paleta nueva antes de integrar las imágenes.
-- [ ] Ninguna imagen pesa más de 500 KB.
+- [x] Los nombres coinciden; las rutas se ordenaron por tipo en `assets/images/<tipo>/` (marca, cabeceras, tarjetas, ilustraciones, promociones, metas, servicios, vacios), con el catálogo `src/ui/imagenes.ts` y `app.json` apuntando a `assets/images/marca/`.
+- [x] Ninguna imagen usa el morado `#742384` ni el turquesa `#00CBB2`; todas son violeta `#7C3AED` / `#4C1D95` + ámbar `#F59E0B` (revisado en las capturas de `docs/capturas/app/`).
+- [x] No hay marcas reales (Yape, bancos, Visa, Mastercard), números de tarjeta reales, QR escaneables reales ni rostros identificables; los operadores y empresas de servicios también son ficticios (migración `008`).
+- [x] Los únicos textos son «FlashPay», «Tu billetera digital, al instante», «Paga fácil, paga con FlashPay», «•••• 4821» y los textos de las promociones, sin errores.
+- [x] Las series (metas y bienvenida) tienen la misma cámara, escala y luz.
+- [x] Los PNG transparentes no tienen fondo blanco ni cuadriculado falso (comprobado: esquinas con alfa 0 en ilustraciones, metas, servicios y vacíos; se ven bien también en el tema oscuro).
+- [x] Las cabeceras dejan libre la zona izquierda y la curva inferior se funde con el fondo.
+- [x] Se actualizó `src/utils/theme.ts` a la paleta nueva antes de integrar las imágenes (hoy los colores salen de `tailwind.config.js` y `src/ui/paletas.ts`).
+- [x] Ninguna imagen pesa más de 500 KB (comprobado con `find assets -size +500k`).
 
 ## 10. Optimización
 
