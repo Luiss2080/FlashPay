@@ -1,9 +1,7 @@
 import React from "react";
-import { Image, ImageSourcePropType, StyleSheet, Text, View } from "react-native";
+import { Image, ImageSourcePropType, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
-import { espacios, neutros } from "../../ui/tokens";
 import { Hoja } from "./Hoja";
 import { IconoMarca } from "./IconoMarca";
 import { Pulsa } from "./Pulsa";
@@ -21,35 +19,20 @@ type Props = {
 /** Estado vacío o de error: ícono de marca, mensaje y una acción opcional (equivale a `Aviso`). */
 export function Aviso({ icono, mensaje, accion, onAccion, imagen }: Props) {
   return (
-    <Hoja style={estilos.hoja}>
-      <View style={estilos.contenido} accessible accessibilityLabel={mensaje}>
+    <Hoja className="items-center py-6">
+      <View className="items-center" accessible accessibilityLabel={mensaje}>
         {imagen ? (
-          <Image source={imagen} style={estilos.imagen} resizeMode="contain" accessibilityIgnoresInvertColors />
+          <Image source={imagen} style={{ width: 150, height: 150 }} resizeMode="contain" accessibilityIgnoresInvertColors />
         ) : (
           <IconoMarca icono={icono} tamano={56} />
         )}
-        <Text style={estilos.mensaje}>{mensaje}</Text>
+        <Text className="mt-3 max-w-[440px] text-center text-[15px] text-gris">{mensaje}</Text>
       </View>
       {accion && onAccion ? (
-        <Pulsa onPress={onAccion} accessibilityLabel={accion} style={estilos.boton}>
-          <Text style={estilos.textoBoton}>{accion}</Text>
+        <Pulsa onPress={onAccion} accessibilityLabel={accion} className="mt-4 rounded-pildora bg-ambar px-[22px] py-2.5">
+          <Text className="text-[14px] font-bold text-sobreAmbar">{accion}</Text>
         </Pulsa>
       ) : null}
     </Hoja>
   );
 }
-
-const estilos = StyleSheet.create({
-  hoja: { alignItems: "center", paddingVertical: espacios.xxl },
-  contenido: { alignItems: "center" },
-  imagen: { width: 150, height: 150 },
-  mensaje: { marginTop: espacios.m, fontSize: 15, color: neutros.gris, textAlign: "center" },
-  boton: {
-    marginTop: espacios.l,
-    backgroundColor: colors.secondary,
-    borderRadius: 999,
-    paddingHorizontal: 22,
-    paddingVertical: 10,
-  },
-  textoBoton: { color: colors.onSecondary, fontWeight: "700", fontSize: 14 },
-});
