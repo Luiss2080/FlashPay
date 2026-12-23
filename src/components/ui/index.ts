@@ -25,3 +25,8 @@ export { ImagenAncha } from "./ImagenAncha";
 export { ImagenFondo } from "./ImagenFondo";
 export { CuentasDemo } from "./CuentasDemo";
 export type { CuentaDemo } from "./CuentasDemo";
+export { Acordeon } from "./Acordeon";
+export { ContadorAnimado } from "./ContadorAnimado";
+export { FilaDeslizable } from "./FilaDeslizable";
+export { BarraProgreso, COLORES_GRAFICO, GraficoBarras, GraficoDona } from "./Graficos";
+export type { DatosToast } from "./Toast";
