@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { getHomeData } from "../controllers/homeController";
-import { createTicket } from "../controllers/supportController";
+import { createTicket, listTickets, getTicket, closeTicket } from "../controllers/supportController";
 import {
   transfer,
   topup,
@@ -12,9 +12,18 @@ import {
   getContacts,
   addContact,
   deleteContact,
-  getNotifications,
+  getFrequentContacts,
+  getTransactions,
   resolveQR,
 } from "../controllers/dataController";
+import {
+  getNotifications,
+  unreadCount,
+  markRead,
+  markAllRead,
+  deleteNotification,
+} from "../controllers/notificationsController";
+import { getStats } from "../controllers/statsController";
 
 const router = Router();
 
@@ -36,9 +45,16 @@ router.post("/services", payService); // POST to pay
 // Data
 router.get("/services", getServices); // GET list
 router.get("/contacts", getContacts);
+router.get("/contacts/frequent", getFrequentContacts);
+router.get("/transactions", getTransactions);
+router.get("/stats", getStats);
 router.post("/contacts", addContact);
 router.delete("/contacts/:id", deleteContact);
 router.get("/notifications", getNotifications);
+router.get("/notifications/unread-count", unreadCount);
+router.post("/notifications/read-all", markAllRead);
+router.post("/notifications/:id/read", markRead);
+router.delete("/notifications/:id", deleteNotification);
 router.get("/resolve-qr", resolveQR);
 
 // User Profile & Settings
@@ -65,6 +81,9 @@ router.put("/user/preferences", updatePreferences);
 // Promos
 router.get("/promos", getPromos);
 router.post("/support", createTicket);
+router.get("/support", listTickets);
+router.get("/support/:id", getTicket);
+router.post("/support/:id/close", closeTicket);
 
 // Metas
 import {

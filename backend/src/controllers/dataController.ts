@@ -106,20 +106,42 @@ export const deleteContact = async (req: Request, res: Response) => {
   }
 };
 
-export const getNotifications = async (req: Request, res: Response) => {
+/** GET /api/contacts/frequent: a quién le envías más seguido (máx. 6). */
+export const getFrequentContacts = async (req: Request, res: Response) => {
   const userId = uid(req);
   try {
     const [rows] = await pool.query(
-      "SELECT * FROM Notificaciones WHERE id_usuario = ? ORDER BY fecha DESC LIMIT 20",
-      [userId],
+      `SELECT u.id_usuario, u.nombre, u.telefono, COUNT(*) AS veces, SUM(t.monto) AS total, MAX(t.fecha) AS ultima
+       FROM Transacciones t JOIN Usuarios u ON u.id_usuario = t.id_receptor
+       WHERE t.id_emisor = ? AND t.id_receptor <> ? AND t.tipo IN ('transferencia', 'pago')
+       GROUP BY u.id_usuario, u.nombre, u.telefono
+       ORDER BY veces DESC, ultima DESC
+       LIMIT 6`,
+      [userId, userId],
     );
-    // Mark as read
-    await pool.query(
-      "UPDATE Notificaciones SET leido = 1 WHERE id_usuario = ? AND leido = 0",
-      [userId],
-    );
+    res.json({ status: "success", frequent: Array.isArray(rows) ? rows : [] });
+  } catch (error) {
+    res.status(500).json({ status: "error" });
+  }
+};
 
-    res.json({ status: "success", notifications: rows });
+/** GET /api/transactions?limite=200: el historial completo (Inicio solo trae los 5 últimos). */
+export const getTransactions = async (req: Request, res: Response) => {
+  const userId = uid(req);
+  const limite = Math.min(500, Math.max(1, Number(req.query.limite) || 200));
+  try {
+    const [rows] = await pool.query(
+      `SELECT t.*,
+         CASE WHEN t.id_emisor = ? AND t.tipo <> 'ingreso' THEN 'egreso' ELSE 'ingreso' END AS direccion,
+         CASE WHEN t.id_emisor = ? THEN (SELECT nombre FROM Usuarios WHERE id_usuario = t.id_receptor)
+              ELSE (SELECT nombre FROM Usuarios WHERE id_usuario = t.id_emisor) END AS otro_usuario_nombre
+       FROM Transacciones t
+       WHERE t.id_emisor = ? OR t.id_receptor = ?
+       ORDER BY t.fecha DESC, t.id_transaccion DESC
+       LIMIT ?`,
+      [userId, userId, userId, userId, limite],
+    );
+    res.json({ status: "success", transactions: Array.isArray(rows) ? rows : [] });
   } catch (error) {
     res.status(500).json({ status: "error" });
   }
