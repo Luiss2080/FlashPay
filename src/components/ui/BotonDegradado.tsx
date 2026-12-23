@@ -1,5 +1,5 @@
 import React from "react";
-import { ActivityIndicator, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { ActivityIndicator, StyleProp, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
@@ -14,12 +14,13 @@ type Props = {
   cargando?: boolean;
   deshabilitado?: boolean;
   style?: StyleProp<ViewStyle>;
+  className?: string;
   /** «acento» (ámbar con texto oscuro) para fondos morados. */
   variante?: "marca" | "acento";
 };
 
 /** Botón principal en píldora con el degradado de marca (equivale a `BotonPrincipal`). */
-export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado, style, variante = "marca" }: Props) {
+export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado, style, className = "", variante = "marca" }: Props) {
   const inactivo = deshabilitado || cargando;
   const acento = variante === "acento";
   const tinta = acento ? colors.onSecondary : "#FFFFFF";
@@ -29,32 +30,20 @@ export function BotonDegradado({ texto, onPress, icono, cargando, deshabilitado,
       disabled={inactivo}
       accessibilityLabel={texto}
       accessibilityState={{ disabled: !!inactivo, busy: !!cargando }}
-      style={[estilos.boton, inactivo && estilos.inactivo, style]}
+      className={`h-[54px] justify-center overflow-hidden rounded-pildora ${inactivo ? "opacity-60" : ""} ${className}`}
+      style={style}
     >
       <FondoDegradado colores={acento ? degradados.acento : degradados.boton} id={acento ? "boton-acento" : "boton-degradado"} radio={radios.pildora} horizontal />
-      <View style={estilos.fila}>
+      <View className="flex-row items-center justify-center">
         {cargando ? (
           <ActivityIndicator color={tinta} />
         ) : (
           <>
-            {icono ? <Ionicons name={icono} size={20} color={tinta} style={estilos.icono} /> : null}
-            <Text style={[estilos.texto, { color: tinta }]}>{texto}</Text>
+            {icono ? <Ionicons name={icono} size={20} color={tinta} style={{ marginRight: 8 }} /> : null}
+            <Text className={`text-base font-bold ${acento ? "text-sobreAmbar" : "text-white"}`}>{texto}</Text>
           </>
         )}
       </View>
     </Pulsa>
   );
 }
-
-const estilos = StyleSheet.create({
-  boton: {
-    height: 54,
-    borderRadius: radios.pildora,
-    overflow: "hidden",
-    justifyContent: "center",
-  },
-  inactivo: { opacity: 0.6 },
-  fila: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  icono: { marginRight: 8 },
-  texto: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
-});
