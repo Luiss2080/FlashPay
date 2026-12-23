@@ -59,6 +59,7 @@ export const vacios = {
   metas: require("../../assets/images/vacios/vacio-metas.png"),
   notificaciones: require("../../assets/images/vacios/vacio-notificaciones.png"),
   promociones: require("../../assets/images/vacios/vacio-promociones.png"),
+  reclamos: require("../../assets/images/vacios/vacio-reclamos.png"),
 };
 
 const METAS: Record<string, ImageSourcePropType> = {
