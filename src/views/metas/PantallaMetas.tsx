@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Image, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Image, RefreshControl, Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
@@ -20,12 +20,15 @@ import {
   Pantalla,
   Pulsa,
   useDialogos,
+  BarraProgreso,
 } from "../../components/ui";
+import { useDiseno } from "../../ui/responsive";
 
 const ABONOS = [10, 20, 50, 100];
 
 /** Metas de ahorro con su avance; tocar una permite abonar, retirar o eliminarla. */
 const PantallaMetas = () => {
+  const { tablet } = useDiseno();
   const navigation = useNavigation<any>();
   const { opciones, avisar, confirmar } = useDialogos();
   const [metas, setMetas] = useState<any[]>([]);
@@ -157,56 +160,46 @@ const PantallaMetas = () => {
       ) : metas.length === 0 ? (
         <Aviso imagen={vacios.metas} icono="flag-outline" mensaje="Todavía no tienes metas de ahorro. Crea la primera." accion="Crear meta" onAccion={() => navigation.navigate("CreateMeta")} />
       ) : (
-        metas.map((m, i) => {
+        <View className={tablet ? "flex-row flex-wrap gap-4" : "gap-5"}>
+        {metas.map((m, i) => {
           const actual = parseFloat(m.monto_actual) || 0;
           const objetivo = parseFloat(m.monto_objetivo) || 0;
           const avance = objetivo > 0 ? Math.min(actual / objetivo, 1) : 0;
           const lograda = avance >= 1;
           return (
-            <Aparece key={m.id_meta ?? i} indice={i}>
+            <Aparece key={m.id_meta ?? i} indice={i} style={tablet ? { width: "48%", flexGrow: 1 } : undefined}>
               <Pulsa
                 accessibilityLabel={`${m.titulo}: ${soles(actual)} de ${soles(objetivo)}, ${Math.round(avance * 100)} por ciento. Abonar, retirar o eliminar`}
                 onPress={() => abrir(m)}
               >
                 <Hoja>
-                  <View style={estilos.fila}>
+                  <View className="flex-row items-center">
                     {imagenMeta(m.icono) ? (
-                      <Image source={imagenMeta(m.icono)!} style={estilos.imagen} accessibilityIgnoresInvertColors />
+                      <Image source={imagenMeta(m.icono)!} style={{ width: 52, height: 52 }} accessibilityIgnoresInvertColors />
                     ) : (
                       <IconoMarca icono={iconoMeta(m.icono)} variante={lograda ? "acento" : "marca"} />
                     )}
-                    <View style={estilos.textos}>
-                      <Text style={estilos.titulo}>{m.titulo}</Text>
-                      <Text style={estilos.montos}>
+                    <View className="ml-3 flex-1">
+                      <Text className="text-base font-extrabold text-tinta">{m.titulo}</Text>
+                      <Text className="mt-0.5 text-[13.5px] text-gris">
                         {soles(actual)} de {soles(objetivo)}
                       </Text>
                     </View>
-                    <Text style={[estilos.porcentaje, lograda && { color: colors.success }]}>{Math.round(avance * 100)}%</Text>
+                    <Text className={`text-base font-extrabold ${lograda ? "text-exito" : "text-marca"}`}>{Math.round(avance * 100)}%</Text>
                   </View>
-                  <View style={estilos.barra}>
-                    <View style={[estilos.relleno, { width: `${avance * 100}%`, backgroundColor: lograda ? colors.success : colors.secondary }]} />
+                  <View className="mt-3">
+                    <BarraProgreso fraccion={avance} color={lograda ? colors.success : colors.secondary} />
                   </View>
-                  {lograda ? <Text style={estilos.lograda}>¡Meta cumplida!</Text> : null}
+                  {lograda ? <Text className="mt-2 text-[13.5px] font-bold text-exito">¡Meta cumplida!</Text> : null}
                 </Hoja>
               </Pulsa>
             </Aparece>
           );
-        })
+        })}
+        </View>
       )}
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: "row", alignItems: "center" },
-  imagen: { width: 52, height: 52 },
-  textos: { flex: 1, marginLeft: espacios.m },
-  titulo: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
-  montos: { fontSize: 13.5, color: neutros.gris, marginTop: 2 },
-  porcentaje: { fontSize: 16, fontWeight: "800", color: colors.primary },
-  barra: { height: 10, borderRadius: 5, backgroundColor: "#EDE9FE", marginTop: espacios.m, overflow: "hidden" },
-  relleno: { height: 10, borderRadius: 5 },
-  lograda: { marginTop: espacios.s, color: colors.success, fontWeight: "700", fontSize: 13.5 },
-});
 
 export default PantallaMetas;
