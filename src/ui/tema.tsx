@@ -4,30 +4,14 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { colorScheme as esquemaNativewind, vars } from "nativewind";
 
 import { PALETAS, Tema, variablesDe } from "./paletas";
-import { TamanoTexto, factorAncho, factorTamano } from "./escalaTexto";
+import { factorAncho, factorTamano } from "./escalaTexto";
 
-export type Apariencia = "sistema" | "claro" | "oscuro";
-export type Ajustes = { apariencia: Apariencia; tamano: TamanoTexto };
+import { Ajustes, AJUSTES_POR_DEFECTO as POR_DEFECTO, leerAjustes, temaEfectivo } from "./ajustesApariencia";
+
+export type { Apariencia, Ajustes } from "./ajustesApariencia";
+export { leerAjustes, temaEfectivo };
 
 const CLAVE = "ajustesApariencia";
-const POR_DEFECTO: Ajustes = { apariencia: "sistema", tamano: "normal" };
-
-/** Lee los ajustes guardados, con valores por defecto si faltan o están dañados. */
-export function leerAjustes(texto: string | null): Ajustes {
-  try {
-    const a = texto ? JSON.parse(texto) : {};
-    return {
-      apariencia: ["sistema", "claro", "oscuro"].includes(a?.apariencia) ? a.apariencia : POR_DEFECTO.apariencia,
-      tamano: ["normal", "grande", "muy-grande"].includes(a?.tamano) ? a.tamano : POR_DEFECTO.tamano,
-    };
-  } catch {
-    return POR_DEFECTO;
-  }
-}
-
-/** El tema que se ve: el elegido, o el del sistema si eligió «Sistema». */
-export const temaEfectivo = (apariencia: Apariencia, sistema: string | null | undefined): Tema =>
-  apariencia === "sistema" ? (sistema === "dark" ? "oscuro" : "claro") : apariencia;
 
 type Valor = {
   tema: Tema;
