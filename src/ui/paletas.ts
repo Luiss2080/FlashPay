@@ -42,7 +42,7 @@ export const PALETAS: Record<Tema, Record<ColorTema, string>> = {
     "ambar-oscuro": "#B45309",
     exito: "#15803D",
     "exito-suave": "#DCFCE7",
-    peligro: "#DC2626",
+    peligro: "#B91C1C",
     "peligro-suave": "#FEE2E2",
   },
   oscuro: {
