@@ -1,12 +1,13 @@
-import React from "react";
-import { Image, ImageSourcePropType, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Image, ImageSourcePropType, Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
-import { espacios, neutros, radios } from "../../ui/tokens";
+import { espacios, neutros } from "../../ui/tokens";
 import { IconoMarca } from "./IconoMarca";
 import { Pulsa } from "./Pulsa";
+import { useReducirMovimiento } from "./movimiento";
 
 export type OpcionHojaDatos = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -17,28 +18,39 @@ export type OpcionHojaDatos = {
   peligro?: boolean;
   /** Imagen de catálogo en lugar del ícono (por ejemplo, la categoría de un servicio). */
   imagen?: ImageSourcePropType;
+  /** Marca la opción elegida (por ejemplo, el orden actual). */
+  activa?: boolean;
 };
 
 /** Fila de opción con ícono, texto y flecha (equivale a `OpcionHoja`). */
-export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen }: OpcionHojaDatos) {
+export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, activa }: OpcionHojaDatos) {
   return (
-    <Pulsa onPress={onPress} accessibilityLabel={detalle ? `${texto}. ${detalle}` : texto} style={estilos.opcion}>
+    <Pulsa
+      onPress={onPress}
+      accessibilityLabel={detalle ? `${texto}. ${detalle}` : texto}
+      accessibilityState={activa !== undefined ? { selected: activa } : undefined}
+      className="min-h-[56px] flex-row items-center py-2"
+    >
       {peligro ? (
-        <View style={estilos.iconoPeligro}>
+        <View className="h-[42px] w-[42px] items-center justify-center rounded-xl bg-peligro-suave">
           <Ionicons name={icono} size={22} color={colors.error} />
         </View>
       ) : imagen ? (
-        <View style={estilos.cajaImagen}>
-          <Image source={imagen} style={estilos.imagen} accessibilityIgnoresInvertColors />
+        <View className="h-[42px] w-[42px] items-center justify-center rounded-icono bg-marca-tinte">
+          <Image source={imagen} style={{ width: 38, height: 38 }} accessibilityIgnoresInvertColors />
         </View>
       ) : (
         <IconoMarca icono={icono} tamano={42} />
       )}
-      <View style={estilos.textos}>
-        <Text style={[estilos.texto, peligro && { color: colors.error }]}>{texto}</Text>
-        {detalle ? <Text style={estilos.detalle}>{detalle}</Text> : null}
+      <View className="ml-3 flex-1">
+        <Text className={`text-[15.5px] font-bold ${peligro ? "text-peligro" : "text-tinta"}`}>{texto}</Text>
+        {detalle ? <Text className="mt-0.5 text-[13px] text-gris">{detalle}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={20} color={neutros.gris} />
+      <Ionicons
+        name={activa ? "checkmark-circle" : "chevron-forward"}
+        size={activa ? 22 : 20}
+        color={activa ? colors.primary : neutros.gris}
+      />
     </Pulsa>
   );
 }
@@ -50,67 +62,69 @@ type Props = {
   onCerrar: () => void;
 };
 
-/** Hoja inferior con opciones (equivale a `HojaApp`). Tocar fuera o «Cancelar» la cierra. */
+/**
+ * Hoja inferior con opciones (equivale a `HojaApp`). Sube con resorte y el velo aparece
+ * con fundido; tocar fuera o «Cancelar» la cierra. En tablet no pasa de 560 px.
+ */
 export function HojaApp({ visible, titulo, opciones, onCerrar }: Props) {
   const { bottom } = useSafeAreaInsets();
+  const reducir = useReducirMovimiento();
+  const avance = useRef(new Animated.Value(0)).current;
+  const [montada, setMontada] = useState(visible);
+  // Guarda lo último que mostró para que no se vacíe mientras baja.
+  const ultimo = useRef({ titulo, opciones });
+  if (visible) ultimo.current = { titulo, opciones };
+
+  useEffect(() => {
+    if (visible) {
+      setMontada(true);
+      if (reducir) avance.setValue(1);
+      else Animated.spring(avance, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 5 }).start();
+    } else if (montada) {
+      if (reducir) {
+        avance.setValue(0);
+        setMontada(false);
+      } else {
+        Animated.timing(avance, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setMontada(false));
+      }
+    }
+  }, [visible]);
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCerrar}>
-      <Pressable style={estilos.velo} onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
-      <View style={[estilos.hoja, { paddingBottom: bottom + espacios.l }]}>
-        <View style={estilos.asa} />
-        <Text accessibilityRole="header" style={estilos.titulo}>
-          {titulo}
-        </Text>
-        {opciones.map((o, i) => (
-          <OpcionHoja
-            key={o.texto + i}
-            {...o}
-            onPress={() => {
-              onCerrar();
-              o.onPress();
-            }}
-          />
-        ))}
-        <Pressable accessibilityRole="button" onPress={onCerrar} style={estilos.cancelar}>
-          <Text style={estilos.textoCancelar}>Cancelar</Text>
-        </Pressable>
-      </View>
+    <Modal visible={montada} transparent animationType="none" onRequestClose={onCerrar}>
+      <Animated.View style={{ flex: 1, opacity: avance }}>
+        <Pressable className="flex-1 bg-tinta/45" onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
+      </Animated.View>
+      <Animated.View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          alignItems: "center",
+          transform: [{ translateY: avance.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }],
+        }}
+      >
+        <View className="w-full max-w-hoja rounded-t-tarjeta bg-white px-5 pt-3" style={{ paddingBottom: bottom + espacios.l }}>
+          <View className="h-[5px] w-11 self-center rounded-full bg-linea" />
+          <Text accessibilityRole="header" className="my-4 text-lg font-extrabold text-tinta">
+            {ultimo.current.titulo}
+          </Text>
+          {ultimo.current.opciones.map((o, i) => (
+            <OpcionHoja
+              key={o.texto + i}
+              {...o}
+              onPress={() => {
+                onCerrar();
+                o.onPress();
+              }}
+            />
+          ))}
+          <Pressable accessibilityRole="button" onPress={onCerrar} className="mt-3 items-center py-3.5">
+            <Text className="text-[15px] font-bold text-marca">Cancelar</Text>
+          </Pressable>
+        </View>
+      </Animated.View>
     </Modal>
   );
 }
-
-const estilos = StyleSheet.create({
-  velo: { flex: 1, backgroundColor: "rgba(14,27,44,0.45)" },
-  hoja: {
-    backgroundColor: neutros.blanco,
-    borderTopLeftRadius: radios.tarjeta,
-    borderTopRightRadius: radios.tarjeta,
-    paddingHorizontal: espacios.xl,
-    paddingTop: espacios.m,
-  },
-  asa: { alignSelf: "center", width: 44, height: 5, borderRadius: 3, backgroundColor: neutros.linea },
-  titulo: { fontSize: 18, fontWeight: "800", color: neutros.tinta, marginVertical: espacios.l },
-  opcion: { flexDirection: "row", alignItems: "center", minHeight: 56, paddingVertical: espacios.s },
-  iconoPeligro: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: "#FEE2E2",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cajaImagen: {
-    width: 42,
-    height: 42,
-    borderRadius: radios.icono,
-    backgroundColor: "#F5F3FF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  imagen: { width: 38, height: 38 },
-  textos: { flex: 1, marginLeft: espacios.m },
-  texto: { fontSize: 15.5, fontWeight: "700", color: neutros.tinta },
-  detalle: { fontSize: 13, color: neutros.gris, marginTop: 2 },
-  cancelar: { marginTop: espacios.m, alignItems: "center", paddingVertical: 14 },
-  textoCancelar: { fontSize: 15, fontWeight: "700", color: colors.primary },
-});
