@@ -298,6 +298,8 @@ Mismo tamaño y plantilla común de la sección 8 (1024×1024 → 600×600, PNG 
 | `vacio-reclamos.png` | `src/views/soporte/PantallaReclamos.tsx` | un sobre abierto con una tarjeta de mensaje y un check ámbar pequeño en un círculo |
 | `vacio-estadisticas.png` | `src/views/estadisticas/PantallaEstadisticas.tsx` | un gráfico de barras con las barras vacías de contorno y una lupa pequeña a un lado |
 
+Estado: **hechas e integradas** en `assets/images/vacios/` (un commit cada una) y en el catálogo `src/ui/imagenes.ts` (`vacios.reclamos`, `vacios.estadisticas`).
+
 ---
 
 ## 9. Checklist al recibir las imágenes
