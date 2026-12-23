@@ -1,8 +1,8 @@
 import React from "react";
-import { StyleSheet, Text } from "react-native";
+import { Text } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { Aparece, EncabezadoApp, Hoja, Pantalla } from "../../components/ui";
 
 const SECCIONES = [
@@ -17,16 +17,16 @@ const SECCIONES = [
 const PantallaTerminos = () => {
   const navigation = useNavigation<any>();
   return (
-    <Pantalla encabezado={<EncabezadoApp titulo="Términos y condiciones" subtitulo="Última actualización: diciembre de 2026" onAtras={() => navigation.goBack()} />}>
+    <Pantalla angosta encabezado={<EncabezadoApp titulo="Términos y condiciones" subtitulo="Última actualización: diciembre de 2026" onAtras={() => navigation.goBack()} />}>
       <Aparece>
         <Hoja relleno={espacios.xl}>
-          <Text style={estilos.intro}>Al usar FlashPay aceptas estos términos. Léelos con calma; si tienes dudas, escríbenos desde Ayuda.</Text>
+          <Text className="text-[14.5px] leading-[21px] text-tinta">Al usar FlashPay aceptas estos términos. Léelos con calma; si tienes dudas, escríbenos desde Ayuda.</Text>
           {SECCIONES.map((s) => (
             <React.Fragment key={s.t}>
-              <Text style={estilos.titulo} accessibilityRole="header">
+              <Text className="mt-4 text-base font-extrabold text-tinta" accessibilityRole="header">
                 {s.t}
               </Text>
-              <Text style={estilos.parrafo}>{s.p}</Text>
+              <Text className="mt-1 text-[14.5px] leading-[21px] text-gris">{s.p}</Text>
             </React.Fragment>
           ))}
         </Hoja>
@@ -34,11 +34,5 @@ const PantallaTerminos = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  intro: { fontSize: 14.5, color: neutros.tinta, lineHeight: 21 },
-  titulo: { fontSize: 16, fontWeight: "800", color: neutros.tinta, marginTop: espacios.l },
-  parrafo: { fontSize: 14.5, color: neutros.gris, lineHeight: 21, marginTop: 4 },
-});
 
 export default PantallaTerminos;
