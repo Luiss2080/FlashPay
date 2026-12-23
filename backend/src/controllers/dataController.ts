@@ -7,7 +7,7 @@ export const getServices = async (req: Request, res: Response) => {
   try {
     const [rows] = await pool.query("SELECT * FROM Servicios");
     res.json({ status: "success", services: rows });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -24,7 +24,7 @@ export const getContacts = async (req: Request, res: Response) => {
       [userId],
     );
     res.json({ status: "success", contacts: rows });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -61,7 +61,7 @@ export const addContact = async (req: Request, res: Response) => {
     }
 
     const contactUser = users[0];
-    if (contactUser.id_usuario == user_id) {
+    if (Number(contactUser.id_usuario) === Number(user_id)) {
       res
         .status(400)
         .json({ status: "error", message: "No puedes agregarte a ti mismo" });
@@ -81,7 +81,7 @@ export const addContact = async (req: Request, res: Response) => {
     );
 
     res.json({ status: "success", message: "Contacto agregado" });
-  } catch (error) {
+  } catch {
     res
       .status(500)
       .json({ status: "error", message: "Error al agregar contacto" });
@@ -101,7 +101,7 @@ export const deleteContact = async (req: Request, res: Response) => {
       return;
     }
     res.json({ status: "success", message: "Contacto eliminado" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "Error al eliminar contacto" });
   }
 };
@@ -120,7 +120,7 @@ export const getFrequentContacts = async (req: Request, res: Response) => {
       [userId, userId],
     );
     res.json({ status: "success", frequent: Array.isArray(rows) ? rows : [] });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -142,7 +142,7 @@ export const getTransactions = async (req: Request, res: Response) => {
       [userId, userId, userId, userId, limite],
     );
     res.json({ status: "success", transactions: Array.isArray(rows) ? rows : [] });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -170,7 +170,7 @@ export const resolveQR = async (req: Request, res: Response) => {
       }
     }
     res.status(404).json({ status: "error", message: "QR no encontrado" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };

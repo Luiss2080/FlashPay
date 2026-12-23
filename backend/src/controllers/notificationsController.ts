@@ -18,7 +18,7 @@ export const getNotifications = async (req: Request, res: Response) => {
     const lista = Array.isArray(rows) ? rows : [];
     const sinLeer = lista.filter((n: any) => !Number(n.leido)).length;
     res.json({ status: "success", notifications: lista, sin_leer: sinLeer });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -31,7 +31,7 @@ export const unreadCount = async (req: Request, res: Response) => {
       [uid(req)],
     );
     res.json({ status: "success", sin_leer: Number(rows?.[0]?.total) || 0 });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -54,7 +54,7 @@ export const markRead = async (req: Request, res: Response) => {
       return;
     }
     res.json({ status: "success" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -67,7 +67,7 @@ export const markAllRead = async (req: Request, res: Response) => {
       [uid(req)],
     );
     res.json({ status: "success", marcadas: r?.affectedRows ?? 0 });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -89,7 +89,7 @@ export const deleteNotification = async (req: Request, res: Response) => {
       return;
     }
     res.json({ status: "success" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };

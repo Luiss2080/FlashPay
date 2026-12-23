@@ -25,16 +25,28 @@ import {
 } from "../controllers/notificationsController";
 import { getStats } from "../controllers/statsController";
 import { cancelarRecarga, crearRecarga, listarRecargas } from "../controllers/recargasController";
-
+import {
+  updateProfile,
+  updatePassword,
+} from "../controllers/userController";
+import {
+  getLimits,
+  setLimits,
+  getPreferences,
+  updatePreferences,
+} from "../controllers/preferencesController";
+import { getPromos } from "../controllers/promosController";
+import {
+  getMetas,
+  createMeta,
+  addFundsMeta,
+  deleteMeta,
+  withdrawMeta,
+} from "../controllers/metasController";
 const router = Router();
 
 // Dashboard
-router.get("/home_data", getHomeData); // Mapped to match PHP url somewhat or new standard? 'home_data.php' was the old one. Let's use clean URLs.
-
-// We will map old PHP paths to new routes in Frontend, or update Frontend to use clean URLs.
-// Plan said: "Update Frontend api.ts"
-// So we can use clean URLs here.
-
+router.get("/home_data", getHomeData); // ruta antigua, se mantiene por compatibilidad
 router.get("/home-data", getHomeData);
 
 // Operations
@@ -62,17 +74,6 @@ router.delete("/notifications/:id", deleteNotification);
 router.get("/resolve-qr", resolveQR);
 
 // User Profile & Settings
-import {
-  updateProfile,
-  updatePassword,
-} from "../controllers/userController";
-import {
-  getLimits,
-  setLimits,
-  getPreferences,
-  updatePreferences,
-} from "../controllers/preferencesController";
-import { getPromos } from "../controllers/promosController";
 
 router.post("/user/update", updateProfile);
 router.post("/user/password", updatePassword);
@@ -82,7 +83,6 @@ router.get("/user/preferences", getPreferences);
 router.put("/user/preferences", updatePreferences);
 
 // Promos
-// Promos
 router.get("/promos", getPromos);
 router.post("/support", createTicket);
 router.get("/support", listTickets);
@@ -90,13 +90,6 @@ router.get("/support/:id", getTicket);
 router.post("/support/:id/close", closeTicket);
 
 // Metas
-import {
-  getMetas,
-  createMeta,
-  addFundsMeta,
-  deleteMeta,
-  withdrawMeta,
-} from "../controllers/metasController";
 
 router.get("/metas", getMetas);
 router.post("/metas", createMeta);

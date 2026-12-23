@@ -40,7 +40,7 @@ export const listTickets = async (req: Request, res: Response) => {
       [uid(req)],
     );
     res.json({ status: "success", tickets: Array.isArray(rows) ? rows : [] });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "No pudimos cargar tus mensajes" });
   }
 };
@@ -63,7 +63,7 @@ export const getTicket = async (req: Request, res: Response) => {
       return;
     }
     res.json({ status: "success", ticket: rows[0] });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "No pudimos cargar el mensaje" });
   }
 };
@@ -85,7 +85,7 @@ export const closeTicket = async (req: Request, res: Response) => {
       return;
     }
     res.json({ status: "success", message: "Marcamos tu mensaje como resuelto" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "No pudimos cerrar el mensaje" });
   }
 };

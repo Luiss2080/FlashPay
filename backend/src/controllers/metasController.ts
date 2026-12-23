@@ -11,7 +11,7 @@ export const getMetas = async (req: Request, res: Response) => {
       [userId],
     );
     res.json({ status: "success", metas: rows });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -45,7 +45,7 @@ export const createMeta = async (req: Request, res: Response) => {
       [user_id, title, target_amount, icon],
     );
     res.json({ status: "success", message: "Meta creada" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error" });
   }
 };
@@ -99,7 +99,7 @@ export const addFundsMeta = async (req: Request, res: Response) => {
     );
     await connection.commit();
     res.json({ status: "success", message: "Fondos agregados" });
-  } catch (error) {
+  } catch {
     await connection.rollback();
     res.status(500).json({ status: "error" });
   } finally {
@@ -141,7 +141,7 @@ export const withdrawMeta = async (req: Request, res: Response) => {
     await connection.query("UPDATE Usuarios SET saldo = saldo + ? WHERE id_usuario = ?", [amount, userId]);
     await connection.commit();
     res.json({ status: "success", message: "Dinero devuelto a tu saldo" });
-  } catch (error) {
+  } catch {
     await connection.rollback();
     res.status(500).json({ status: "error" });
   } finally {
@@ -176,7 +176,7 @@ export const deleteMeta = async (req: Request, res: Response) => {
     await connection.query("DELETE FROM Metas WHERE id_meta = ? AND id_usuario = ?", [metaId, userId]);
     await connection.commit();
     res.json({ status: "success", message: "Meta eliminada", devuelto });
-  } catch (error) {
+  } catch {
     await connection.rollback();
     res.status(500).json({ status: "error" });
   } finally {

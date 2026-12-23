@@ -95,7 +95,7 @@ export const listarRecargas = async (req: Request, res: Response) => {
       [uid(req)],
     );
     res.json({ status: "success", recargas: Array.isArray(filas) ? filas : [] });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "No pudimos cargar tus recargas" });
   }
 };
@@ -117,7 +117,7 @@ export const cancelarRecarga = async (req: Request, res: Response) => {
       return;
     }
     res.json({ status: "success", message: "Recarga cancelada" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "No pudimos cancelar la recarga" });
   }
 };

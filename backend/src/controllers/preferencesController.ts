@@ -59,7 +59,7 @@ export const getLimits = async (req: Request, res: Response) => {
       limits: { daily_transfer: p.limite_envio_diario, daily_service: p.limite_servicios_diario },
       pagos_pausados: p.pagos_pausados,
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "No pudimos leer tus límites" });
   }
 };
@@ -77,7 +77,7 @@ export const setLimits = async (req: Request, res: Response) => {
   try {
     await guardarPreferencias(pool, uid(req), resultado.cambios);
     res.json({ status: "success", message: "Límites actualizados" });
-  } catch (error) {
+  } catch {
     res.status(500).json({ status: "error", message: "No pudimos guardar tus límites" });
   }
 };
