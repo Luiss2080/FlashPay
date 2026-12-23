@@ -4,7 +4,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from "react-native";
@@ -156,18 +155,18 @@ const PantallaLogin = () => {
   const errorClave = formik.touched.password && formik.errors.password;
 
   return (
-    <View style={styles.raiz}>
+    <View className="flex-1 bg-white">
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerClassName="grow"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {/* Cabecera: la imagen ya trae el logo, «FlashPay» y el eslogan dibujados. */}
-          <View style={[styles.cabecera, { paddingTop: insets.top }]}>
+          <View className="bg-white" style={{ paddingTop: insets.top }}>
             <ImagenAncha
               source={cabeceras.login}
               proporcion={1536 / 977}
@@ -177,13 +176,15 @@ const PantallaLogin = () => {
             />
           </View>
 
-          <Aparece indice={1} style={styles.tarjetaExterior}>
+          {/* 1536 × 977: la parte de abajo de la cabecera es blanca, por eso la tarjeta la cubre.
+              En tablet la tarjeta no pasa de 520 px y va centrada. */}
+          <Aparece indice={1} style={{ marginTop: -64, marginHorizontal: 20, maxWidth: 520, width: "100%", alignSelf: "center" }}>
             <Hoja relleno={24}>
-              <View style={styles.tituloFila}>
-                <View style={styles.tituloBarra} />
-                <Text style={styles.titulo}>Iniciar sesión</Text>
+              <View className="flex-row items-center">
+                <View className="mr-2.5 h-[22px] w-1 rounded-sm bg-ambar" />
+                <Text className="text-[22px] font-extrabold text-tinta">Iniciar sesión</Text>
               </View>
-              <Text style={styles.subtitulo}>Accede a tu cuenta para continuar</Text>
+              <Text className="mb-5 mt-1 text-[14px] text-gris">Accede a tu cuenta para continuar</Text>
 
               <Campo
                 etiqueta="Correo"
@@ -214,12 +215,12 @@ const PantallaLogin = () => {
                 error={errorClave}
               />
 
-              <View style={styles.filaOpciones}>
+              <View className="mb-5 mt-0.5 flex-row items-center justify-between">
                 <Pressable
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: recordar }}
                   onPress={() => setRecordar((v) => !v)}
-                  style={styles.recordar}
+                  className="flex-row items-center"
                   hitSlop={6}
                 >
                   <Ionicons
@@ -227,14 +228,14 @@ const PantallaLogin = () => {
                     size={22}
                     color={colors.primary}
                   />
-                  <Text style={styles.textoOpcion}>Recordarme</Text>
+                  <Text className="ml-1.5 text-[14px] text-tinta">Recordarme</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="link"
                   onPress={() => navigation.navigate("ForgotPassword")}
                   hitSlop={6}
                 >
-                  <Text style={styles.enlace}>¿Olvidaste tu contraseña?</Text>
+                  <Text className="text-[14px] font-bold text-marca">¿Olvidaste tu contraseña?</Text>
                 </Pressable>
               </View>
 
@@ -258,28 +259,28 @@ const PantallaLogin = () => {
               {hasBiometrics && (
                 <Pressable
                   accessibilityRole="button"
-                  style={styles.biometria}
+                  className="mt-4 flex-row items-center justify-center rounded-full border-[1.5px] border-linea py-3"
                   onPress={handleBiometricLogin}
                 >
                   <Ionicons name="finger-print" size={26} color={colors.primary} />
-                  <Text style={styles.textoBiometria}>Ingresar con huella o rostro</Text>
+                  <Text className="ml-2 text-[15px] font-semibold text-tinta">Ingresar con huella o rostro</Text>
                 </Pressable>
               )}
             </Hoja>
           </Aparece>
 
-          <View style={styles.pie}>
-            <Text style={styles.textoPie}>¿No tienes cuenta?</Text>
+          <View className="mt-6 flex-row items-center justify-center gap-1.5">
+            <Text className="text-[14px] text-gris">¿No tienes cuenta?</Text>
             <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Register")} hitSlop={6}>
-              <Text style={styles.enlace}>Regístrate aquí</Text>
+              <Text className="text-[14px] font-bold text-marca">Regístrate aquí</Text>
             </Pressable>
           </View>
-          <View style={{ flex: 1 }} />
+          <View className="flex-1" />
           {/* Ola de marca con el eslogan «Paga fácil, paga con FlashPay» dibujado. */}
           <ImagenAncha
             source={cabeceras.pieLogin}
             proporcion={1536 / 466}
-            style={styles.imagenPie}
+            style={{ marginTop: 16 }}
             accessibilityLabel="Paga fácil, paga con FlashPay"
           />
         </ScrollView>
@@ -295,47 +296,5 @@ const PantallaLogin = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  // Blanco como la parte de arriba de la ola del pie, para que no se vea el corte.
-  raiz: { flex: 1, backgroundColor: "#FFFFFF" },
-  cabecera: { backgroundColor: "#FFFFFF" },
-  // 1536 × 977: la parte de abajo es blanca, por eso la tarjeta la cubre.
-  tarjetaExterior: { marginTop: -64, marginHorizontal: 20 },
-  imagenPie: { marginTop: 16 },
-  tituloFila: { flexDirection: "row", alignItems: "center" },
-  tituloBarra: {
-    width: 4,
-    height: 22,
-    borderRadius: 2,
-    backgroundColor: colors.secondary,
-    marginRight: 10,
-  },
-  titulo: { fontSize: 22, fontWeight: "800", color: neutros.tinta },
-  subtitulo: { marginTop: 4, marginBottom: 20, fontSize: 14, color: neutros.gris },
-  filaOpciones: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 20,
-    marginTop: 2,
-  },
-  recordar: { flexDirection: "row", alignItems: "center" },
-  textoOpcion: { marginLeft: 6, fontSize: 14, color: neutros.tinta },
-  enlace: { fontSize: 14, fontWeight: "700", color: colors.primary },
-  biometria: {
-    marginTop: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: neutros.linea,
-  },
-  textoBiometria: { marginLeft: 8, fontSize: 15, fontWeight: "600", color: neutros.tinta },
-  pie: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 24, gap: 6 },
-  textoPie: { fontSize: 14, color: neutros.gris },
-});
 
 export default PantallaLogin;
