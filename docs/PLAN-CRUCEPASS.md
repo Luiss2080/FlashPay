@@ -66,21 +66,21 @@ Lo que le falta para estar al nivel de CrucePass es sobre todo **forma**, no fun
 - [x] 11. Imágenes de Codex dentro del proyecto en `assets/images/<tipo>/` (29, un commit cada una), con el catálogo `src/ui/imagenes.ts`. `app.json` usa `assets/images/marca/` (`a2b4efd`); se quitaron los íconos viejos de la raíz. Integradas en Login, Inicio, Bienvenida, Metas, Nueva meta, Promociones, estados vacíos, Comprobante y Escanear QR.
 - [x] 12. URL de la API configurable con `EXPO_PUBLIC_API_URL` y `.env.example` (`acaba1c`).
 - [x] 13. Script `typecheck` (`tsc --noEmit`); sin errores (`6e50353`).
-- [ ] 14. Pruebas de la app (jest-expo): formato de montos, iniciales y avatar, validación del login y de la transferencia.
+- [x] 14. Pruebas de la app: con `node --test` + `tsx` en lugar de jest-expo (más liviano), 17 pruebas en `src/__tests__/` (montos, fechas, iniciales, saludo, tarjeta, contraseña, código de recuperación, QR, sesión vencida, paletas con contraste AA, tamaño de texto y recargas). `npm test`.
 - [x] 15. Registro de cuentas: `POST /auth/register` en el backend, con pruebas, y la pantalla «Crear cuenta» con reglas de contraseña en vivo y aceptación de términos.
 - [x] 16. Botones y títulos en tipo oración y textos revisados en español en todas las pantallas.
 
 - [x] 22. **Cambio de contraseña.** `POST /api/user/password` exige JWT y verifica la contraseña actual con bcrypt. Ahora también exige 8 caracteres o más, una letra y un número, un máximo de 72 bytes y que sea distinta de la actual, con 7 pruebas nuevas en vitest (`4fdff48`). En la app, la pantalla `ChangePassword` tiene reglas en vivo, ojo en cada campo y DialogoApp (`1bcd79c`, `b7d156f`), y Seguridad enlaza a ella (`8129c40`).
-- [x] 23. **Login al estilo CrucePass:** cabecera, tarjeta, campos en píldora, «Recordarme», botón con degradado, errores claros y carga (`11aea12`). La cabecera usa un degradado hasta que exista `cabecera-login.png`; el pie de login aún no está.
+- [x] 23. **Login al estilo CrucePass:** cabecera, tarjeta, campos en píldora, «Recordarme», botón con degradado, errores claros y carga (`11aea12`). Ya usa `cabeceras/cabecera-login.png` arriba y `cabeceras/pie-login.png` abajo, con «Síguenos en redes» y sus íconos reales.
 - [x] 24. **Inicio al estilo CrucePass:** saludo y avatar, tarjeta de saldo, accesos rápidos, promos, favoritos, movimientos, estados vacío y de error (`9ca966e`).
-- [ ] 21. Accesibilidad: **hecho** en las pantallas rehechas (roles, etiquetas, estados `selected`/`expanded`, toques de 44–56 px). **Falta** una revisión con TalkBack en un teléfono.
-- [ ] 25. Recuperar contraseña: la pantalla y `POST /auth/forgot-password` registran el pedido para soporte sin revelar si el correo existe (`6b58746`, `1b1cbe8`). **Falta** el envío real de un enlace por correo con vencimiento.
+- [ ] 21. Accesibilidad: **hecho** en las pantallas rehechas (roles, etiquetas, estados `selected`/`expanded`, toques de 44–56 px) y ahora también tamaño de texto ajustable y contraste AA comprobado en los dos temas. **Falta** una revisión con TalkBack en un teléfono físico (no se puede hacer desde el navegador).
+- [x] 25. Recuperar contraseña: código de 6 dígitos con hash HMAC, vencimiento de 15 min, 5 intentos y un código por minuto (`/auth/forgot-password`, `/auth/verify-code`, `/auth/reset-password`, migración `010`), pantalla en 3 pasos y pruebas en `backend/tests/recuperar.test.ts`. En desarrollo el código se muestra en la app y en la consola; **el envío por correo** necesita contratar un servicio SMTP (decisión del usuario).
 
 ### Baja
 
 - [x] 17. Animaciones `Aparece` (escalonada) y `Pulsa`, que respetan «reducir movimiento» del sistema (`ebb6dd8`, `3566d16`, `f2748b9`), en todas las pantallas.
-- [ ] 18. Escalado de textos como `Escalado` de CrucePass (diseño a 412 px de ancho).
-- [ ] 19. Capturas nuevas en `docs/capturas/` y una guía de diseño de la app.
+- [x] 18. Escalado de textos: `Text` propio (`src/components/ui/Texto.tsx`) que multiplica el tamaño por el ancho (0,92 a 1,08 respecto de 412 px) y por el tamaño elegido en Preferencias (`src/ui/escalaTexto.ts`, con pruebas).
+- [x] 19. Capturas en `docs/capturas/app/` (celular y tablet, claro y oscuro) y guía de diseño en [GUIA-DISENO.md](GUIA-DISENO.md).
 - [x] 20. Sin `console.log` ni `console.error` sueltos en `src/` (los errores se muestran con `Aviso`, diálogos o el toast).
 
 ### Segunda etapa (funciones e interfaces al nivel CrucePass)
@@ -110,15 +110,31 @@ Lo que le falta para estar al nivel de CrucePass es sobre todo **forma**, no fun
 | Soporte | Esperaba 1,5 s y decía «enviado» | `POST /api/support` con migración `004` (`c350df2`, `ca70a92`) |
 | Límites | Aviso de éxito falso al «guardar» | Se muestran y se piden a soporte (`a420c4a`) |
 | Huella | El interruptor no hacía nada | Se confirma al activarla y el login la usa con sesión guardada (`a420c4a`, `ff66f50`) |
-| Tema oscuro | Aviso «(Simulado)» | Quitado hasta tener tema oscuro real (`be9db7d`) |
+| Tema oscuro | Aviso «(Simulado)» | Tema real Claro / Oscuro / Sistema con NativeWind (tercera etapa) |
+| Código de pago | Se inventaba en el teléfono con `Math.random` | Lo genera el servidor, queda en `RecargasPendientes` y se confirma con `npm run acreditar` |
+| Voucher | Mostraba «Pendiente» sin enviar nada | La foto viaja al servidor y la recarga queda en espera, con lista y cancelación |
+| Agente | Recuadro de mapa sin datos | Tu número real con «Copiar» y los pasos |
+| Recuperar contraseña | Pedido a soporte que nadie atendía | Código de 6 dígitos con vencimiento e intentos |
 | Límites | Valores fijos en el controlador | Tabla `PreferenciasUsuario`; el backend los hace cumplir |
 | Notificaciones | Se marcaban todas como leídas al abrir | Leer, leer todas y eliminar por separado; contador de no leídas |
 | Personalización | Pantalla con opciones locales | Preferencias guardadas en la base |
 
+### Tercera etapa (auditoría y pulido, ver [AUDITORIA.md](AUDITORIA.md))
+
+- [x] 39. **Auditoría** con 23 hallazgos y su arreglo, y tabla de cumplimiento de todos los documentos.
+- [x] 40. **Seguridad del dinero:** máximo por operación, transferencias sin deadlock, depósito con tarjeta con topes, servicios validados, metas sin pasar del objetivo, perfil validado, errores de MySQL ocultos.
+- [x] 41. **Freno de intentos** en el login y la recuperación; **CORS** con lista de orígenes.
+- [x] 42. **Recargas pendientes reales** (código de pago y voucher) y agente sin datos falsos.
+- [x] 43. **Sesión vencida** vuelve al ingreso con aviso.
+- [x] 44. **Tema oscuro** (Claro / Oscuro / Sistema) y **tamaño del texto** en Preferencias; `userInterfaceStyle: automatic`.
+- [x] 45. **ESLint** (`npm run lint`, 0 problemas) y **pruebas de la app** (`npm test`).
+- [x] 46. Enlaces profundos `flashpay://` y migración `011` para que una base nueva tenga Metas y Promociones.
+
 ## Pendiente
 
-- 14. Pruebas de la app con jest-expo (necesita instalar dependencias).
-- 18. Escalado de textos; 19. capturas en `docs/capturas/` y guía de diseño.
-- 21. Revisión con TalkBack en un teléfono. 25. Envío real del enlace para recuperar la contraseña.
-- Lint: el proyecto no tiene ESLint configurado; la comprobación es `npm run typecheck`.
-- Tema oscuro e idiomas.
+Solo queda lo que necesita algo fuera del código:
+
+- 21. Revisión con TalkBack en un teléfono físico.
+- Envío del código de recuperación por correo: hay que contratar un servicio SMTP.
+- Idiomas: la app está en español; agregar otros es decisión del usuario.
+- APK y publicación en tiendas (los hace el usuario).
