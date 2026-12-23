@@ -18,7 +18,7 @@ import {
   useDialogos,
 } from "../../components/ui";
 
-const OPERADORES = ["Claro", "Movistar", "Entel", "Bitel"].map((o) => ({ valor: o, texto: o }));
+const OPERADORES = ["Conecta", "Onda Móvil", "Pulso", "Señal Uno"].map((o) => ({ valor: o, texto: o }));
 const MONTOS = ["5", "10", "20", "30", "50"];
 
 const soloDigitos = (t: string) => t.replace(/\D/g, "").slice(0, 9);
@@ -27,7 +27,7 @@ const soloDigitos = (t: string) => t.replace(/\D/g, "").slice(0, 9);
 const PantallaRecargaCelular = () => {
   const navigation = useNavigation<any>();
   const { avisar, confirmar } = useDialogos();
-  const [operador, setOperador] = useState("Claro");
+  const [operador, setOperador] = useState("Conecta");
   const [telefono, setTelefono] = useState("");
   const [texto, setTexto] = useState("");
   const [intentado, setIntentado] = useState(false);

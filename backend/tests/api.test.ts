@@ -143,7 +143,7 @@ describe("/api requires a valid token", () => {
   });
 
   it.each([
-    ["/api/topup", { telefono: "999888777", operador: "Claro", monto: 10 }],
+    ["/api/topup", { telefono: "999888777", operador: "Conecta", monto: 10 }],
     ["/api/services", { id_servicio: 1, codigo_cliente: "A1", monto: 10 }],
     ["/api/deposit", { metodo: "tarjeta", monto: 10 }],
   ])("%s returns the new operation id", async (ruta, cuerpo) => {
@@ -414,7 +414,7 @@ describe("POST /api/topup", () => {
   it("rechaza un celular inválido o un operador fuera de la lista", async () => {
     const token = signToken(5);
     for (const body of [
-      { telefono: "98765", operador: "Claro", monto: 10 },
+      { telefono: "98765", operador: "Conecta", monto: 10 },
       { telefono: "987654321", operador: "Otro", monto: 10 },
     ]) {
       const res = await request(app).post("/api/topup").set("Authorization", `Bearer ${token}`).send(body);

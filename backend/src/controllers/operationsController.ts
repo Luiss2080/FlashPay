@@ -97,7 +97,7 @@ export const transfer = async (req: Request, res: Response) => {
 };
 
 /** Operadores que ofrece la recarga (los mismos chips de la app). */
-const OPERADORES = ["Claro", "Movistar", "Entel", "Bitel"];
+const OPERADORES = ["Conecta", "Onda Móvil", "Pulso", "Señal Uno"];
 
 export const topup = async (req: Request, res: Response) => {
   const id_usuario = uid(req);

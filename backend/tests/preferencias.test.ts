@@ -125,7 +125,7 @@ describe("las operaciones respetan las preferencias", () => {
     const res = await request(app)
       .post("/api/topup")
       .set("Authorization", auth())
-      .send({ telefono: "999888777", operador: "Claro", monto: 10 });
+      .send({ telefono: "999888777", operador: "Conecta", monto: 10 });
     expect(res.status).toBe(400);
     expect(res.body.message).toMatch(/límite diario/);
   });
