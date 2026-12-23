@@ -51,3 +51,15 @@ export function agruparPorFecha<T>(lista: T[], fechaDe: (x: T) => unknown, hoy =
   }
   return grupos;
 }
+
+/** Máximo de una operación (el mismo que backend/src/utils/amount.ts). */
+export const MONTO_MAXIMO = 100000;
+
+/** Mensaje de error para el campo de monto, o undefined si está bien. */
+export function errorMonto(texto: string, maximo = MONTO_MAXIMO): string | undefined {
+  if (!texto.trim()) return "Escribe el monto";
+  const n = leerMonto(texto);
+  if (n === null) return "Escribe un monto válido";
+  if (n > maximo) return `El máximo es ${soles(maximo)}`;
+  return undefined;
+}
