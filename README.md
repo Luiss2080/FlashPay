@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/logo.svg" width="96" alt="Logo de FlashPay" />
   <h1>FlashPay</h1>
-  <p><b>Prototipo de billetera digital móvil (estilo Yape) con app Expo/React Native y API Node + MySQL.</b></p>
+  <p><b>Prototipo de billetera digital móvil con app Expo/React Native y API Node + MySQL.</b></p>
   <img src="https://img.shields.io/badge/estado-prototipo%20%2F%20demo-f59e0b?style=for-the-badge" alt="Estado: prototipo" />
   <img src="https://img.shields.io/badge/Expo-SDK%2054-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo 54" />
   <img src="https://img.shields.io/badge/React%20Native-0.81-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React Native 0.81" />
@@ -10,11 +10,11 @@
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="MIT" />
   <img src="https://img.shields.io/badge/tests-no%20hay-lightgrey?style=for-the-badge" alt="Sin tests" />
   <p>
-    <a href="#-inicio-rápido">Inicio rápido</a> ·
-    <a href="#-características">Características</a> ·
-    <a href="#-arquitectura">Arquitectura</a> ·
-    <a href="#-pruebas">Pruebas</a> ·
-    <a href="#-lo-que-todavía-no-existe">Limitaciones</a>
+    <a href="#inicio-rápido">Inicio rápido</a> ·
+    <a href="#características">Características</a> ·
+    <a href="#arquitectura">Arquitectura</a> ·
+    <a href="#pruebas">Pruebas</a> ·
+    <a href="#lo-que-todavía-no-existe">Limitaciones</a>
   </p>
 </div>
 
@@ -47,7 +47,15 @@ Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo s
 | Contactos, notificaciones, promos | `GET/POST /api/contacts`, `GET /api/notifications`, `GET /api/promos` |
 | Perfil y límites | `POST /api/user/update`, `/user/password`, `GET/POST /api/user/limits` |
 | Comprobantes | Vista de comprobante; `expo-print`, `expo-sharing` y `react-native-view-shot` en dependencias |
-| Documentación | 8 archivos en `docs/` (instalación, configuración, estructura) |
+| Estadísticas | `GET /api/stats`: gastos e ingresos por mes y gastos por categoría, con barras y dona animadas (react-native-svg) |
+| Historial | `GET /api/transactions`: completo, con filtros por dirección y tipo, orden, agrupado por fecha y compartir resumen |
+| Notificaciones | Leer una, leer todas, eliminar con «Deshacer» (deslizando), filtros y globo de no leídas en Inicio |
+| Preferencias | `GET/PUT /api/user/preferences`: avisos por tipo y ocultar saldo, guardados en la base (tabla `PreferenciasUsuario`) |
+| Límites y bloqueo | Límites diarios reales que el backend hace cumplir y pausa de todos los pagos |
+| Reclamos | `GET /api/support`, detalle y cierre: consultas, reclamos y sugerencias con su seguimiento |
+| Contactos frecuentes | `GET /api/contacts/frequent`, guardar como contacto y eliminar con «Deshacer» |
+| Diseño | React Native + Tailwind (NativeWind 4) con los tokens de CrucePass; responsive en celular y tablet (`useDiseno`) |
+| Documentación | `docs/` (instalación, configuración, estructura, plan CrucePass, imágenes) |
 
 ## Arquitectura
 
@@ -84,7 +92,9 @@ erDiagram
 | Expo Go o emulador | Para probar la app |
 
 ```bash
-# 1. Base de datos: crear "FlashPay" y ejecutar los scripts de backend/db/ (ver limitaciones)
+# 1. Base de datos: crear "flashpay"; el backend aplica solo las migraciones pendientes
+#    de backend/db/migrations al arrancar (o con: cd backend && npm run migrate).
+#    Datos de ejemplo: backend/db/seeders (idempotentes los 007 y 008).
 
 # 2. Backend
 cd backend
@@ -93,7 +103,7 @@ npm run dev          # http://localhost:3001 (PORT configurable en backend/.env)
 
 # 3. App (en otra terminal, raíz del repo)
 npm install
-npx expo start
+npx expo start --web --port 8082   # o npx expo start para Expo Go
 ```
 
 Verificado: `npm ci` y `npx tsc --noEmit` del backend terminan sin errores. **No** se ejecutó contra MySQL ni en un dispositivo. La URL de la API está fija en `src/services/api.ts` como `http://localhost:3001`; para un teléfono físico hay que cambiarla por la IP de tu máquina.
@@ -104,7 +114,7 @@ Verificado: `npm ci` y `npx tsc --noEmit` del backend terminan sin errores. **No
 ```text
 App.tsx, index.ts          # entrada de la app Expo
 src/views/                 # autenticacion, inicio, operaciones, metas, perfil, promociones, soporte, contactos
-src/components/            # SuccessReceipt, FadeInView, Skeleton
+src/components/ui/         # sistema de diseño (Hoja, Pulsa, Aparece, HojaApp, Toast, Graficos, Acordeon...)
 src/navigation/            # AppNavigator (Stack + Bottom Tabs)
 src/services/api.ts        # cliente axios
 src/utils/                 # theme, haptics, avatarUtils
@@ -124,7 +134,7 @@ docs/                      # documentación previa (01..06, especificaciones)
 
 ## Pruebas
 
-El backend tiene tests con Vitest + Supertest (`cd backend && npm test`): hash de contraseñas, JWT, middleware de autenticación y login con hash (base de datos simulada). La app móvil no tiene tests.
+El backend tiene 71 pruebas con Vitest + Supertest (`cd backend && npm test`): autenticación, operaciones, límites y pausa de pagos, preferencias, notificaciones, estadísticas, reclamos, historial y el aplicador de migraciones (con candado para no correr en paralelo). La app se revisa con `npm run typecheck`; todavía no tiene pruebas propias.
 
 ## Seguridad
 
@@ -138,7 +148,7 @@ Estado real, **no apto para producción**:
 ## Lo que todavía no existe
 
 - Integración bancaria, pasarela de pagos, QR interoperable o cualquier movimiento de dinero real.
-- Sin tests de la app, sin CI, sin despliegue, sin capturas.
+- Sin tests de la app, sin CI ni despliegue. Tema oscuro e idiomas todavía no.
 
 ## Licencia
 
