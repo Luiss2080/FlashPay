@@ -1,12 +1,12 @@
-import React from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { Animated, Modal, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
-import { espacios, neutros, radios } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { BotonDegradado } from "./BotonDegradado";
 import { Hoja } from "./Hoja";
 import { IconoMarca } from "./IconoMarca";
+import { useReducirMovimiento } from "./movimiento";
 
 type Props = {
   visible: boolean;
@@ -20,7 +20,10 @@ type Props = {
   onCancelar?: () => void;
 };
 
-/** Diálogo centrado con el estilo de la app, en lugar de Alert.alert (equivale a `DialogoApp`). */
+/**
+ * Diálogo centrado con el estilo de la app, en lugar de Alert.alert (equivale a `DialogoApp`).
+ * Entra con un resorte suave; en tablet no pasa de 440 px de ancho.
+ */
 export function DialogoApp({
   visible,
   titulo,
@@ -31,41 +34,46 @@ export function DialogoApp({
   textoCancelar,
   onCancelar,
 }: Props) {
+  const reducir = useReducirMovimiento();
+  const entrada = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!visible) return;
+    if (reducir) {
+      entrada.setValue(1);
+      return;
+    }
+    entrada.setValue(0);
+    Animated.spring(entrada, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 8 }).start();
+  }, [visible, reducir, entrada]);
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancelar ?? onAceptar}>
-      <View style={estilos.velo}>
-        <Hoja style={estilos.hoja} relleno={espacios.xxl}>
-          <View style={estilos.centro}>
-            <IconoMarca icono={icono} tamano={56} />
-            <Text accessibilityRole="header" style={estilos.titulo}>
-              {titulo}
-            </Text>
-            {mensaje ? <Text style={estilos.mensaje}>{mensaje}</Text> : null}
-          </View>
-          <BotonDegradado texto={textoAceptar} onPress={onAceptar} style={estilos.aceptar} />
-          {textoCancelar && onCancelar ? (
-            <Pressable accessibilityRole="button" onPress={onCancelar} style={estilos.cancelar}>
-              <Text style={estilos.textoCancelar}>{textoCancelar}</Text>
-            </Pressable>
-          ) : null}
-        </Hoja>
+      <View className="flex-1 items-center justify-center bg-tinta/55 p-6">
+        <Animated.View
+          style={{
+            width: "100%",
+            maxWidth: 440,
+            opacity: entrada,
+            transform: [{ scale: entrada.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }],
+          }}
+        >
+          <Hoja relleno={espacios.xxl}>
+            <View className="items-center">
+              <IconoMarca icono={icono} tamano={56} />
+              <Text accessibilityRole="header" className="mt-3 text-center text-[19px] font-extrabold text-tinta">
+                {titulo}
+              </Text>
+              {mensaje ? <Text className="mt-2 text-center text-[15px] leading-[21px] text-gris">{mensaje}</Text> : null}
+            </View>
+            <BotonDegradado texto={textoAceptar} onPress={onAceptar} style={{ marginTop: espacios.xl }} />
+            {textoCancelar && onCancelar ? (
+              <Pressable accessibilityRole="button" onPress={onCancelar} className="mt-3 items-center p-2">
+                <Text className="text-[15px] font-bold text-marca">{textoCancelar}</Text>
+              </Pressable>
+            ) : null}
+          </Hoja>
+        </Animated.View>
       </View>
     </Modal>
   );
 }
-
-const estilos = StyleSheet.create({
-  velo: {
-    flex: 1,
-    backgroundColor: "rgba(14,27,44,0.55)",
-    justifyContent: "center",
-    padding: espacios.xxl,
-  },
-  hoja: { borderRadius: radios.tarjeta },
-  centro: { alignItems: "center" },
-  titulo: { marginTop: espacios.m, fontSize: 19, fontWeight: "800", color: neutros.tinta, textAlign: "center" },
-  mensaje: { marginTop: espacios.s, fontSize: 15, color: neutros.gris, textAlign: "center", lineHeight: 21 },
-  aceptar: { marginTop: espacios.xl },
-  cancelar: { marginTop: espacios.m, alignItems: "center", padding: espacios.s },
-  textoCancelar: { color: colors.primary, fontWeight: "700", fontSize: 15 },
-});
