@@ -8,7 +8,8 @@
     "dev": "nodemon src/index.ts",
     "build": "tsc",
     "test": "vitest run",
-    "migrate": "ts-node src/db/migrar.ts"
+    "migrate": "ts-node src/db/migrar.ts",
+    "acreditar": "ts-node src/scripts/acreditarRecarga.ts"
   },
   "keywords": [],
   "author": "",

@@ -24,6 +24,7 @@ import {
   deleteNotification,
 } from "../controllers/notificationsController";
 import { getStats } from "../controllers/statsController";
+import { cancelarRecarga, crearRecarga, listarRecargas } from "../controllers/recargasController";
 
 const router = Router();
 
@@ -40,6 +41,9 @@ router.get("/home-data", getHomeData);
 router.post("/transfer", transfer);
 router.post("/topup", topup);
 router.post("/deposit", deposit);
+router.get("/deposit/pending", listarRecargas);
+router.post("/deposit/pending", crearRecarga);
+router.delete("/deposit/pending/:id", cancelarRecarga);
 router.post("/services", payService); // POST to pay
 
 // Data
