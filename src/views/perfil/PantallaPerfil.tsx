@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -84,7 +85,7 @@ const PantallaPerfil = () => {
               <OpcionHoja icono="person-outline" texto="Editar perfil" detalle="Nombre, correo y celular" onPress={ir("ProfileEdit")} />
               <OpcionHoja icono="shield-checkmark-outline" texto="Seguridad" detalle="Contraseña y huella" onPress={ir("SecuritySettings")} />
               <OpcionHoja icono="speedometer-outline" texto="Límites y bloqueo" detalle="Límites diarios y pausa de pagos" onPress={ir("Limites")} />
-              <OpcionHoja icono="options-outline" texto="Preferencias" detalle="Avisos y privacidad" onPress={ir("Preferencias")} />
+              <OpcionHoja icono="options-outline" texto="Preferencias" detalle="Tema, tamaño del texto y avisos" onPress={ir("Preferencias")} />
             </Hoja>
           </Aparece>
           <Aparece indice={1}>

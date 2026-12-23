@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { RefreshControl, Text, View } from "react-native";
+import { RefreshControl, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import { colors } from "../../utils/theme";
@@ -17,12 +18,16 @@ import {
   Hoja,
   OpcionHoja,
   Pantalla,
+  SelectorTarjetas,
   TituloSeccion,
   useDialogos,
 } from "../../components/ui";
+import { Apariencia, useTema } from "../../ui/tema";
+import { TAMANOS_TEXTO, TamanoTexto } from "../../ui/escalaTexto";
 
 /** Preferencias de la cuenta, guardadas en el backend: avisos, privacidad y accesos a límites. */
 const PantallaPreferencias = () => {
+  const { paleta, ajustes, cambiar: cambiarAjustes } = useTema();
   const navigation = useNavigation<any>();
   const { tablet } = useDiseno();
   const { confirmar, toast } = useDialogos();
@@ -65,6 +70,40 @@ const PantallaPreferencias = () => {
     });
     if (ok) navigation.navigate("Onboarding");
   };
+
+  const elegirApariencia = (apariencia: Apariencia) => {
+    hapticFeedback.selection();
+    cambiarAjustes({ apariencia });
+  };
+  const elegirTamano = (tamano: TamanoTexto) => {
+    hapticFeedback.selection();
+    cambiarAjustes({ tamano });
+  };
+
+  // Va primero y no depende del servidor: se guarda en este dispositivo.
+  const apariencia = (
+    <Hoja relleno={espacios.l}>
+      <View className="gap-4">
+        <SelectorTarjetas
+          etiqueta="Tema"
+          valor={ajustes.apariencia}
+          onCambiar={elegirApariencia}
+          opciones={[
+            { valor: "claro", texto: "Claro", icono: "sunny-outline" },
+            { valor: "oscuro", texto: "Oscuro", icono: "moon-outline" },
+            { valor: "sistema", texto: "Sistema", icono: "phone-portrait-outline" },
+          ]}
+        />
+        <SelectorTarjetas
+          etiqueta="Tamaño del texto"
+          valor={ajustes.tamano}
+          onCambiar={elegirTamano}
+          opciones={TAMANOS_TEXTO.map((t, i) => ({ valor: t.valor, texto: t.texto, muestra: { texto: "Aa", tamano: 15 + i * 4 } }))}
+        />
+        <Text className="text-[12.5px] leading-[18px] text-gris">El tema y el tamaño del texto se guardan en este dispositivo.</Text>
+      </View>
+    </Hoja>
+  );
 
   const avisos = pref ? (
     <View>
@@ -130,9 +169,10 @@ const PantallaPreferencias = () => {
 
   return (
     <Pantalla
-      encabezado={<EncabezadoApp titulo="Preferencias" subtitulo="Se guardan en tu cuenta" onAtras={() => navigation.goBack()} />}
-      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />}
+      encabezado={<EncabezadoApp titulo="Preferencias" subtitulo="Apariencia, avisos y privacidad" onAtras={() => navigation.goBack()} />}
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={paleta.marca} />}
     >
+      <Aparece>{apariencia}</Aparece>
       {cargando ? (
         <View className="gap-3">
           <Skeleton height={220} className="rounded-tarjeta" />

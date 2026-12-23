@@ -32,3 +32,4 @@ export { FilaDeslizable } from "./FilaDeslizable";
 export { BarraProgreso, COLORES_GRAFICO, GraficoBarras, GraficoDona } from "./Graficos";
 export type { DatosToast } from "./Toast";
 export { FilaInterruptor } from "./FilaInterruptor";
+export { SelectorTarjetas } from "./SelectorTarjetas";
