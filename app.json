@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/marca/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/marca/splash.png",
@@ -29,6 +29,7 @@
     "plugins": [
       "expo-barcode-scanner",
       "expo-secure-store"
-    ]
+    ],
+    "scheme": "flashpay"
   }
 }
