@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -135,7 +135,7 @@ const PantallaDeposito = () => {
       {/* La primera hoja se monta sobre la cabecera, como en CrucePass. */}
       <Aparece>
         <Hoja relleno={espacios.l}>
-          <Text style={estilos.etiquetaMetodo}>¿Cómo quieres recargar?</Text>
+          <Text className="mb-3 text-[14px] font-bold text-tinta">¿Cómo quieres recargar?</Text>
           <Chips opciones={METODOS} valor={metodo} onCambiar={cambiarMetodo} />
         </Hoja>
       </Aparece>
@@ -170,7 +170,7 @@ const PantallaDeposito = () => {
               onChangeText={(t) => setTarjeta(formatoTarjeta(t))}
               error={intentado && errores.tarjeta}
             />
-            <View style={estilos.fila}>
+            <View className="flex-row gap-3">
               <View style={{ flex: 1 }}>
                 <Campo
                   etiqueta="Vence"
@@ -198,9 +198,9 @@ const PantallaDeposito = () => {
                 />
               </View>
             </View>
-            <View style={estilos.nota}>
+            <View className="mt-0.5 flex-row items-center gap-1.5">
               <Ionicons name="shield-checkmark-outline" size={16} color={colors.success} />
-              <Text style={estilos.textoNota}>Los datos de tu tarjeta no se guardan en FlashPay.</Text>
+              <Text className="text-center text-[13.5px] leading-[19px] text-gris">Los datos de tu tarjeta no se guardan en FlashPay.</Text>
             </View>
           </Hoja>
         </Aparece>
@@ -210,22 +210,22 @@ const PantallaDeposito = () => {
         <Aparece indice={2}>
           <Hoja relleno={espacios.xl}>
             {codigo ? (
-              <View style={estilos.centro}>
-                <Text style={estilos.etiqueta}>Tu código de pago</Text>
-                <Text style={estilos.codigo} selectable accessibilityLabel={`Código ${codigo.split("").join(" ")}`}>
+              <View className="items-center gap-2">
+                <Text className="text-[13px] text-gris">Tu código de pago</Text>
+                <Text className="text-[34px] font-extrabold tracking-[4px] text-tinta" selectable accessibilityLabel={`Código ${codigo.split("").join(" ")}`}>
                   {codigo}
                 </Text>
-                <Text style={estilos.textoNota}>
+                <Text className="text-center text-[13.5px] leading-[19px] text-gris">
                   Págalo en efectivo en un agente o banco afiliado. Tu saldo de {monto ? soles(monto) : ""} llega al
                   confirmarse el pago.
                 </Text>
-                <Pulsa accessibilityLabel="Copiar código" onPress={copiar} style={estilos.copiar}>
+                <Pulsa accessibilityLabel="Copiar código" onPress={copiar} className="mt-2 min-h-[44px] flex-row items-center gap-1.5 rounded-full bg-marca-suave px-[18px]">
                   <Ionicons name="copy-outline" size={18} color={colors.primary} />
-                  <Text style={estilos.textoCopiar}>Copiar código</Text>
+                  <Text className="font-bold text-marca">Copiar código</Text>
                 </Pulsa>
               </View>
             ) : (
-              <Text style={estilos.textoNota}>
+              <Text className="text-center text-[13.5px] leading-[19px] text-gris">
                 Genera un código para depositar en efectivo en cualquier agente o banco afiliado.
               </Text>
             )}
@@ -235,26 +235,26 @@ const PantallaDeposito = () => {
 
       {metodo === "voucher" ? (
         <Aparece indice={2}>
-          <Pulsa accessibilityLabel={foto ? "Cambiar foto del voucher" : "Adjuntar foto del voucher"} onPress={elegirFoto} style={estilos.subir}>
+          <Pulsa accessibilityLabel={foto ? "Cambiar foto del voucher" : "Adjuntar foto del voucher"} onPress={elegirFoto} className="min-h-[180px] items-center justify-center gap-2 overflow-hidden rounded-tarjeta border-2 border-dashed border-[#C4B5FD] bg-white">
             {foto ? (
-              <Image source={{ uri: foto }} style={estilos.foto} accessibilityIgnoresInvertColors />
+              <Image source={{ uri: foto }} style={{ width: "100%", height: 220 }} accessibilityIgnoresInvertColors />
             ) : (
               <>
                 <Ionicons name="cloud-upload-outline" size={36} color={colors.primary} />
-                <Text style={estilos.textoSubir}>Toca para adjuntar la foto del voucher</Text>
+                <Text className="text-[14px] font-semibold text-gris">Toca para adjuntar la foto del voucher</Text>
               </>
             )}
           </Pulsa>
-          {intentado && errores.foto ? <Text style={estilos.error}>{errores.foto}</Text> : null}
+          {intentado && errores.foto ? <Text className="ml-3 mt-1.5 text-[12px] font-semibold text-peligro">{errores.foto}</Text> : null}
         </Aparece>
       ) : null}
 
       {metodo === "agente" ? (
         <Aparece indice={1}>
           <Hoja relleno={espacios.s}>
-            <View style={estilos.mapa} accessibilityLabel="Vista previa de agentes cercanos">
+            <View className="m-2 h-40 items-center justify-center gap-1.5 rounded-boton bg-marca-suave" accessibilityLabel="Vista previa de agentes cercanos">
               <Ionicons name="map-outline" size={48} color={colors.primary} />
-              <Text style={estilos.textoNota}>Agentes FlashPay cerca de ti</Text>
+              <Text className="text-center text-[13.5px] leading-[19px] text-gris">Agentes FlashPay cerca de ti</Text>
             </View>
             <OpcionHoja
               icono="storefront-outline"
@@ -277,33 +277,5 @@ const PantallaDeposito = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  etiquetaMetodo: { fontSize: 14, fontWeight: "700", color: neutros.tinta, marginBottom: espacios.m },
-  fila: { flexDirection: "row", gap: espacios.m },
-  nota: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
-  textoNota: { fontSize: 13.5, color: neutros.gris, textAlign: "center", lineHeight: 19 },
-  centro: { alignItems: "center", gap: espacios.s },
-  etiqueta: { fontSize: 13, color: neutros.gris },
-  codigo: { fontSize: 34, fontWeight: "800", letterSpacing: 4, color: neutros.tinta },
-  copiar: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 18, borderRadius: 999, backgroundColor: "#EDE9FE", marginTop: espacios.s },
-  textoCopiar: { color: colors.primary, fontWeight: "700" },
-  subir: {
-    minHeight: 180,
-    borderRadius: radios.tarjeta,
-    borderWidth: 2,
-    borderStyle: "dashed",
-    borderColor: "#C4B5FD",
-    backgroundColor: neutros.blanco,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    gap: espacios.s,
-  },
-  textoSubir: { fontSize: 14, color: neutros.gris, fontWeight: "600" },
-  foto: { width: "100%", height: 220 },
-  error: { color: colors.error, fontSize: 12, marginTop: 6, marginLeft: 12, fontWeight: "600" },
-  mapa: { height: 160, borderRadius: radios.boton, backgroundColor: "#EDE9FE", alignItems: "center", justifyContent: "center", gap: 6, margin: espacios.s },
-});
 
 export default PantallaDeposito;
