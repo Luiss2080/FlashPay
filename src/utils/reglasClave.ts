@@ -21,3 +21,18 @@ export function erroresCambioClave(actual: string, nueva: string, confirmar: str
   else if (confirmar !== nueva) errores.confirmar = "Las contraseñas no coinciden";
   return errores;
 }
+
+/** Errores al crear la contraseña nueva con el código de recuperación. */
+export function erroresRestablecer(nueva: string, confirmar: string) {
+  const errores: { nueva?: string; confirmar?: string } = {};
+  const incumplida = REGLAS_CLAVE.find((r) => !r.cumple(nueva));
+  if (!nueva) errores.nueva = "Escribe la contraseña nueva";
+  else if (incumplida) errores.nueva = `Falta: ${incumplida.texto.toLowerCase()}`;
+  if (!confirmar) errores.confirmar = "Repite la contraseña nueva";
+  else if (confirmar !== nueva) errores.confirmar = "Las contraseñas no coinciden";
+  return errores;
+}
+
+/** Deja solo dígitos y como máximo 6 (lo que se escribe o se pega en el campo del código). */
+export const limpiarCodigo = (texto: string) => texto.replace(/\D/g, "").slice(0, 6);
+export const codigoCompleto = (codigo: string) => /^\d{6}$/.test(codigo);
