@@ -36,7 +36,7 @@ export const login = async (req: Request, res: Response) => {
 
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
-      "SELECT id_usuario, nombre, email, password, saldo FROM Usuarios WHERE email = ?",
+      "SELECT id_usuario, nombre, email, telefono, password, saldo FROM Usuarios WHERE email = ?",
       [email.trim()],
     );
 
