@@ -32,6 +32,8 @@ import PantallaNotificaciones from "../views/inicio/PantallaNotificaciones";
 import PantallaPreferencias from "../views/perfil/PantallaPreferencias";
 import PantallaLimites from "../views/perfil/PantallaLimites";
 import PantallaAcercaDe from "../views/perfil/PantallaAcercaDe";
+import PantallaReclamos from "../views/soporte/PantallaReclamos";
+import PantallaReclamoDetalle from "../views/soporte/PantallaReclamoDetalle";
 import PantallaMetas from "../views/metas/PantallaMetas";
 import PantallaCrearMeta from "../views/metas/PantallaCrearMeta";
 import PantallaEstadisticas from "../views/estadisticas/PantallaEstadisticas";
@@ -209,6 +211,16 @@ const AppNavigator = () => {
         <Stack.Screen
           name="AcercaDe"
           component={PantallaAcercaDe}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Reclamos"
+          component={PantallaReclamos}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ReclamoDetalle"
+          component={PantallaReclamoDetalle}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>
