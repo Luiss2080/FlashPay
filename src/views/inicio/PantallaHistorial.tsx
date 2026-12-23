@@ -1,20 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshControl, Share, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, Share, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
-import { fechaHora, soles } from "../../utils/formato";
+import { agruparPorFecha, fechaHora, soles } from "../../utils/formato";
 import { vacios } from "../../ui/imagenes";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
+import { useDiseno } from "../../ui/responsive";
 import {
   Aparece,
   Aviso,
+  BotonRedondo,
   Buscador,
   CargandoLista,
   Chips,
+  ContadorAnimado,
   EncabezadoApp,
   FilaMovimiento,
   Hoja,
@@ -30,6 +32,24 @@ const FILTROS: { valor: Filtro; texto: string }[] = [
   { valor: "egreso", texto: "Egresos" },
 ];
 
+type Tipo = "todos" | "transferencia" | "pago" | "recarga" | "servicio" | "ingreso";
+const TIPOS: { valor: Tipo; texto: string }[] = [
+  { valor: "todos", texto: "Cualquier tipo" },
+  { valor: "transferencia", texto: "Envíos" },
+  { valor: "pago", texto: "Pagos QR" },
+  { valor: "servicio", texto: "Servicios" },
+  { valor: "recarga", texto: "Recargas" },
+  { valor: "ingreso", texto: "Depósitos" },
+];
+
+type Orden = "recientes" | "antiguos" | "mayor" | "menor";
+const ORDENES: { valor: Orden; texto: string; icono: "arrow-down-outline" | "arrow-up-outline" | "trending-up-outline" | "trending-down-outline" }[] = [
+  { valor: "recientes", texto: "Más recientes primero", icono: "arrow-down-outline" },
+  { valor: "antiguos", texto: "Más antiguos primero", icono: "arrow-up-outline" },
+  { valor: "mayor", texto: "Mayor monto primero", icono: "trending-up-outline" },
+  { valor: "menor", texto: "Menor monto primero", icono: "trending-down-outline" },
+];
+
 /** Historial: todos los movimientos con búsqueda, filtros y totales. */
 const PantallaHistorial = () => {
   const navigation = useNavigation<any>();
@@ -40,16 +60,17 @@ const PantallaHistorial = () => {
   const [error, setError] = useState(false);
   const [filtro, setFiltro] = useState<Filtro>("all");
   const [busqueda, setBusqueda] = useState("");
+  const [tipo, setTipo] = useState<Tipo>("todos");
+  const [orden, setOrden] = useState<Orden>("recientes");
+  const { tablet } = useDiseno();
 
   const cargar = useCallback(async () => {
     setError(false);
     try {
-      const guardado = await AsyncStorage.getItem("userData");
-      if (!guardado) return;
-      const usuario = JSON.parse(guardado);
-      const respuesta = await api.get(`/api/home-data?id_usuario=${usuario.id_usuario}`);
+      // Historial completo (Inicio solo trae los 5 últimos).
+      const respuesta = await api.get("/api/transactions?limite=300");
       if (respuesta.data.status === "success") {
-        setMovimientos(respuesta.data.data.transactions || []);
+        setMovimientos(respuesta.data.transactions || []);
       } else {
         setError(true);
       }
@@ -73,14 +94,42 @@ const PantallaHistorial = () => {
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return movimientos.filter(
+    const lista = movimientos.filter(
       (t) =>
         (filtro === "all" || t.direccion === filtro) &&
+        (tipo === "todos" || t.tipo === tipo) &&
         (!q ||
           (t.otro_usuario_nombre || "FlashPay").toLowerCase().includes(q) ||
+          String(t.descripcion || "").toLowerCase().includes(q) ||
           String(t.tipo || "").toLowerCase().includes(q)),
     );
-  }, [movimientos, filtro, busqueda]);
+    const monto = (t: any) => parseFloat(t.monto) || 0;
+    const fecha = (t: any) => new Date(t.fecha).getTime() || 0;
+    const comparar: Record<Orden, (a: any, b: any) => number> = {
+      recientes: (a, b) => fecha(b) - fecha(a),
+      antiguos: (a, b) => fecha(a) - fecha(b),
+      mayor: (a, b) => monto(b) - monto(a),
+      menor: (a, b) => monto(a) - monto(b),
+    };
+    return [...lista].sort(comparar[orden]);
+  }, [movimientos, filtro, tipo, orden, busqueda]);
+
+  // Agrupado por fecha solo cuando el orden es por fecha.
+  const grupos = useMemo(
+    () =>
+      orden === "recientes" || orden === "antiguos"
+        ? agruparPorFecha(filtrados, (t) => t.fecha)
+        : [{ titulo: ORDENES.find((o) => o.valor === orden)!.texto, items: filtrados }],
+    [filtrados, orden],
+  );
+
+  const elegirOrden = () => {
+    hapticFeedback.selection();
+    opciones("Ordenar movimientos", [
+      ...ORDENES.map((o) => ({ icono: o.icono, texto: o.texto, activa: o.valor === orden, onPress: () => setOrden(o.valor) })),
+      { icono: "share-social-outline" as const, texto: "Compartir este resumen", onPress: compartirResumen },
+    ]);
+  };
 
   const totales = useMemo(() => {
     let ingresos = 0;
@@ -109,6 +158,22 @@ const PantallaHistorial = () => {
     }).catch(() => undefined);
   };
 
+  const compartirResumen = async () => {
+    await Share.share({
+      title: "Resumen de movimientos FlashPay",
+      message: [
+        "Resumen de movimientos · FlashPay",
+        `Movimientos: ${filtrados.length}`,
+        `Ingresos: ${soles(totales.ingresos)}`,
+        `Egresos: ${soles(totales.egresos)}`,
+        "",
+        ...filtrados.slice(0, 20).map(
+          (t) => `${fechaHora(t.fecha)} · ${t.otro_usuario_nombre || "FlashPay"} · ${t.direccion === "ingreso" ? "+" : "-"}${soles(t.monto)}`,
+        ),
+      ].join("\n"),
+    }).catch(() => undefined);
+  };
+
   const abrirOpciones = (t: any) => {
     hapticFeedback.selection();
     opciones(t.otro_usuario_nombre || "Movimiento", [
@@ -118,13 +183,30 @@ const PantallaHistorial = () => {
         onPress: () => navigation.navigate("TransactionDetail", { transaction: t }),
       },
       { icono: "share-social-outline", texto: "Compartir constancia", onPress: () => compartir(t) },
+      {
+        icono: "chatbubble-ellipses-outline",
+        texto: "Reportar un problema",
+        detalle: "Abre un reclamo con este movimiento",
+        onPress: () => navigation.navigate("SupportTicket", { transaction: t, categoria: "reclamo" }),
+      },
     ]);
   };
 
   return (
     <Pantalla
       conBarraInferior
-      encabezado={<EncabezadoApp titulo="Movimientos" subtitulo="Todo lo que enviaste y recibiste" />}
+      encabezado={
+        <EncabezadoApp
+          titulo="Movimientos"
+          subtitulo="Todo lo que enviaste y recibiste"
+          acciones={
+            <>
+              <BotonRedondo icono="pie-chart-outline" etiqueta="Ver estadísticas" onPress={() => navigation.navigate("Estadisticas")} />
+              <BotonRedondo icono="swap-vertical-outline" etiqueta="Ordenar" onPress={elegirOrden} />
+            </>
+          }
+        />
+      }
       refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.primary} />}
     >
       <Aparece>
@@ -137,6 +219,15 @@ const PantallaHistorial = () => {
           onCambiar={(f) => {
             hapticFeedback.selection();
             setFiltro(f);
+          }}
+        />
+        <View className="h-2" />
+        <Chips
+          opciones={TIPOS}
+          valor={tipo}
+          onCambiar={(t) => {
+            hapticFeedback.selection();
+            setTipo(t);
           }}
         />
       </Aparece>
@@ -168,46 +259,48 @@ const PantallaHistorial = () => {
             else {
               setBusqueda("");
               setFiltro("all");
+              setTipo("todos");
             }
           }}
         />
       ) : (
         <>
           <Aparece indice={2}>
-            <View style={estilos.totales}>
-              <Hoja style={estilos.total}>
-                <Text style={estilos.totalEtiqueta}>Ingresos</Text>
-                <Text style={[estilos.totalMonto, { color: colors.success }]}>{soles(totales.ingresos)}</Text>
+            <View className="flex-row gap-3">
+              <Hoja className="flex-1">
+                <Text className="text-[13px] text-gris">Ingresos</Text>
+                <ContadorAnimado valor={totales.ingresos} className="mt-1 text-lg font-extrabold text-exito" numberOfLines={1} adjustsFontSizeToFit />
               </Hoja>
-              <Hoja style={estilos.total}>
-                <Text style={estilos.totalEtiqueta}>Egresos</Text>
-                <Text style={[estilos.totalMonto, { color: colors.error }]}>{soles(totales.egresos)}</Text>
+              <Hoja className="flex-1">
+                <Text className="text-[13px] text-gris">Egresos</Text>
+                <ContadorAnimado valor={totales.egresos} className="mt-1 text-lg font-extrabold text-peligro" numberOfLines={1} adjustsFontSizeToFit />
               </Hoja>
+              {tablet ? (
+                <Hoja className="flex-1">
+                  <Text className="text-[13px] text-gris">Movimientos</Text>
+                  <Text className="mt-1 text-lg font-extrabold text-tinta">{filtrados.length}</Text>
+                </Hoja>
+              ) : null}
             </View>
           </Aparece>
-          <Aparece indice={3}>
-            <Hoja relleno={espacios.s}>
-              {filtrados.map((t, i) => (
-                <FilaMovimiento
-                  key={t.id_transaccion ?? i}
-                  movimiento={t}
-                  separador={i > 0}
-                  onPress={() => abrirOpciones(t)}
-                />
-              ))}
-            </Hoja>
-          </Aparece>
+          <View className={tablet ? "flex-row flex-wrap gap-5" : "gap-5"}>
+            {grupos.map((g, gi) => (
+              <Aparece key={g.titulo} indice={3 + gi} style={tablet && grupos.length > 1 ? { width: "48%", flexGrow: 1 } : undefined}>
+                <Text className="mb-2 ml-1 text-[13px] font-bold uppercase tracking-wide text-gris">
+                  {g.titulo} · {g.items.length}
+                </Text>
+                <Hoja relleno={espacios.s}>
+                  {g.items.map((t, i) => (
+                    <FilaMovimiento key={t.id_transaccion ?? i} movimiento={t} separador={i > 0} onPress={() => abrirOpciones(t)} />
+                  ))}
+                </Hoja>
+              </Aparece>
+            ))}
+          </View>
         </>
       )}
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  totales: { flexDirection: "row", gap: espacios.m },
-  total: { flex: 1 },
-  totalEtiqueta: { fontSize: 13, color: neutros.gris },
-  totalMonto: { fontSize: 18, fontWeight: "800", marginTop: 4 },
-});
 
 export default PantallaHistorial;
