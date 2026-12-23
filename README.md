@@ -20,7 +20,7 @@
 
 **FlashPay** es un prototipo académico/demo de billetera digital: la app móvil (Expo + React Native + TypeScript) consume una API Express que guarda usuarios, saldos y movimientos en MySQL. **No es un producto de pagos real**: no hay integración con bancos, pasarelas, redes de tarjetas ni con ningún sistema de QR interbancario; los saldos son números en una tabla local y el "dinero" no sale de tu base de datos.
 
-## 🎬 Vista rápida
+## Vista rápida
 
 No se pudieron generar capturas (requiere MySQL y emulador/Expo Go). Flujo principal de la app:
 
@@ -33,7 +33,7 @@ Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo s
   -> Historial · QR (escanear / cobrar) · Promos · Perfil (editar, seguridad, ayuda, soporte)
 ```
 
-## ✨ Características
+## Características
 
 | Característica | Detalle (verificado en código) |
 |---|---|
@@ -49,7 +49,7 @@ Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo s
 | Comprobantes | Vista de comprobante; `expo-print`, `expo-sharing` y `react-native-view-shot` en dependencias |
 | Documentación | 8 archivos en `docs/` (instalación, configuración, estructura) |
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 ```mermaid
 flowchart LR
@@ -75,7 +75,7 @@ erDiagram
     Servicios ||--o{ Pagos_Servicios : "se cobra"
 ```
 
-## 🚀 Inicio rápido
+## Inicio rápido
 
 | Requisito | Versión |
 |---|---|
@@ -122,11 +122,11 @@ docs/                      # documentación previa (01..06, especificaciones)
 
 </details>
 
-## 🧪 Pruebas
+## Pruebas
 
 El backend tiene tests con Vitest + Supertest (`cd backend && npm test`): hash de contraseñas, JWT, middleware de autenticación y login con hash (base de datos simulada). La app móvil no tiene tests.
 
-## 🔒 Seguridad
+## Seguridad
 
 Estado real, **no apto para producción**:
 
@@ -135,12 +135,12 @@ Estado real, **no apto para producción**:
 - Los usuarios sembrados traen hashes de relleno, no contraseñas reales.
 - Positivo: transferencias, recargas y pagos usan transacciones SQL y consultas parametrizadas.
 
-## 🚧 Lo que todavía no existe
+## Lo que todavía no existe
 
 - Integración bancaria, pasarela de pagos, QR interoperable o cualquier movimiento de dinero real.
 - Sin tests de la app, sin CI, sin despliegue, sin capturas.
 
-## 📄 Licencia
+## Licencia
 
 [MIT](LICENSE).
 

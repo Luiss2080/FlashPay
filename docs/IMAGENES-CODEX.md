@@ -10,7 +10,7 @@ Este documento lista todas las imágenes que hay que generar con Codex para que 
 
 **Concepto:** billetera digital rápida, segura y cercana: enviar, cobrar con QR, pagar servicios, recargar y ahorrar con metas. El rayo de FlashPay representa la velocidad y el ámbar, la energía del dinero que se mueve.
 
-> ⚠️ **Cambio de paleta obligatorio.** Hoy `src/utils/theme.ts` usa morado `#742384` y turquesa `#00CBB2`, que son la identidad de Yape (otra marca real). FlashPay debe tener su propia identidad, y por eso se adopta la del `docs/assets/logo.svg`: **violeta + ámbar**. Hay que actualizar `src/utils/theme.ts` con los tokens de abajo en una tarea aparte. Ninguna imagen de este documento debe usar `#742384` ni `#00CBB2`.
+> **Atención:** **Cambio de paleta obligatorio.** Hoy `src/utils/theme.ts` usa morado `#742384` y turquesa `#00CBB2`, que son la identidad de Yape (otra marca real). FlashPay debe tener su propia identidad, y por eso se adopta la del `docs/assets/logo.svg`: **violeta + ámbar**. Hay que actualizar `src/utils/theme.ts` con los tokens de abajo en una tarea aparte. Ninguna imagen de este documento debe usar `#742384` ni `#00CBB2`.
 
 | Token | Hex | Uso |
 |---|---|---|
