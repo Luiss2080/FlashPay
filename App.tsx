@@ -1,5 +1,6 @@
+import "./global.css";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { Provider as PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AppNavigator from "./src/navigation/AppNavigator";
@@ -10,7 +11,7 @@ export default function App() {
     <SafeAreaProvider>
       <PaperProvider>
         <DialogosProvider>
-          <View style={styles.container}>
+          <View className="flex-1 bg-white">
             <AppNavigator />
           </View>
         </DialogosProvider>
@@ -18,10 +19,3 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-});
