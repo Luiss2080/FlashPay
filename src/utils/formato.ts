@@ -63,3 +63,11 @@ export function errorMonto(texto: string, maximo = MONTO_MAXIMO): string | undef
   if (n > maximo) return `El máximo es ${soles(maximo)}`;
   return undefined;
 }
+
+/** Código de cliente o suministro: 4 a 30 letras, números o guiones (lo mismo valida el backend). */
+export function errorCodigoCliente(codigo: string): string | undefined {
+  const c = codigo.trim().replace(/\s+/g, "");
+  if (!c) return "Escribe tu código o número de suministro";
+  if (!/^[A-Za-z0-9-]{4,30}$/.test(c)) return "Usa de 4 a 30 letras o números";
+  return undefined;
+}

@@ -6,7 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 
 import { colors } from "../../utils/theme";
-import { leerMonto, soles } from "../../utils/formato";
+import { errorMonto, leerMonto, soles } from "../../utils/formato";
 import { crearQRCobro } from "../../utils/qr";
 import { espacios, neutros } from "../../ui/tokens";
 import {
@@ -38,7 +38,7 @@ const PantallaCobrar = () => {
   }, []);
 
   const monto = leerMonto(texto);
-  const errorMonto = texto && monto === null ? "Escribe un monto válido, por ejemplo 25.50" : undefined;
+  const errorMontoCobro = texto ? errorMonto(texto) : undefined;
   const qr = useMemo(() => (usuario ? crearQRCobro(usuario, monto) : ""), [usuario, monto]);
 
   const compartir = () =>
@@ -89,7 +89,7 @@ const PantallaCobrar = () => {
                 keyboardType="decimal-pad"
                 value={texto}
                 onChangeText={setTexto}
-                error={errorMonto}
+                error={errorMontoCobro}
               />
               <Chips
                 opciones={MONTOS.map((m) => ({ valor: m as string, texto: `S/ ${m}` }))}

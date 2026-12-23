@@ -7,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
-import { leerMonto, soles } from "../../utils/formato";
+import { errorCodigoCliente, errorMonto, leerMonto, soles } from "../../utils/formato";
 import { espacios, neutros, radios, sombra } from "../../ui/tokens";
 import { categoriaServicio, categoriasServicio, ilustraciones } from "../../ui/imagenes";
 import {
@@ -99,8 +99,8 @@ const PantallaServicios = () => {
 
   const monto = leerMonto(texto);
   const errores = {
-    codigo: !codigo.trim() ? "Escribe tu código o número de suministro" : undefined,
-    monto: !texto ? "Escribe el monto del recibo" : monto === null ? "Escribe un monto válido" : undefined,
+    codigo: errorCodigoCliente(codigo),
+    monto: !texto ? "Escribe el monto del recibo" : errorMonto(texto),
   };
 
   const pagar = async () => {

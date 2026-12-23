@@ -7,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
-import { leerMonto } from "../../utils/formato";
+import { errorMonto, leerMonto } from "../../utils/formato";
 import { ICONOS_META } from "../../utils/iconosMeta";
 import { imagenMeta } from "../../ui/imagenes";
 import { espacios, neutros, radios } from "../../ui/tokens";
@@ -38,7 +38,7 @@ const PantallaCrearMeta = () => {
   const monto = leerMonto(texto);
   const errores = {
     titulo: !titulo.trim() ? "Ponle un nombre a tu meta" : titulo.trim().length > 60 ? "Máximo 60 caracteres" : undefined,
-    monto: !texto ? "Escribe cuánto quieres ahorrar" : monto === null ? "Escribe un monto válido" : undefined,
+    monto: !texto ? "Escribe cuánto quieres ahorrar" : errorMonto(texto),
   };
 
   const guardar = async () => {

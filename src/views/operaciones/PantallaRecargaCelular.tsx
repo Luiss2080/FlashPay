@@ -5,7 +5,7 @@ import { useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
 import { hapticFeedback } from "../../utils/haptics";
-import { leerMonto, soles } from "../../utils/formato";
+import { errorMonto, leerMonto, soles } from "../../utils/formato";
 import { espacios, neutros } from "../../ui/tokens";
 import { ilustraciones } from "../../ui/imagenes";
 import {
@@ -37,7 +37,7 @@ const PantallaRecargaCelular = () => {
   const monto = leerMonto(texto);
   const errores = {
     telefono: telefono.length !== 9 ? "Escribe un celular de 9 dígitos" : undefined,
-    monto: !texto ? "Elige o escribe un monto" : monto === null ? "Escribe un monto válido" : undefined,
+    monto: !texto ? "Elige o escribe un monto" : errorMonto(texto),
   };
 
   const recargar = async () => {

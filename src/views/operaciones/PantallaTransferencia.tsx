@@ -8,7 +8,7 @@ import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
-import { leerMonto, soles } from "../../utils/formato";
+import { errorMonto, leerMonto, soles } from "../../utils/formato";
 import { espacios, neutros } from "../../ui/tokens";
 import {
   Aparece,
@@ -61,12 +61,8 @@ const PantallaTransferencia = () => {
 
   const monto = leerMonto(texto);
   const errores = {
-    telefono: telefono.length !== 9 ? "Escribe un celular de 9 dígitos" : undefined,
-    monto: !texto
-      ? "Escribe el monto"
-      : monto === null
-        ? "Escribe un monto válido, por ejemplo 25.50"
-        : undefined,
+    telefono: !/^9\d{8}$/.test(telefono) ? "Escribe un celular de 9 dígitos que empiece con 9" : undefined,
+    monto: errorMonto(texto),
   };
 
   const enviar = async () => {
