@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Share, StyleSheet, Text, View } from "react-native";
+import { Share, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
@@ -59,7 +59,7 @@ const PantallaCobrar = () => {
       }
     >
       {cargando ? (
-        <Hoja style={estilos.centro}>
+        <Hoja className="items-center">
           <Skeleton width={220} height={220} />
         </Hoja>
       ) : !usuario ? (
@@ -67,14 +67,14 @@ const PantallaCobrar = () => {
       ) : (
         <>
           <Aparece>
-            <Hoja style={estilos.centro} relleno={espacios.xxl}>
-              <View style={estilos.marcoQR} accessible accessibilityLabel={`Código QR de cobro${monto ? ` por ${soles(monto)}` : ""}`}>
+            <Hoja className="items-center" relleno={espacios.xxl}>
+              <View className="rounded-boton border-2 border-marca-suave p-3" accessible accessibilityLabel={`Código QR de cobro${monto ? ` por ${soles(monto)}` : ""}`}>
                 <QRCode value={qr} size={208} color={neutros.tinta} backgroundColor="#FFFFFF" />
               </View>
-              <Text style={estilos.nombre}>{usuario.nombre}</Text>
-              {usuario.telefono ? <Text style={estilos.telefono}>{usuario.telefono}</Text> : null}
-              <View style={estilos.pildora}>
-                <Text style={estilos.textoPildora}>{monto ? `Cobro de ${soles(monto)}` : "Monto libre"}</Text>
+              <Text className="mt-4 text-lg font-extrabold text-tinta">{usuario.nombre}</Text>
+              {usuario.telefono ? <Text className="mt-0.5 text-[14px] text-gris">{usuario.telefono}</Text> : null}
+              <View className="mt-3 rounded-pildora bg-ambar-suave px-3.5 py-1.5">
+                <Text className="text-[13.5px] font-bold text-ambar-oscuro">{monto ? `Cobro de ${soles(monto)}` : "Monto libre"}</Text>
               </View>
             </Hoja>
           </Aparece>
@@ -106,20 +106,5 @@ const PantallaCobrar = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  centro: { alignItems: "center" },
-  marcoQR: { padding: espacios.m, borderRadius: 18, borderWidth: 2, borderColor: "#EDE9FE" },
-  nombre: { marginTop: espacios.l, fontSize: 18, fontWeight: "800", color: neutros.tinta },
-  telefono: { marginTop: 2, fontSize: 14, color: neutros.gris },
-  pildora: {
-    marginTop: espacios.m,
-    backgroundColor: "#FEF3C7",
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  textoPildora: { color: colors.secondaryDark, fontWeight: "700", fontSize: 13.5 },
-});
 
 export default PantallaCobrar;
