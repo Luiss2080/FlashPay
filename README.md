@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="MIT" />
-  <img src="https://img.shields.io/badge/tests-no%20hay-lightgrey?style=for-the-badge" alt="Sin tests" />
+  <img src="https://img.shields.io/badge/tests-backend%20%2B%20app-15803D?style=for-the-badge" alt="Pruebas en backend y app" />
   <p>
     <a href="#inicio-rápido">Inicio rápido</a> ·
     <a href="#características">Características</a> ·
@@ -22,7 +22,14 @@
 
 ## Vista rápida
 
-No se pudieron generar capturas (requiere MySQL y emulador/Expo Go). Flujo principal de la app:
+<p>
+  <img src="docs/capturas/app/celular-claro-01-inicio.png" width="200" alt="Inicio en tema claro" />
+  <img src="docs/capturas/app/celular-oscuro-01-inicio.png" width="200" alt="Inicio en tema oscuro" />
+  <img src="docs/capturas/app/celular-claro-04-preferencias.png" width="200" alt="Preferencias con tema y tamaño del texto" />
+  <img src="docs/capturas/app/celular-claro-07-agregar-saldo.png" width="200" alt="Agregar saldo con código de pago" />
+</p>
+
+Más capturas (celular y tablet, claro y oscuro) en [`docs/capturas/app/`](docs/capturas/app/). Flujo principal de la app:
 
 ```text
 Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo sesión)
@@ -37,11 +44,12 @@ Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo s
 
 | Característica | Detalle (verificado en código) |
 |---|---|
-| Login | `POST /auth/login` contra la tabla `Usuarios`; el cliente guarda `userToken` y `userData` en AsyncStorage |
+| Login | `POST /auth/login` contra la tabla `Usuarios` con freno de 5 intentos fallidos por correo (y 20 por IP) cada 15 min; el cliente guarda `userToken` y `userData` en AsyncStorage; si el token vence, vuelve al ingreso con aviso |
+| Recuperar contraseña | `POST /auth/forgot-password`, `/auth/verify-code`, `/auth/reset-password`: código de 6 dígitos (se guarda solo su HMAC), vence en 15 min, 5 intentos, uno por minuto. Sin servicio de correo, fuera de producción el código se muestra en la app y en la consola |
 | Biometría | `expo-local-authentication` en `PantallaLogin` y `PantallaSeguridad` |
 | Transferencias | `POST /api/transfer` por teléfono, con transacción SQL (descuenta, acredita y registra) |
 | Recargas y servicios | `POST /api/topup`, `POST /api/services`; catálogo en `GET /api/services` |
-| Depósito | `POST /api/deposit` |
+| Agregar saldo | Tarjeta: `POST /api/deposit` con tope de S/ 2 000 por vez y S/ 5 000 al día. Código de pago y voucher: `POST /api/deposit/pending` (el servidor genera el código de 8 dígitos o guarda la foto) y quedan «en espera» hasta confirmarlos con `cd backend && npm run acreditar -- <código>` (o `-- id <n> [rechazar]`) |
 | QR | Genera (`react-native-qrcode-svg`), escanea (`expo-camera`) y resuelve con `GET /api/resolve-qr` |
 | Metas de ahorro | `GET/POST /api/metas`, `POST /api/metas/add` |
 | Contactos, notificaciones, promos | `GET/POST /api/contacts`, `GET /api/notifications`, `GET /api/promos` |
@@ -54,7 +62,8 @@ Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo s
 | Límites y bloqueo | Límites diarios reales que el backend hace cumplir y pausa de todos los pagos |
 | Reclamos | `GET /api/support`, detalle y cierre: consultas, reclamos y sugerencias con su seguimiento |
 | Contactos frecuentes | `GET /api/contacts/frequent`, guardar como contacto y eliminar con «Deshacer» |
-| Diseño | React Native + Tailwind (NativeWind 4) con los tokens de CrucePass; responsive en celular y tablet (`useDiseno`) |
+| Diseño | React Native + Tailwind (NativeWind 4) con los tokens de CrucePass; responsive en celular y tablet (`useDiseno`). Guía en [`docs/GUIA-DISENO.md`](docs/GUIA-DISENO.md) |
+| Tema y texto | Tema Claro / Oscuro / Sistema y tamaño del texto (Normal, Grande, Muy grande) en Preferencias, guardados en el dispositivo; colores por variables de NativeWind (`src/ui/paletas.ts`) |
 | Documentación | `docs/` (instalación, configuración, estructura, plan CrucePass, imágenes) |
 
 ## Arquitectura
@@ -106,7 +115,7 @@ npm install
 npx expo start --web --port 8082   # o npx expo start para Expo Go
 ```
 
-Verificado: `npm ci` y `npx tsc --noEmit` del backend terminan sin errores. **No** se ejecutó contra MySQL ni en un dispositivo. La URL de la API está fija en `src/services/api.ts` como `http://localhost:3001`; para un teléfono físico hay que cambiarla por la IP de tu máquina.
+Verificado contra MySQL local y en el navegador (Expo web) a 412 × 915 y 820 × 1180. **No** se probó en un teléfono físico. La URL de la API se configura con `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:3001`; en un teléfono, la IP de tu computadora).
 
 <details>
 <summary>Estructura de carpetas</summary>
@@ -116,8 +125,10 @@ App.tsx, index.ts          # entrada de la app Expo
 src/views/                 # autenticacion, inicio, operaciones, metas, perfil, promociones, soporte, contactos
 src/components/ui/         # sistema de diseño (Hoja, Pulsa, Aparece, HojaApp, Toast, Graficos, Acordeon...)
 src/navigation/            # AppNavigator (Stack + Bottom Tabs)
-src/services/api.ts        # cliente axios
-src/utils/                 # theme, haptics, avatarUtils
+src/services/              # api.ts (axios + sesión vencida), preferencias, sesion
+src/ui/                    # tokens, paletas (claro/oscuro), tema (TemaProvider), escalaTexto, responsive
+src/utils/                 # formato, tarjeta, reglasClave, recargas, qr, haptics
+src/__tests__/             # pruebas de la lógica de la app (node --test)
 backend/src/               # index.ts, config/db.ts, routes/, controllers/
 backend/db/                # migrations/, seeders/, sql/init.sql, 002/003 sueltos
 docs/                      # documentación previa (01..06, especificaciones)
@@ -128,27 +139,37 @@ docs/                      # documentación previa (01..06, especificaciones)
 <details>
 <summary>Variables de entorno (backend/.env)</summary>
 
-`PORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (por defecto `localhost`, `root`, vacío, `FlashPay`). `backend/.env` ya no se versiona: copia `backend/.env.example` a `backend/.env` y completa los valores.
+`PORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (por defecto `localhost`, `root`, vacío, `FlashPay`), `JWT_SECRET` (obligatorio en producción), `CORS_ORIGINS` (orígenes web permitidos en producción, separados por coma) y `TRUST_PROXY` (si va detrás de un proxy). `backend/.env` no se versiona: copia `backend/.env.example` a `backend/.env` y completa los valores.
 
 </details>
 
 ## Pruebas
 
-El backend tiene 71 pruebas con Vitest + Supertest (`cd backend && npm test`): autenticación, operaciones, límites y pausa de pagos, preferencias, notificaciones, estadísticas, reclamos, historial y el aplicador de migraciones (con candado para no correr en paralelo). La app se revisa con `npm run typecheck`; todavía no tiene pruebas propias.
+```bash
+npm test               # app: 17 pruebas con node --test + tsx (src/__tests__)
+npm run typecheck      # tsc sin errores
+npm run lint           # ESLint (eslint-config-expo), 0 problemas
+cd backend && npm test # backend: Vitest + Supertest
+```
+
+- **Backend:** autenticación y freno de intentos, recuperación con código, transferencias (bloqueo de las dos cuentas en orden), servicios, depósito con topes, recargas pendientes, metas y perfil validados, CORS, límites y pausa de pagos, preferencias, notificaciones, estadísticas, reclamos, historial y migraciones.
+- **App:** montos y máximos, fechas, código de cliente, tarjeta (Luhn y vencimiento), reglas de contraseña, código de 6 dígitos, QR de cobro, sesión vencida, paletas (contraste AA en los dos temas y `global.css` igual a `paletas.ts`), tamaño de texto y recargas.
 
 ## Seguridad
 
 Estado real, **no apto para producción**:
 
-- Login con bcrypt (upgrade-on-login para cuentas antiguas en texto plano) y JWT HS256 firmado con `JWT_SECRET` (obligatorio en producción). Todas las rutas `/api` exigen `Authorization: Bearer <token>` y el usuario sale del token, no del cuerpo. Los montos deben ser positivos.
-- Sigue pendiente: `cors()` abierto, sin límite de intentos de login, sin revocación de tokens.
-- Los usuarios sembrados traen hashes de relleno, no contraseñas reales.
-- Positivo: transferencias, recargas y pagos usan transacciones SQL y consultas parametrizadas.
+- Login con bcrypt y JWT HS256 (12 h) firmado con `JWT_SECRET`. Todas las rutas `/api` exigen `Authorization: Bearer <token>`, el usuario sale del token y cada consulta filtra por él.
+- Montos y saldos siempre en el servidor: transacciones con `FOR UPDATE` (en transferencias se bloquean las dos cuentas en orden de id para que no haya deadlock), máximo S/ 100 000 por operación, límites diarios y pausa de pagos.
+- Freno de fuerza bruta en el login y en la recuperación (en memoria: con varias instancias haría falta Redis o la base).
+- CORS con lista de orígenes; consultas parametrizadas; errores de MySQL no llegan al cliente.
+- Pendiente: revocación de tokens y envío real del código por correo (necesita un servicio SMTP).
 
 ## Lo que todavía no existe
 
-- Integración bancaria, pasarela de pagos, QR interoperable o cualquier movimiento de dinero real.
-- Sin tests de la app, sin CI ni despliegue. Tema oscuro e idiomas todavía no.
+- Integración bancaria, pasarela de pagos, QR interoperable o cualquier movimiento de dinero real. Las recargas pendientes se confirman a mano con `npm run acreditar`.
+- Envío del código de recuperación por correo (sin servicio de correo contratado).
+- Revisión con TalkBack en un teléfono físico, CI y despliegue. Idiomas: solo español.
 
 ## Licencia
 
