@@ -209,22 +209,24 @@ const PantallaNotificaciones = () => {
                   return (
                     <Aparece key={n.id_notificacion ?? i} indice={indiceAnimacion++}>
                       <FilaDeslizable accion={{ texto: "Eliminar", icono: "trash-outline", fondo: "bg-peligro", onPress: () => eliminar(n) }}>
-                        <Pressable
-                          onPress={() => abrir(n)}
-                          onLongPress={() => masOpciones(n)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`${nueva ? "Nueva. " : ""}${n.titulo}. ${n.mensaje}`}
-                          accessibilityHint="Mantén presionado para más opciones"
-                          className={`flex-row items-start p-3 ${i > 0 ? "border-t border-linea" : ""} ${nueva ? "bg-marca-tinte" : "bg-white"}`}
-                        >
-                          <View className={`h-11 w-11 items-center justify-center rounded-icono ${e.fondo}`}>
-                            <Ionicons name={e.icono} size={22} color={e.color} />
-                          </View>
-                          <View className="ml-3 flex-1">
-                            <Text className={`text-[15px] text-tinta ${nueva ? "font-extrabold" : "font-bold"}`}>{n.titulo}</Text>
-                            <Text className="mt-0.5 text-[14px] leading-[19px] text-gris">{n.mensaje}</Text>
-                            <Text className="mt-1.5 text-[12px] text-gris">{fechaHora(n.fecha)}</Text>
-                          </View>
+                        <View className={`flex-row items-start p-3 ${i > 0 ? "border-t border-linea" : ""} ${nueva ? "bg-marca-tinte" : "bg-white"}`}>
+                          <Pressable
+                            onPress={() => abrir(n)}
+                            onLongPress={() => masOpciones(n)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${nueva ? "Nueva. " : ""}${n.titulo}. ${n.mensaje}`}
+                            accessibilityHint="Mantén presionado para más opciones"
+                            className="flex-1 flex-row items-start"
+                          >
+                            <View className={`h-11 w-11 items-center justify-center rounded-icono ${e.fondo}`}>
+                              <Ionicons name={e.icono} size={22} color={e.color} />
+                            </View>
+                            <View className="ml-3 flex-1">
+                              <Text className={`text-[15px] text-tinta ${nueva ? "font-extrabold" : "font-bold"}`}>{n.titulo}</Text>
+                              <Text className="mt-0.5 text-[14px] leading-[19px] text-gris">{n.mensaje}</Text>
+                              <Text className="mt-1.5 text-[12px] text-gris">{fechaHora(n.fecha)}</Text>
+                            </View>
+                          </Pressable>
                           <View className="ml-1 items-center gap-2">
                             {nueva ? <View className="mt-1.5 h-2.5 w-2.5 rounded-full bg-ambar" accessibilityLabel="Nueva" /> : null}
                             <Pressable
@@ -237,7 +239,7 @@ const PantallaNotificaciones = () => {
                               <Ionicons name="ellipsis-vertical" size={18} color="#5E6B78" />
                             </Pressable>
                           </View>
-                        </Pressable>
+                        </View>
                       </FilaDeslizable>
                     </Aparece>
                   );
