@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
@@ -87,14 +87,14 @@ const PantallaRecargaCelular = () => {
       {/* Hoja con la ilustración y el operador, montada sobre la cabecera como en CrucePass. */}
       <Aparece>
         <Hoja relleno={espacios.l}>
-          <View style={estilos.presentacion}>
-            <Image source={ilustraciones.recargaCelular} style={estilos.ilustracion} accessibilityIgnoresInvertColors />
+          <View className="mb-3 flex-row items-center gap-3">
+            <Image source={ilustraciones.recargaCelular} style={{ width: 84, height: 84 }} accessibilityIgnoresInvertColors />
             <View style={{ flex: 1 }}>
-              <Text style={estilos.titulo}>Saldo al instante</Text>
-              <Text style={estilos.texto}>La recarga llega en segundos y se descuenta de tu billetera.</Text>
+              <Text className="text-base font-extrabold text-tinta">Saldo al instante</Text>
+              <Text className="mt-0.5 text-[13px] leading-[18px] text-gris">La recarga llega en segundos y se descuenta de tu billetera.</Text>
             </View>
           </View>
-          <Text style={estilos.etiqueta}>Operador</Text>
+          <Text className="mb-2 text-[14px] font-bold text-tinta">Operador</Text>
           <Chips opciones={OPERADORES} valor={operador} onCambiar={setOperador} />
         </Hoja>
       </Aparece>
@@ -127,13 +127,5 @@ const PantallaRecargaCelular = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  presentacion: { flexDirection: "row", alignItems: "center", gap: espacios.m, marginBottom: espacios.m },
-  ilustracion: { width: 84, height: 84 },
-  titulo: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
-  texto: { fontSize: 13, color: neutros.gris, marginTop: 2, lineHeight: 18 },
-  etiqueta: { fontSize: 14, fontWeight: "700", color: neutros.tinta, marginBottom: espacios.s },
-});
 
 export default PantallaRecargaCelular;
