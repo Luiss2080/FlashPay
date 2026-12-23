@@ -21,4 +21,4 @@
 - `src/controllers/`: lógica (auth, recuperar, operaciones, recargas, metas, datos, usuario, preferencias, soporte, notificaciones, estadísticas).
 - `src/routes/`: `/auth` y `/api` (con JWT). `src/utils/`: montos, auth, intentos, preferencias, reglas de contraseña.
 - `src/db/`: aplicador de migraciones. `src/scripts/`: `acreditarRecarga.ts`.
-- `db/migrations/` (001–010), `db/seeders/`. `tests/`: pruebas con Vitest.
+- `db/migrations/` (001–011), `db/seeders/`. `tests/`: pruebas con Vitest.

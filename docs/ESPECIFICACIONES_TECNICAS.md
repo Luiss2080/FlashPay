@@ -55,7 +55,7 @@ FlashPay es un prototipo de billetera digital con marca propia para transferenci
 
 ## Base de datos
 
-Esquema en `backend/db/migrations` (001 a 010) y en los scripts sueltos `backend/db/002_promos_migration.sql` y `003_metas_migration.sql`:
+Esquema en `backend/db/migrations` (001 a 011) y en los scripts sueltos `backend/db/002_promos_migration.sql` y `003_metas_migration.sql`:
 
 - `Usuarios`, `Transacciones`, `QR_Pagos`, `Servicios`, `Contactos`, `Notificaciones`, `Metas`, `Promociones`, `Pagos_Servicios`.
 - `TicketsSoporte` (reclamos con seguimiento), `PreferenciasUsuario` (avisos, límites, pausa).
