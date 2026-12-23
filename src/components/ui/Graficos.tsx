@@ -111,7 +111,7 @@ export function GraficoDona({ datos, tamano = 180, grosor = 22, centro, subcentr
     >
       <Svg width={tamano} height={tamano} style={{ position: "absolute" }}>
         <Circle cx={tamano / 2} cy={tamano / 2} r={radio} stroke="#EEF1F5" strokeWidth={grosor} fill="none" />
-        <G rotation={-90} origin={`${tamano / 2}, ${tamano / 2}`}>
+        <G transform={`rotate(-90 ${tamano / 2} ${tamano / 2})`}>
           {datos.map((d, i) => {
             const largo = (d.valor / total) * perimetro;
             const inicio = acumulado;
