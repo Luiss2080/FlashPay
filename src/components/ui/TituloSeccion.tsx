@@ -1,8 +1,5 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-
-import { colors } from "../../utils/theme";
-import { espacios, neutros, tipografia } from "../../ui/tokens";
+import { Pressable, Text, View } from "react-native";
 
 type Props = {
   titulo: string;
@@ -14,29 +11,16 @@ type Props = {
 /** Título de sección con la barra vertical de acento (equivale a `TituloSeccion`). */
 export function TituloSeccion({ titulo, accion, onAccion }: Props) {
   return (
-    <View style={estilos.fila}>
-      <View style={estilos.barra} />
-      <Text accessibilityRole="header" style={estilos.titulo}>
+    <View className="mb-3 flex-row items-center">
+      <View className="mr-2 h-[18px] w-1 rounded-sm bg-ambar" />
+      <Text accessibilityRole="header" className="flex-1 text-seccion font-bold text-tinta">
         {titulo}
       </Text>
       {accion && onAccion ? (
         <Pressable accessibilityRole="button" onPress={onAccion} hitSlop={8}>
-          <Text style={estilos.accion}>{accion}</Text>
+          <Text className="text-[14px] font-bold text-marca">{accion}</Text>
         </Pressable>
       ) : null}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: "row", alignItems: "center", marginBottom: espacios.m },
-  barra: {
-    width: 4,
-    height: 18,
-    borderRadius: 2,
-    backgroundColor: colors.secondary,
-    marginRight: espacios.s,
-  },
-  titulo: { ...tipografia.seccion, flex: 1, color: neutros.tinta },
-  accion: { fontSize: 14, fontWeight: "700", color: colors.primary },
-});
