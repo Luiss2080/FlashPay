@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -140,9 +140,9 @@ const PantallaRegistro = () => {
           {REGLAS_CLAVE.map((regla) => {
             const cumple = regla.cumple(clave);
             return (
-              <View key={regla.id} style={estilos.regla} accessible accessibilityLabel={`${regla.texto}: ${cumple ? "cumple" : "falta"}`}>
+              <View key={regla.id} className="flex-row items-center gap-2 py-[5px]" accessible accessibilityLabel={`${regla.texto}: ${cumple ? "cumple" : "falta"}`}>
                 <Ionicons name={cumple ? "checkmark-circle" : "ellipse-outline"} size={20} color={cumple ? colors.success : neutros.gris} />
-                <Text style={[estilos.textoRegla, cumple && { color: neutros.tinta }]}>{regla.texto}</Text>
+                <Text className={`text-[14px] ${cumple ? "text-tinta" : "text-gris"}`}>{regla.texto}</Text>
               </View>
             );
           })}
@@ -151,7 +151,7 @@ const PantallaRegistro = () => {
 
       {/* Casilla y enlace separados: tocar la casilla no debe abrir los términos. */}
       <Aparece indice={2}>
-        <View style={estilos.filaAcepta}>
+        <View className="flex-row items-center gap-2">
           <Pulsa
             accessibilityRole="checkbox"
             accessibilityState={{ checked: acepta }}
@@ -160,39 +160,27 @@ const PantallaRegistro = () => {
               hapticFeedback.selection();
               setAcepta(!acepta);
             }}
-            style={estilos.acepta}
+            className="min-h-[44px] flex-1 flex-row items-center gap-2"
           >
             <Ionicons name={acepta ? "checkbox" : "square-outline"} size={24} color={acepta ? colors.primary : neutros.gris} />
-            <Text style={estilos.textoAcepta}>Acepto los términos y condiciones</Text>
+            <Text className="flex-1 text-[14px] text-tinta">Acepto los términos y condiciones</Text>
           </Pulsa>
-          <Pulsa accessibilityRole="link" accessibilityLabel="Leer los términos y condiciones" onPress={() => navigation.navigate("Terms")} style={estilos.leer}>
-            <Text style={estilos.enlace}>Leer</Text>
+          <Pulsa accessibilityRole="link" accessibilityLabel="Leer los términos y condiciones" onPress={() => navigation.navigate("Terms")} className="min-h-[44px] justify-center px-3">
+            <Text className="font-bold text-marca">Leer</Text>
           </Pulsa>
         </View>
       </Aparece>
 
       <Aparece indice={3}>
         <BotonDegradado texto="Crear cuenta" icono="person-add-outline" onPress={crear} cargando={enviando} />
-        <Pulsa accessibilityLabel="Ya tengo cuenta, ingresar" onPress={() => navigation.goBack()} style={estilos.volver}>
-          <Text style={estilos.textoVolver}>
-            ¿Ya tienes cuenta? <Text style={estilos.enlace}>Ingresa</Text>
+        <Pulsa accessibilityLabel="Ya tengo cuenta, ingresar" onPress={() => navigation.goBack()} className="mt-2 min-h-[48px] items-center justify-center">
+          <Text className="text-[14.5px] text-gris">
+            ¿Ya tienes cuenta? <Text className="font-bold text-marca">Ingresa</Text>
           </Text>
         </Pulsa>
       </Aparece>
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  regla: { flexDirection: "row", alignItems: "center", gap: espacios.s, paddingVertical: 5 },
-  textoRegla: { fontSize: 14, color: neutros.gris },
-  filaAcepta: { flexDirection: "row", alignItems: "center", gap: espacios.s },
-  acepta: { flex: 1, flexDirection: "row", alignItems: "center", gap: espacios.s, minHeight: 44 },
-  leer: { minHeight: 44, paddingHorizontal: espacios.m, justifyContent: "center" },
-  textoAcepta: { flex: 1, fontSize: 14, color: neutros.tinta },
-  enlace: { color: colors.primary, fontWeight: "700" },
-  volver: { minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: espacios.s },
-  textoVolver: { fontSize: 14.5, color: neutros.gris },
-});
 
 export default PantallaRegistro;
