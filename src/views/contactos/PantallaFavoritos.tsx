@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useState } from "react";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -8,6 +8,8 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
 import { espacios, neutros } from "../../ui/tokens";
+import { useDiseno } from "../../ui/responsive";
+import { soles } from "../../utils/formato";
 import { vacios } from "../../ui/imagenes";
 import {
   Aparece,
@@ -19,16 +21,20 @@ import {
   Hoja,
   Pantalla,
   Pulsa,
+  TituloSeccion,
   useDialogos,
 } from "../../components/ui";
 
 const conEspacios = (t: string) => String(t || "").replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
 
-/** Mis contactos: enviar dinero con un toque, buscar y eliminar. */
+/** Mis contactos: frecuentes, enviar con un toque, buscar, guardar y eliminar con «Deshacer». */
 const PantallaFavoritos = () => {
   const navigation = useNavigation<any>();
-  const { opciones, confirmar, avisar } = useDialogos();
+  const { opciones, toast } = useDialogos();
+  const { tablet } = useDiseno();
   const [contactos, setContactos] = useState<any[]>([]);
+  const [frecuentes, setFrecuentes] = useState<any[]>([]);
+  const borrados = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const [cargando, setCargando] = useState(true);
   const [refrescando, setRefrescando] = useState(false);
   const [error, setError] = useState(false);
@@ -37,9 +43,14 @@ const PantallaFavoritos = () => {
   const cargar = useCallback(async () => {
     setError(false);
     try {
-      const r = await api.get("/api/contacts");
-      if (r.data.status === "success") setContactos(r.data.contacts || []);
-      else setError(true);
+      const [r, f] = await Promise.all([
+        api.get("/api/contacts"),
+        api.get("/api/contacts/frequent").catch(() => null),
+      ]);
+      if (r.data.status === "success") {
+        setContactos((r.data.contacts || []).filter((c: any) => !borrados.current.has(c.id_contacto)));
+      } else setError(true);
+      setFrecuentes(f?.data?.frequent || []);
     } catch {
       setError(true);
     } finally {
@@ -54,6 +65,32 @@ const PantallaFavoritos = () => {
     }, [cargar]),
   );
 
+  // Al salir, los borrados pendientes se confirman en el backend.
+  useEffect(() => {
+    const mapa = borrados.current;
+    return () => {
+      mapa.forEach((t, id) => {
+        clearTimeout(t);
+        api.delete(`/api/contacts/${id}`).catch(() => undefined);
+      });
+      mapa.clear();
+    };
+  }, []);
+
+  const telefonosGuardados = useMemo(() => new Set(contactos.map((c) => String(c.telefono))), [contactos]);
+
+  const guardar = async (f: any) => {
+    try {
+      const r = await api.post("/api/contacts", { contact_phone: f.telefono });
+      if (r.data.status !== "success") throw new Error(r.data.message);
+      hapticFeedback.success();
+      toast({ mensaje: `${f.nombre} ahora está en tus contactos`, icono: "person-add" });
+      cargar();
+    } catch (e: any) {
+      toast({ mensaje: e?.response?.data?.message || "No pudimos guardarlo", icono: "alert-circle-outline" });
+    }
+  };
+
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     const digitos = q.replace(/\D/g, "");
@@ -64,24 +101,33 @@ const PantallaFavoritos = () => {
     });
   }, [contactos, busqueda]);
 
-  const eliminar = async (c: any, nombre: string) => {
+  const eliminar = (c: any, nombre: string) => {
     hapticFeedback.warning();
-    const ok = await confirmar({
-      titulo: `¿Eliminar a ${nombre}?`,
-      mensaje: "Dejará de aparecer en tus contactos. Puedes volver a agregarlo al enviarle dinero.",
+    const id = c.id_contacto;
+    setContactos((lista) => lista.filter((x) => x.id_contacto !== id));
+    const t = setTimeout(async () => {
+      borrados.current.delete(id);
+      try {
+        await api.delete(`/api/contacts/${id}`);
+      } catch {
+        toast({ mensaje: "No se pudo eliminar. Revisa tu conexión.", icono: "cloud-offline-outline" });
+        cargar();
+      }
+    }, 4500);
+    borrados.current.set(id, t);
+    toast({
+      mensaje: `Eliminaste a ${nombre}`,
       icono: "trash-outline",
-      textoAceptar: "Eliminar",
+      duracion: 4500,
+      accion: {
+        texto: "Deshacer",
+        onPress: () => {
+          clearTimeout(t);
+          borrados.current.delete(id);
+          setContactos((lista) => [...lista, c].sort((a, b) => String(a.alias).localeCompare(String(b.alias))));
+        },
+      },
     });
-    if (!ok) return;
-    try {
-      const r = await api.delete(`/api/contacts/${c.id_contacto}`);
-      if (r.data.status !== "success") throw new Error();
-      setContactos((lista) => lista.filter((x) => x.id_contacto !== c.id_contacto));
-      hapticFeedback.success();
-    } catch {
-      hapticFeedback.error();
-      avisar({ tipo: "error", titulo: "No se pudo eliminar", mensaje: "Revisa tu conexión e inténtalo de nuevo." });
-    }
   };
 
   const abrir = (c: any) => {
@@ -110,6 +156,47 @@ const PantallaFavoritos = () => {
       refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />}
       pie={<BotonDegradado texto="Enviar a un número nuevo" icono="person-add-outline" onPress={() => navigation.navigate("Transfer")} />}
     >
+      {!cargando && frecuentes.length > 0 && !busqueda ? (
+        <Aparece>
+          <TituloSeccion titulo="A quién le envías más" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3 pb-1">
+            {frecuentes.map((f, i) => {
+              const guardado = telefonosGuardados.has(String(f.telefono));
+              return (
+                <Aparece key={f.id_usuario} indice={i}>
+                  <View className="w-[132px] items-center rounded-tarjeta bg-white p-3 shadow-suave">
+                  <Pulsa
+                    accessibilityLabel={`${f.nombre}, ${f.veces} envíos. Enviar dinero`}
+                    onPress={() => navigation.navigate("Transfer", { phone: f.telefono })}
+                    className="items-center"
+                  >
+                    <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: getAvatarColor(f.nombre) }}>
+                      <Text className="text-[15px] font-extrabold text-white">{getInitials(f.nombre)}</Text>
+                    </View>
+                    <Text className="mt-2 text-center text-[13.5px] font-bold text-tinta" numberOfLines={1}>
+                      {f.nombre}
+                    </Text>
+                    <Text className="text-[12px] text-gris">
+                      {f.veces} {Number(f.veces) === 1 ? "envío" : "envíos"} · {soles(f.total)}
+                    </Text>
+                  </Pulsa>
+                    {guardado ? (
+                      <View className="mt-2 flex-row items-center gap-1">
+                        <Ionicons name="heart" size={13} color={colors.primary} />
+                        <Text className="text-[12px] font-bold text-marca">Guardado</Text>
+                      </View>
+                    ) : (
+                      <Pulsa accessibilityLabel={`Guardar a ${f.nombre} en contactos`} onPress={() => guardar(f)} className="mt-2 rounded-pildora bg-marca-suave px-3 py-1">
+                        <Text className="text-[12px] font-bold text-marca">Guardar</Text>
+                      </Pulsa>
+                    )}
+                  </View>
+                </Aparece>
+              );
+            })}
+          </ScrollView>
+        </Aparece>
+      ) : null}
       {contactos.length > 0 ? (
         <Aparece>
           <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre o número" />
@@ -125,7 +212,8 @@ const PantallaFavoritos = () => {
         <Aviso icono="search-outline" mensaje="Ningún contacto coincide con la búsqueda." accion="Borrar búsqueda" onAccion={() => setBusqueda("")} />
       ) : (
         <Aparece indice={1}>
-          <Hoja relleno={espacios.s}>
+          <TituloSeccion titulo="Mis contactos" />
+          <Hoja relleno={espacios.s} className={tablet ? "flex-row flex-wrap" : ""}>
             {filtrados.map((c, i) => {
               const nombre = c.alias || c.nombre || "Contacto";
               return (
@@ -133,16 +221,18 @@ const PantallaFavoritos = () => {
                   key={c.id_contacto ?? i}
                   accessibilityLabel={`${nombre}, ${conEspacios(c.telefono)}. Opciones`}
                   onPress={() => abrir(c)}
-                  style={[estilos.fila, i < filtrados.length - 1 && estilos.separador]}
+                  className={`min-h-[64px] flex-row items-center px-3 py-2 ${tablet ? "w-1/2" : ""} ${
+                    (tablet ? i >= 2 : i > 0) ? "border-t border-linea" : ""
+                  }`}
                 >
-                  <View style={[estilos.avatar, { backgroundColor: getAvatarColor(nombre) }]}>
-                    <Text style={estilos.iniciales}>{getInitials(nombre)}</Text>
+                  <View className="h-[46px] w-[46px] items-center justify-center rounded-full" style={{ backgroundColor: getAvatarColor(nombre) }}>
+                    <Text className="text-[15px] font-extrabold text-white">{getInitials(nombre)}</Text>
                   </View>
-                  <View style={estilos.textos}>
-                    <Text style={estilos.nombre} numberOfLines={1}>
+                  <View className="ml-3 flex-1">
+                    <Text className="text-[15.5px] font-bold text-tinta" numberOfLines={1}>
                       {nombre}
                     </Text>
-                    <Text style={estilos.telefono}>{conEspacios(c.telefono) || c.email}</Text>
+                    <Text className="mt-0.5 text-[13.5px] text-gris">{conEspacios(c.telefono) || c.email}</Text>
                   </View>
                   <Ionicons name="ellipsis-horizontal" size={20} color={neutros.gris} />
                 </Pulsa>
@@ -154,15 +244,5 @@ const PantallaFavoritos = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  fila: { flexDirection: "row", alignItems: "center", minHeight: 64, paddingHorizontal: espacios.m, paddingVertical: espacios.s },
-  separador: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: neutros.linea },
-  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
-  iniciales: { color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
-  textos: { flex: 1, marginLeft: espacios.m },
-  nombre: { fontSize: 15.5, fontWeight: "700", color: neutros.tinta },
-  telefono: { fontSize: 13.5, color: neutros.gris, marginTop: 2 },
-});
 
 export default PantallaFavoritos;
