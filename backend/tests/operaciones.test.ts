@@ -189,3 +189,12 @@ describe("metas y perfil validados en el servidor", () => {
     expect(query).not.toHaveBeenCalled();
   });
 });
+
+describe("CORS", () => {
+  it("acepta localhost en desarrollo y rechaza otros orígenes", async () => {
+    const ok = await request(app).get("/").set("Origin", "http://localhost:8082");
+    expect(ok.headers["access-control-allow-origin"]).toBe("http://localhost:8082");
+    const malo = await request(app).get("/").set("Origin", "https://sitio-ajeno.example");
+    expect(malo.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+});
