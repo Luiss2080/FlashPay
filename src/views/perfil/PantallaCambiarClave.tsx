@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -117,7 +117,7 @@ const PantallaCambiarClave = () => {
             return (
               <View
                 key={regla.id}
-                style={estilos.regla}
+                className="flex-row items-center py-1"
                 accessible
                 accessibilityLabel={`${regla.texto}: ${cumple ? "cumple" : "falta"}`}
               >
@@ -126,7 +126,7 @@ const PantallaCambiarClave = () => {
                   size={20}
                   color={cumple ? colors.success : neutros.gris}
                 />
-                <Text style={[estilos.textoRegla, cumple && { color: neutros.tinta }]}>{regla.texto}</Text>
+                <Text className={`ml-2 text-[14px] ${cumple ? "text-tinta" : "text-gris"}`}>{regla.texto}</Text>
               </View>
             );
           })}
@@ -157,10 +157,5 @@ const PantallaCambiarClave = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  regla: { flexDirection: "row", alignItems: "center", paddingVertical: 4 },
-  textoRegla: { marginLeft: 8, fontSize: 14, color: neutros.gris },
-});
 
 export default PantallaCambiarClave;
