@@ -1,9 +1,8 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
-import { espacios, neutros, radios } from "../../ui/tokens";
 import { Pulsa } from "./Pulsa";
 
 export type CuentaDemo = {
@@ -31,12 +30,14 @@ type Props = {
 export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
   if (!__DEV__) return null;
   return (
-    <View style={estilos.caja}>
-      <View style={estilos.cabeza}>
+    <View className="my-4">
+      <View className="mb-2 flex-row items-center gap-1.5">
         <Ionicons name="flash" size={14} color={colors.secondary} />
-        <Text style={estilos.titulo}>Acceso rápido de prueba</Text>
+        <Text className="text-[12.5px] font-bold tracking-wide text-gris">Acceso rápido de prueba</Text>
       </View>
-      <View style={estilos.fila}>
+      {/* Fila que pasa a la línea siguiente si no caben (en web, un ScrollView horizontal
+          se desplazaba al tocar y cortaba el primer chip). */}
+      <View className="flex-row flex-wrap gap-2">
         {cuentas.map((c) => {
           const activa = c.email === elegida;
           return (
@@ -45,14 +46,16 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
               accessibilityLabel={`Rellenar con la cuenta de ${c.etiqueta}`}
               accessibilityState={{ selected: activa }}
               onPress={() => onElegir(c)}
-              style={[estilos.chip, activa && estilos.chipActivo]}
+              className={`flex-row items-center gap-2 rounded-pildora border-[1.5px] py-2 pl-2 pr-3.5 ${
+                activa ? "border-marca bg-[#F3EEFF]" : "border-linea bg-white"
+              }`}
             >
-              <View style={[estilos.icono, activa && estilos.iconoActivo]}>
+              <View className={`h-[30px] w-[30px] items-center justify-center rounded-full ${activa ? "bg-marca" : "bg-[#EDE7FB]"}`}>
                 <Ionicons name={c.icono} size={16} color={activa ? "#FFFFFF" : colors.primary} />
               </View>
               <View>
-                <Text style={[estilos.etiqueta, activa && estilos.textoActivo]}>{c.etiqueta}</Text>
-                <Text style={[estilos.detalle, activa && estilos.detalleActivo]} numberOfLines={1}>
+                <Text className={`text-[13.5px] font-extrabold ${activa ? "text-marca" : "text-tinta"}`}>{c.etiqueta}</Text>
+                <Text className={`mt-px text-[11.5px] ${activa ? "text-[#5B3FA8]" : "text-gris"}`} numberOfLines={1}>
                   {c.detalle}
                 </Text>
               </View>
@@ -63,38 +66,3 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  caja: { marginTop: espacios.l, marginBottom: espacios.l },
-  cabeza: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: espacios.s },
-  titulo: { fontSize: 12.5, fontWeight: "700", color: neutros.gris, letterSpacing: 0.3 },
-  // Fila que pasa a la línea siguiente si no caben (en web, un ScrollView horizontal
-  // se desplazaba al tocar y cortaba el primer chip).
-  fila: { flexDirection: "row", flexWrap: "wrap", gap: espacios.s },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: espacios.s,
-    paddingVertical: 8,
-    paddingLeft: 8,
-    paddingRight: 14,
-    borderRadius: radios.pildora,
-    borderWidth: 1.5,
-    borderColor: neutros.linea,
-    backgroundColor: neutros.blanco,
-  },
-  chipActivo: { borderColor: colors.primary, backgroundColor: "#F3EEFF" },
-  icono: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#EDE7FB",
-  },
-  iconoActivo: { backgroundColor: colors.primary },
-  etiqueta: { fontSize: 13.5, fontWeight: "800", color: neutros.tinta },
-  textoActivo: { color: colors.primary },
-  detalle: { fontSize: 11.5, color: neutros.gris, marginTop: 1 },
-  detalleActivo: { color: "#5B3FA8" },
-});
