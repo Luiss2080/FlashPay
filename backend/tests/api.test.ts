@@ -115,7 +115,7 @@ describe("/api requires a valid token", () => {
     const res = await request(app)
       .post("/api/transfer")
       .set("Authorization", `Bearer ${signToken(7)}`)
-      .send({ id_emisor: 1, telefono: "555", monto: 20 });
+      .send({ id_emisor: 1, telefono: "987654321", monto: 20 });
     expect(res.status).toBe(200);
     const debit = connQuery.mock.calls.find((c) =>
       /saldo = saldo - \?/.test(c[0]),
@@ -134,7 +134,7 @@ describe("/api requires a valid token", () => {
     const res = await request(app)
       .post("/api/transfer")
       .set("Authorization", `Bearer ${signToken(7)}`)
-      .send({ telefono: "555", monto: 20 });
+      .send({ telefono: "987654321", monto: 20 });
     expect(res.status).toBe(200);
     expect(res.body.id_transaccion).toBe(321);
     expect(res.body.destinatario).toBe("Beto");
@@ -144,11 +144,12 @@ describe("/api requires a valid token", () => {
 
   it.each([
     ["/api/topup", { telefono: "999888777", operador: "Conecta", monto: 10 }],
-    ["/api/services", { id_servicio: 1, codigo_cliente: "A1", monto: 10 }],
+    ["/api/services", { id_servicio: 1, codigo_cliente: "A1234", monto: 10 }],
     ["/api/deposit", { metodo: "tarjeta", monto: 10 }],
   ])("%s returns the new operation id", async (ruta, cuerpo) => {
     connQuery.mockImplementation(async (sql: string) => {
       if (/SELECT saldo FROM Usuarios/.test(sql)) return [[{ saldo: "100.00" }]];
+      if (/FROM Servicios/.test(sql)) return [[{ id_servicio: 1, nombre: "Luz Andina" }]];
       if (/INSERT INTO Transacciones/.test(sql)) return [{ insertId: 77 }];
       return [{}];
     });
@@ -170,7 +171,7 @@ describe("/api requires a valid token", () => {
     const res = await request(app)
       .post("/api/transfer")
       .set("Authorization", `Bearer ${signToken(7)}`)
-      .send({ telefono: "555", monto: 20 });
+      .send({ telefono: "987654321", monto: 20 });
     expect(res.status).toBe(400);
     expect(res.body.message).toMatch(/ti mismo/);
     expect(connQuery.mock.calls.some((c) => /saldo = saldo/.test(c[0]))).toBe(false);
@@ -181,7 +182,7 @@ describe("/api requires a valid token", () => {
       const res = await request(app)
         .post("/api/transfer")
         .set("Authorization", `Bearer ${signToken(7)}`)
-        .send({ telefono: "555", monto });
+        .send({ telefono: "987654321", monto });
       expect(res.status).toBe(400);
     }
     expect(connQuery).not.toHaveBeenCalled();

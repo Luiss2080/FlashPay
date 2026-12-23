@@ -99,7 +99,7 @@ describe("las operaciones respetan las preferencias", () => {
     connQuery.mockImplementation(async (sql: string) => {
       if (/FROM PreferenciasUsuario/.test(sql)) return [[fila]];
       if (/SUM\(monto\)/.test(sql)) return [[{ total: gastadoHoy }]];
-      if (/FROM Usuarios WHERE id_usuario = \? FOR UPDATE/.test(sql)) return [[{ id_usuario: 7, saldo: "900.00" }]];
+      if (/FROM Usuarios WHERE id_usuario (= \?|IN \(\?, \?\)).*FOR UPDATE/.test(sql)) return [[{ id_usuario: 7, saldo: "900.00" }]];
       if (/WHERE telefono/.test(sql)) return [[{ id_usuario: 8, nombre: "Beto" }]];
       if (/SELECT saldo FROM Usuarios/.test(sql)) return [[{ saldo: "900.00" }]];
       return [{}];
@@ -107,7 +107,7 @@ describe("las operaciones respetan las preferencias", () => {
 
   it("con los pagos pausados no se mueve dinero", async () => {
     conPreferencias({ pagos_pausados: 1 });
-    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "555", monto: 20 });
+    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "987654321", monto: 20 });
     expect(res.status).toBe(400);
     expect(res.body.message).toMatch(/pausados/);
     expect(connQuery.mock.calls.some((c) => /saldo = saldo/.test(c[0]))).toBe(false);
@@ -115,7 +115,7 @@ describe("las operaciones respetan las preferencias", () => {
 
   it("no deja pasar el límite diario de envíos", async () => {
     conPreferencias({ limite_envio_diario: "100.00" }, 90);
-    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "555", monto: 20 });
+    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "987654321", monto: 20 });
     expect(res.status).toBe(400);
     expect(res.body.message).toMatch(/te quedan S\/ 10\.00/);
   });
@@ -132,7 +132,7 @@ describe("las operaciones respetan las preferencias", () => {
 
   it("al recibir una transferencia, el receptor recibe un aviso", async () => {
     conPreferencias({});
-    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "555", monto: 20 });
+    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "987654321", monto: 20 });
     expect(res.status).toBe(200);
     const aviso = connQuery.mock.calls.find((c) => /INSERT INTO Notificaciones/.test(c[0]))!;
     expect(aviso[1][0]).toBe(8);
@@ -141,7 +141,7 @@ describe("las operaciones respetan las preferencias", () => {
 
   it("sin avisos de movimientos no se crea la notificación", async () => {
     conPreferencias({ avisos_movimientos: 0 });
-    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "555", monto: 20 });
+    const res = await request(app).post("/api/transfer").set("Authorization", auth()).send({ telefono: "987654321", monto: 20 });
     expect(res.status).toBe(200);
     expect(connQuery.mock.calls.some((c) => /INSERT INTO Notificaciones/.test(c[0]))).toBe(false);
   });
