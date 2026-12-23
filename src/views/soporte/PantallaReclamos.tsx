@@ -99,7 +99,7 @@ const PantallaReclamos = () => {
                 >
                   <View className="flex-row items-center">
                     <View className={`h-10 w-10 items-center justify-center rounded-icono ${e.clase}`}>
-                      <Ionicons name={e.icono} size={20} color={e.color} />
+                      <Ionicons name={e.icono} size={20} color={paleta[e.color]} />
                     </View>
                     <View className="ml-3 flex-1">
                       <Text className="text-[12.5px] text-gris">
@@ -115,7 +115,7 @@ const PantallaReclamos = () => {
                   </Text>
                   <View className="mt-3 flex-row items-center justify-between">
                     <View className={`rounded-pildora px-3 py-1 ${e.clase}`}>
-                      <Text className="text-[12.5px] font-bold" style={{ color: e.color }}>
+                      <Text className="text-[12.5px] font-bold" style={{ color: paleta[e.color] }}>
                         {e.texto}
                       </Text>
                     </View>
