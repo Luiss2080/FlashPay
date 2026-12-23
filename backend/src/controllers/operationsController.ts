@@ -3,6 +3,7 @@ import { pool } from "../config/db";
 import { RowDataPacket } from "mysql2";
 import { uid } from "../middleware/auth";
 import { parseAmount } from "../utils/amount";
+import { controlarGasto, notificar } from "../utils/preferencias";
 
 export const transfer = async (req: Request, res: Response) => {
   const id_emisor = uid(req);
@@ -46,6 +47,7 @@ export const transfer = async (req: Request, res: Response) => {
     if (Number(receiver.id_usuario) === Number(id_emisor)) {
       throw new Error("No puedes enviarte dinero a ti mismo");
     }
+    await controlarGasto(connection, id_emisor, monto, "envio");
 
     // 3. Deduct from Sender
     await connection.query(
@@ -63,6 +65,20 @@ export const transfer = async (req: Request, res: Response) => {
     const [insert]: any = await connection.query(
       "INSERT INTO Transacciones (id_emisor, id_receptor, monto, tipo, descripcion) VALUES (?, ?, ?, 'transferencia', 'Transferencia')",
       [id_emisor, receiver.id_usuario, monto],
+    );
+
+    // 6. Aviso al que recibe (si tiene activos los avisos de movimientos)
+    const [emisorNombre] = await connection.query<RowDataPacket[]>(
+      "SELECT nombre FROM Usuarios WHERE id_usuario = ?",
+      [id_emisor],
+    );
+    const quien = (Array.isArray(emisorNombre) && emisorNombre[0]?.nombre) || "Un usuario FlashPay";
+    await notificar(
+      connection,
+      receiver.id_usuario,
+      "transaccion",
+      "Recibiste dinero",
+      `${quien} te envió S/ ${monto.toFixed(2)}.`,
     );
 
     await connection.commit();
@@ -112,6 +128,7 @@ export const topup = async (req: Request, res: Response) => {
     );
     if (rows.length === 0) throw new Error("Usuario no encontrado");
     if (parseFloat(rows[0].saldo) < monto) throw new Error("Saldo insuficiente");
+    await controlarGasto(connection, id_usuario, monto, "servicios");
 
     // Deduct
     await connection.query(
@@ -159,6 +176,7 @@ export const payService = async (req: Request, res: Response) => {
     );
     if (rows.length === 0) throw new Error("Usuario no encontrado");
     if (parseFloat(rows[0].saldo) < monto) throw new Error("Saldo insuficiente");
+    await controlarGasto(connection, id_usuario, monto, "servicios");
 
     // Deduct
     await connection.query(
