@@ -32,7 +32,7 @@ const PantallaEditarPerfil = () => {
   const errores = {
     nombre: nombre.trim().length < 3 ? "Escribe tu nombre completo" : undefined,
     correo: !CORREO.test(correo.trim()) ? "Escribe un correo válido" : undefined,
-    telefono: telefono && telefono.length !== 9 ? "El celular tiene 9 dígitos" : undefined,
+    telefono: !/^9\d{8}$/.test(telefono) ? "El celular debe tener 9 dígitos y empezar con 9" : undefined,
   };
 
   const guardar = async () => {

@@ -4,22 +4,32 @@ import { RowDataPacket } from "mysql2";
 import { uid } from "../middleware/auth";
 import { hashPassword, verifyPassword } from "../utils/auth";
 import { passwordProblem } from "../utils/passwordRules";
+import { parseCelular } from "../utils/amount";
 
 export const updateProfile = async (req: Request, res: Response) => {
   const user_id = uid(req);
-  const { nombre, email, telefono } = req.body;
+  const nombre = typeof req.body?.nombre === "string" ? req.body.nombre.trim().replace(/\s+/g, " ") : "";
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  const telefono = parseCelular(req.body?.telefono);
 
-  if (!nombre || !email) {
-    res
-      .status(400)
-      .json({ status: "error", message: "Faltan datos requeridos" });
+  // Mismas reglas que el registro.
+  const problema =
+    nombre.length < 3 || nombre.length > 100
+      ? "Escribe tu nombre completo"
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 100
+        ? "Escribe un correo válido"
+        : !telefono
+          ? "El celular debe tener 9 dígitos y empezar con 9"
+          : null;
+  if (problema) {
+    res.status(400).json({ status: "error", message: problema });
     return;
   }
 
   try {
     await pool.query(
       "UPDATE Usuarios SET nombre = ?, email = ?, telefono = ? WHERE id_usuario = ?",
-      [nombre, email, telefono || null, user_id],
+      [nombre, email, telefono, user_id],
     );
 
     const [rows] = await pool.query<RowDataPacket[]>(
