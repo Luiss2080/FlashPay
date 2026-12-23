@@ -158,13 +158,14 @@ const PantallaFavoritos = () => {
     >
       {!cargando && frecuentes.length > 0 && !busqueda ? (
         <Aparece>
+          <Hoja>
           <TituloSeccion titulo="A quién le envías más" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3 pb-1">
             {frecuentes.map((f, i) => {
               const guardado = telefonosGuardados.has(String(f.telefono));
               return (
                 <Aparece key={f.id_usuario} indice={i}>
-                  <View className="w-[132px] items-center rounded-tarjeta bg-white p-3 shadow-suave">
+                  <View className="w-[132px] items-center rounded-boton bg-fondo p-3">
                   <Pulsa
                     accessibilityLabel={`${f.nombre}, ${f.veces} envíos. Enviar dinero`}
                     onPress={() => navigation.navigate("Transfer", { phone: f.telefono })}
@@ -195,6 +196,7 @@ const PantallaFavoritos = () => {
               );
             })}
           </ScrollView>
+          </Hoja>
         </Aparece>
       ) : null}
       {contactos.length > 0 ? (
