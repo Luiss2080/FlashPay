@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -124,7 +124,7 @@ const PantallaTransferencia = () => {
         <Aparece>
           <TituloSeccion titulo="Tus contactos" accion="Ver todos" onAccion={() => navigation.navigate("Favorites")} />
           <Hoja>
-            <View style={estilos.contactos}>
+            <View className="flex-row justify-between">
               {contactos.slice(0, 5).map((c, i) => {
                 const digitos = soloDigitos(String(c.telefono || ""));
                 const elegido = digitos === telefono;
@@ -138,18 +138,15 @@ const PantallaTransferencia = () => {
                       hapticFeedback.selection();
                       setTelefono(digitos);
                     }}
-                    style={estilos.contacto}
+                    className="w-[58px] items-center"
                   >
                     <View
-                      style={[
-                        estilos.circulo,
-                        { backgroundColor: getAvatarColor(nombre) },
-                        elegido && estilos.circuloElegido,
-                      ]}
+                      className={`h-12 w-12 items-center justify-center rounded-full ${elegido ? "border-[3px] border-ambar" : ""}`}
+                      style={{ backgroundColor: getAvatarColor(nombre) }}
                     >
-                      <Text style={estilos.iniciales}>{getInitials(nombre)}</Text>
+                      <Text className="text-[15px] font-extrabold text-white">{getInitials(nombre)}</Text>
                     </View>
-                    <Text style={estilos.nombre} numberOfLines={1}>
+                    <Text className="mt-1.5 text-center text-[12px] text-tinta" numberOfLines={1}>
                       {nombre}
                     </Text>
                   </Pulsa>
@@ -191,14 +188,5 @@ const PantallaTransferencia = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  contactos: { flexDirection: "row", justifyContent: "space-between" },
-  contacto: { alignItems: "center", width: 58 },
-  circulo: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
-  circuloElegido: { borderWidth: 3, borderColor: colors.secondary },
-  iniciales: { color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
-  nombre: { marginTop: 6, fontSize: 12, color: neutros.tinta, textAlign: "center" },
-});
 
 export default PantallaTransferencia;
