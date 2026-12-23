@@ -1,12 +1,12 @@
 INSERT INTO Servicios (nombre, categoria, empresa, codigo_empresa) VALUES
-('Luz del Sur', 'luz', 'Luz del Sur S.A.A.', 'LDS001'),
-('Enel', 'luz', 'Enel Distribución Perú', 'ENEL001'),
-('Sedapal', 'agua', 'Sedapal', 'SED001'),
-('Movistar', 'telefonia', 'Telefonica del Peru', 'MOV001'),
-('Claro', 'telefonia', 'Claro Peru', 'CLA001'),
-('Entel', 'telefonia', 'Entel Peru', 'ENT001'),
-('Bitel', 'telefonia', 'Bitel', 'BIT001'),
-('Win', 'internet', 'Win', 'WIN001'),
+('Luz Andina', 'luz', 'Luz Andina', 'LDS001'),
+('Energía Costa', 'luz', 'Energía Costa', 'ENEL001'),
+('Agua Ciudad', 'agua', 'Agua Ciudad', 'SED001'),
+('Onda Móvil', 'telefonia', 'Onda Móvil', 'MOV001'),
+('Conecta', 'telefonia', 'Conecta', 'CLA001'),
+('Pulso', 'telefonia', 'Pulso', 'ENT001'),
+('Señal Uno', 'telefonia', 'Señal Uno', 'BIT001'),
+('Fibra Veloz', 'internet', 'Fibra Veloz', 'WIN001'),
 ('Nubyx', 'internet', 'Nubyx', 'NUB001');
 
 -- Mock Notifications for User 1
