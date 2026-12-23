@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Dimensions, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -92,7 +92,7 @@ const PantallaEscanearQR = () => {
   // Permiso todavía desconocido.
   if (!permiso) {
     return (
-      <View style={estilos.centro}>
+      <View className="flex-1 items-center justify-center bg-fondo">
         <ActivityIndicator color={colors.primary} />
       </View>
     );
@@ -114,7 +114,7 @@ const PantallaEscanearQR = () => {
           />
         </Aparece>
         <Aparece indice={1}>
-          <View style={estilos.alternativas}>
+          <View className="flex-row gap-3">
             <AccesoRapido icono="paper-plane-outline" titulo="Enviar por número" onPress={() => navigation.navigate("Transfer")} />
             <AccesoRapido icono="qr-code-outline" titulo="Mi QR de cobro" onPress={() => navigation.navigate("ReceiveMoney")} />
           </View>
@@ -124,75 +124,46 @@ const PantallaEscanearQR = () => {
   }
 
   return (
-    <View style={estilos.raiz}>
+    <View className="flex-1 bg-black">
       {activa ? (
         <CameraView
-          style={StyleSheet.absoluteFill}
+          style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
           facing="back"
           enableTorch={linterna}
           barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
           onBarcodeScanned={procesando ? undefined : leido}
         />
       ) : null}
-      <View style={[estilos.capa, { paddingTop: top + espacios.l }]} pointerEvents="box-none">
-        <Text style={estilos.titulo} accessibilityRole="header">
+      <View className="absolute inset-0 items-center bg-[rgba(46,16,101,0.35)]" style={{ paddingTop: top + espacios.l }} pointerEvents="box-none">
+        <Text className="text-[22px] font-extrabold text-white" accessibilityRole="header">
           Escanear QR
         </Text>
-        <Text style={estilos.subtitulo}>Apunta al código de cobro de FlashPay</Text>
-        <View style={estilos.marco} accessibilityLabel="Zona de lectura del código">
+        <Text className="mt-1 text-[14.5px] text-white/[0.88]">Apunta al código de cobro de FlashPay</Text>
+        <View className="mt-12 items-center justify-center" style={{ width: LADO, height: LADO }} accessibilityLabel="Zona de lectura del código">
           {/* Marco de marca (PNG transparente con esquinas en degradado y rayo). */}
           <ImagenFondo source={ilustraciones.marcoQr} resizeMode="contain" />
           {procesando ? <ActivityIndicator size="large" color="#FFFFFF" /> : null}
         </View>
-        <View style={estilos.acciones}>
+        <View className="mt-10 flex-row items-center gap-4">
           <Pulsa
             accessibilityLabel={linterna ? "Apagar linterna" : "Encender linterna"}
             onPress={() => setLinterna((v) => !v)}
-            style={estilos.botonRedondo}
+            className="h-14 w-14 items-center justify-center rounded-full bg-ambar"
           >
             <Ionicons name={linterna ? "flashlight" : "flashlight-outline"} size={24} color={colors.onSecondary} />
           </Pulsa>
           <Pulsa
             accessibilityLabel="Mostrar mi QR de cobro"
             onPress={() => navigation.navigate("ReceiveMoney")}
-            style={estilos.botonTexto}
+            className="h-14 flex-row items-center gap-2 rounded-full bg-white px-[22px]"
           >
             <Ionicons name="qr-code-outline" size={20} color={neutros.tinta} />
-            <Text style={estilos.textoBoton}>Mi QR</Text>
+            <Text className="text-[15px] font-bold text-tinta">Mi QR</Text>
           </Pulsa>
         </View>
       </View>
     </View>
   );
 };
-
-const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: "#000" },
-  centro: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: neutros.fondoClaro },
-  alternativas: { flexDirection: "row", gap: espacios.m },
-  capa: { ...StyleSheet.absoluteFillObject, alignItems: "center", backgroundColor: "rgba(46,16,101,0.35)" },
-  titulo: { color: "#FFFFFF", fontSize: 22, fontWeight: "800" },
-  subtitulo: { color: "rgba(255,255,255,0.88)", fontSize: 14.5, marginTop: 4 },
-  marco: { width: LADO, height: LADO, marginTop: 48, alignItems: "center", justifyContent: "center" },
-  acciones: { flexDirection: "row", alignItems: "center", gap: espacios.l, marginTop: 40 },
-  botonRedondo: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.secondary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  botonTexto: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    height: 56,
-    paddingHorizontal: 22,
-    borderRadius: 28,
-    backgroundColor: "#FFFFFF",
-  },
-  textoBoton: { fontSize: 15, fontWeight: "700", color: neutros.tinta },
-});
 
 export default PantallaEscanearQR;
