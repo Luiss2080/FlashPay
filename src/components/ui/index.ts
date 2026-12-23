@@ -14,6 +14,7 @@ export type { OpcionHojaDatos } from "./HojaApp";
 export { IconoMarca } from "./IconoMarca";
 export { Pantalla } from "./Pantalla";
 export { Pulsa } from "./Pulsa";
+export { default as Redes } from "./Redes";
 export { TituloSeccion } from "./TituloSeccion";
 export { useReducirMovimiento } from "./movimiento";
 export { Buscador } from "./Buscador";

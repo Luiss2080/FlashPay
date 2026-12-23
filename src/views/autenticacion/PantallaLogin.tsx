@@ -26,6 +26,7 @@ import {
   CuentaDemo,
   CuentasDemo,
   DialogoApp,
+  Redes,
   Hoja,
   ImagenAncha,
 } from "../../components/ui";
@@ -275,6 +276,7 @@ const PantallaLogin = () => {
               <Text className="text-[14px] font-bold text-marca">Regístrate aquí</Text>
             </Pressable>
           </View>
+          <Redes />
           <View className="flex-1" />
           {/* Ola de marca con el eslogan «Paga fácil, paga con FlashPay» dibujado. */}
           <ImagenAncha
