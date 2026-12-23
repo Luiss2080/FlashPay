@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { RefreshControl, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
+import { useDiseno } from "../../ui/responsive";
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
@@ -35,6 +36,7 @@ function iconoPromo(texto: string): Icono {
 
 /** Promociones y beneficios para quienes pagan con FlashPay. */
 const PantallaPromociones = () => {
+  const { tablet } = useDiseno();
   const navigation = useNavigation<any>();
   const { confirmar } = useDialogos();
   const [promos, setPromos] = useState<any[]>([]);
@@ -106,20 +108,21 @@ const PantallaPromociones = () => {
           mensaje="Por ahora no hay promociones. Vuelve pronto."
         />
       ) : (
-        promos.map((p, i) => {
+        <View className={tablet ? "flex-row flex-wrap gap-4" : "gap-5"}>
+        {promos.map((p, i) => {
           const imagen = imagenPromo(`${p.titulo} ${p.descripcion}`);
           return (
-            <Aparece key={p.id_promo ?? i} indice={i}>
+            <Aparece key={p.id_promo ?? i} indice={i} style={tablet ? { width: "48%", flexGrow: 1 } : undefined}>
               <Pulsa
                 accessibilityLabel={`${p.titulo}. ${p.descuento || ""}. Ver detalle`}
                 onPress={() => abrir(p)}
-                style={estilos.tarjeta}
+                className="overflow-hidden rounded-tarjeta bg-white"
               >
                 {imagen ? (
                   // La imagen (1000 × 500) ya trae el beneficio dibujado.
                   <ImagenAncha source={imagen} proporcion={2} accessibilityIgnoresInvertColors />
                 ) : (
-                  <View style={estilos.banda}>
+                  <View className="h-[110px] items-center justify-center">
                     <FondoDegradado colores={i % 2 ? degradados.acento : degradados.boton} id={`promo-${i}`} />
                     <Ionicons
                       name={iconoPromo(`${p.titulo} ${p.descripcion}`)}
@@ -127,49 +130,30 @@ const PantallaPromociones = () => {
                       color={i % 2 ? colors.onSecondary : "#FFFFFF"}
                     />
                     {p.descuento ? (
-                      <View style={estilos.insignia}>
-                        <Text style={estilos.textoInsignia}>{p.descuento}</Text>
+                      <View className="absolute right-3 top-3 rounded-pildora bg-white px-3 py-[5px]">
+                        <Text className="text-[13px] font-extrabold text-marca-oscuro">{p.descuento}</Text>
                       </View>
                     ) : null}
                   </View>
                 )}
-                <View style={estilos.cuerpo}>
-                  <Text style={estilos.titulo}>{p.titulo}</Text>
-                  <Text style={estilos.descripcion} numberOfLines={2}>
+                <View className="p-4">
+                  <Text className="text-[16.5px] font-extrabold text-tinta">{p.titulo}</Text>
+                  <Text className="mt-1 text-[14px] leading-[19px] text-gris" numberOfLines={2}>
                     {p.descripcion}
                   </Text>
-                  <View style={estilos.verMas}>
-                    <Text style={estilos.textoVerMas}>Ver detalle</Text>
+                  <View className="mt-2 flex-row items-center gap-0.5">
+                    <Text className="text-[14px] font-bold text-marca">Ver detalle</Text>
                     <Ionicons name="chevron-forward" size={16} color={colors.primary} />
                   </View>
                 </View>
               </Pulsa>
             </Aparece>
           );
-        })
+        })}
+        </View>
       )}
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  tarjeta: { backgroundColor: neutros.blanco, borderRadius: radios.tarjeta, overflow: "hidden" },
-  banda: { height: 110, alignItems: "center", justifyContent: "center" },
-  insignia: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  textoInsignia: { color: colors.primaryDark, fontWeight: "800", fontSize: 13 },
-  cuerpo: { padding: espacios.l },
-  titulo: { fontSize: 16.5, fontWeight: "800", color: neutros.tinta },
-  descripcion: { fontSize: 14, color: neutros.gris, marginTop: 4, lineHeight: 19 },
-  verMas: { flexDirection: "row", alignItems: "center", marginTop: espacios.s, gap: 2 },
-  textoVerMas: { color: colors.primary, fontWeight: "700", fontSize: 14 },
-});
 
 export default PantallaPromociones;
