@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from "react";
-import { Linking } from "react-native";
+import { Linking, Text } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 import { hapticFeedback } from "../../utils/haptics";
 import { espacios } from "../../ui/tokens";
 import { Acordeon, Aparece, Aviso, Buscador, EncabezadoApp, Hoja, OpcionHoja, Pantalla, TituloSeccion } from "../../components/ui";
-import { Text } from "react-native";
 
 const PREGUNTAS = [
   { p: "¿Cómo agrego saldo?", r: "Desde Inicio toca «Agregar». Puedes usar tarjeta, un código de pago en efectivo, un voucher o un agente FlashPay." },
