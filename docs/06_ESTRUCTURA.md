@@ -1,20 +1,24 @@
-# 06. Estructura de Directorios
+# 06. Estructura de directorios
 
 ## Raíz
 
-- `src/`: Código fuente del Frontend.
-- `backend/`: Código fuente del Servidor API.
-- `docs/`: Documentación del proyecto.
+- `App.tsx`, `index.ts`: entrada de la app (TemaProvider, diálogos y navegación).
+- `tailwind.config.js`, `global.css`: tokens y colores del tema (variables).
+- `src/`: código de la app. `backend/`: API. `docs/`: documentación y capturas.
 
-## Frontend (`src/`)
+## App (`src/`)
 
-- `views/`: Pantallas (Inicio, Operaciones, Perfil).
-- `components/`: Elementos UI reutilizables (Botones, Tarjetas).
-- `navigation/`: Configuración de rutas.
-- `services/`: Conexión con API (`api.ts`).
+- `views/`: pantallas por módulo (autenticación, inicio, operaciones, metas, perfil, promociones, soporte, contactos, estadísticas).
+- `components/ui/`: sistema de diseño (Pantalla, Hoja, EncabezadoApp, Campo, Texto, SelectorTarjetas…).
+- `navigation/`: rutas (Stack + pestañas) y manejo de la sesión vencida.
+- `services/`: `api.ts`, `preferencias.ts`, `sesion.ts`.
+- `ui/`: `tokens`, `paletas`, `tema`, `escalaTexto`, `ajustesApariencia`, `responsive`, `imagenes`.
+- `utils/`: formatos, validaciones (tarjeta, contraseña, montos), recargas, QR, hápticos.
+- `__tests__/`: pruebas de la lógica de la app.
 
 ## Backend (`backend/`)
 
-- `src/controllers/`: Lógica de negocio.
-- `src/routes/`: Endpoints de la API.
-- `db/`: Scripts SQL de migración y seeders.
+- `src/controllers/`: lógica (auth, recuperar, operaciones, recargas, metas, datos, usuario, preferencias, soporte, notificaciones, estadísticas).
+- `src/routes/`: `/auth` y `/api` (con JWT). `src/utils/`: montos, auth, intentos, preferencias, reglas de contraseña.
+- `src/db/`: aplicador de migraciones. `src/scripts/`: `acreditarRecarga.ts`.
+- `db/migrations/` (001–010), `db/seeders/`. `tests/`: pruebas con Vitest.

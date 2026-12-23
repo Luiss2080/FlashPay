@@ -1,18 +1,18 @@
-# 04. Dependencias Principales
+# 04. Dependencias principales
 
-## Frontend
+## App
 
-- `react-native-paper`: Componentes UI Material Design.
-- `react-navigation`: Navegación entre pantallas.
-- `axios`: Peticiones HTTP.
-- `expo-camera` / `expo-barcode-scanner`: Funcionalidad QR.
-- `react-native-qrcode-svg`: Generación de QRs.
-- `expo-haptics`: Vibración y feedback táctil.
-- `lottie-react-native`: Animaciones (opcional).
+- `nativewind` + `tailwindcss`: estilos con `className` y tema claro/oscuro por variables.
+- `@react-navigation/*`: navegación (Stack + pestañas propias).
+- `axios`: peticiones HTTP con el JWT y el manejo de sesión vencida.
+- `expo-camera`: escanear QR; `react-native-qrcode-svg`: generar QR.
+- `react-native-svg`: degradados, gráficos e íconos de marca.
+- `expo-local-authentication`, `expo-haptics`, `expo-image-picker`, `expo-clipboard`, `expo-print`, `expo-sharing`.
+- Desarrollo: `typescript`, `eslint` + `eslint-config-expo`, `tsx` (pruebas con `node --test`).
 
 ## Backend
 
-- `express`: Servidor web.
-- `mysql2`: Cliente de base de datos eficiente.
-- `cors`: Manejo de orígenes cruzados.
-- `dotenv`: Variables de entorno.
+- `express`, `body-parser`, `cors` (con lista de orígenes), `dotenv`.
+- `mysql2`: pool y transacciones.
+- `bcryptjs`, `jsonwebtoken`.
+- Desarrollo: `vitest`, `supertest`, `ts-node`, `nodemon`.
