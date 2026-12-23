@@ -28,7 +28,7 @@ export const getHomeData = async (req: Request, res: Response) => {
     const [transRows] = await pool.query<RowDataPacket[]>(
       `SELECT t.*, 
         CASE 
-          WHEN t.id_emisor = ? THEN 'egreso' 
+          WHEN t.id_emisor = ? AND t.tipo <> 'ingreso' THEN 'egreso' 
           ELSE 'ingreso' 
         END as direccion,
         CASE 
@@ -37,7 +37,7 @@ export const getHomeData = async (req: Request, res: Response) => {
         END as otro_usuario_nombre
        FROM Transacciones t 
        WHERE t.id_emisor = ? OR t.id_receptor = ? 
-       ORDER BY t.fecha DESC 
+       ORDER BY t.fecha DESC, t.id_transaccion DESC 
        LIMIT 5`,
       [userId, userId, userId, userId],
     );
