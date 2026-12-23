@@ -1,5 +1,5 @@
 /** Recargas de saldo: topes y estados (los mismos del backend: recargasController y deposit). */
-import { Ionicons } from "@expo/vector-icons";
+import type { Ionicons } from "@expo/vector-icons";
 
 export const DEPOSITO_MAXIMO = 2000;
 export const DEPOSITO_DIARIO = 5000;

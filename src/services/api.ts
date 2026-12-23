@@ -1,6 +1,8 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { esSesionVencida } from "./sesion";
+
 /**
  * URL del backend. Se configura con EXPO_PUBLIC_API_URL (en .env o al arrancar):
  * - Web o emulador iOS: http://localhost:3001 (valor por defecto)
@@ -30,10 +32,6 @@ let alVencerSesion: (() => void) | null = null;
 export const registrarSesionVencida = (fn: (() => void) | null) => {
   alVencerSesion = fn;
 };
-
-/** true si un 401 significa «tu sesión venció» (rutas /api con token; no el login). */
-export const esSesionVencida = (status: number | undefined, url: string | undefined, conToken: boolean) =>
-  status === 401 && conToken && !!url && !/\/auth\//.test(url);
 
 // Token vencido (12 h) o inválido: se borra la sesión y se vuelve al ingreso con un aviso.
 let avisando = false;
