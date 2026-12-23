@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -83,16 +83,16 @@ const PantallaDetalleTransaccion = () => {
   return (
     <Pantalla encabezado={encabezado}>
       <Aparece>
-        <Hoja style={estilos.resumen} relleno={espacios.xxl}>
-          <View style={[estilos.icono, { backgroundColor: ingreso ? "#DCFCE7" : "#FEE2E2" }]}>
+        <Hoja className="items-center" relleno={espacios.xxl}>
+          <View className={`h-[72px] w-[72px] items-center justify-center rounded-full ${ingreso ? "bg-exito-suave" : "bg-peligro-suave"}`}>
             <Ionicons name={ingreso ? "arrow-down" : "arrow-up"} size={34} color={ingreso ? colors.success : colors.error} />
           </View>
-          <Text style={[estilos.monto, { color: ingreso ? colors.success : neutros.tinta }]}>
+          <Text className={`mt-3 text-[32px] font-extrabold ${ingreso ? "text-exito" : "text-tinta"}`}>
             {ingreso ? "+" : "−"} {monto}
           </Text>
-          <View style={estilos.estado}>
+          <View className="mt-2 flex-row items-center gap-1.5">
             <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-            <Text style={estilos.textoEstado}>Operación exitosa</Text>
+            <Text className="text-[14px] font-bold text-exito">Operación exitosa</Text>
           </View>
         </Hoja>
       </Aparece>
@@ -122,13 +122,5 @@ const PantallaDetalleTransaccion = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  resumen: { alignItems: "center" },
-  icono: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center" },
-  monto: { fontSize: 32, fontWeight: "800", marginTop: espacios.m },
-  estado: { flexDirection: "row", alignItems: "center", marginTop: espacios.s, gap: 6 },
-  textoEstado: { color: colors.success, fontWeight: "700", fontSize: 14 },
-});
 
 export default PantallaDetalleTransaccion;
