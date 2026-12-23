@@ -299,7 +299,7 @@ describe("POST /api/support", () => {
       .send({ asunto: "Transferencia", mensaje: "No me llegó el dinero enviado", id_transaccion: 40 });
     expect(res.status).toBe(200);
     expect(res.body.id_ticket).toBe(12);
-    expect(query.mock.calls[0][1]).toEqual([7, "Transferencia", "No me llegó el dinero enviado", 40]);
+    expect(query.mock.calls[0][1]).toEqual([7, "Transferencia", "No me llegó el dinero enviado", 40, "consulta"]);
   });
 
   it("rejects a subject or message that is too short", async () => {
