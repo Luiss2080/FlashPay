@@ -107,21 +107,3 @@ export const updatePassword = async (req: Request, res: Response) => {
       .json({ status: "error", message: "Error al cambiar contraseña" });
   }
 };
-
-// Spending Limits (Mock implementation for now, or need DB schema update)
-// Let's assume we store it in a new table or just mock it for the MVP feature
-export const getLimits = async (req: Request, res: Response) => {
-  // Mock response
-  res.json({
-    status: "success",
-    limits: {
-      daily_transfer: 500,
-      daily_service: 1000,
-    },
-  });
-};
-
-export const setLimits = async (req: Request, res: Response) => {
-  // Mock success
-  res.json({ status: "success", message: "Límites actualizados" });
-};

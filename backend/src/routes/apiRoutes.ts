@@ -45,15 +45,21 @@ router.get("/resolve-qr", resolveQR);
 import {
   updateProfile,
   updatePassword,
+} from "../controllers/userController";
+import {
   getLimits,
   setLimits,
-} from "../controllers/userController";
+  getPreferences,
+  updatePreferences,
+} from "../controllers/preferencesController";
 import { getPromos } from "../controllers/promosController";
 
 router.post("/user/update", updateProfile);
 router.post("/user/password", updatePassword);
 router.get("/user/limits", getLimits);
 router.post("/user/limits", setLimits);
+router.get("/user/preferences", getPreferences);
+router.put("/user/preferences", updatePreferences);
 
 // Promos
 // Promos
