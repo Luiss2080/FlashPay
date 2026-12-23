@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { Text } from "../../components/ui/Texto";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -38,11 +38,19 @@ const CLAVE_RECORDAR = "login_correoRecordado";
 const PantallaLogin = () => {
   const { paleta } = useTema();
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const [hasBiometrics, setHasBiometrics] = useState(false);
   const [recordar, setRecordar] = useState(false);
   const [aviso, setAviso] = useState<{ titulo: string; mensaje: string } | null>(null);
+
+  useEffect(() => {
+    if (route.params?.sesionVencida) {
+      setAviso({ titulo: "Tu sesión venció", mensaje: "Por seguridad, vuelve a ingresar con tu correo y contraseña." });
+      navigation.setParams({ sesionVencida: undefined });
+    }
+  }, [route.params?.sesionVencida, navigation]);
 
   useEffect(() => {
     checkOnboarding();
