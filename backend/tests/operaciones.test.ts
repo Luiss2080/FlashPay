@@ -152,3 +152,40 @@ describe("agregar saldo con tarjeta", () => {
     expect(sqls.findIndex((s) => /FOR UPDATE/.test(s))).toBeLessThan(sqls.findIndex((s) => /saldo = saldo \+/.test(s)));
   });
 });
+
+describe("metas y perfil validados en el servidor", () => {
+  it("rechaza nombres de meta vacíos o largos y objetivos fuera de rango", async () => {
+    for (const cuerpo of [{ title: " ", target_amount: 10 }, { title: "x".repeat(61), target_amount: 10 }, { title: "Viaje", target_amount: 1e9 }]) {
+      expect((await request(app).post("/api/metas").set("Authorization", auth()).send(cuerpo)).status).toBe(400);
+    }
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("un ícono desconocido se guarda como «wallet»", async () => {
+    query.mockResolvedValueOnce([[{ n: 0 }]]).mockResolvedValueOnce([{}]);
+    const res = await request(app).post("/api/metas").set("Authorization", auth()).send({ title: "Viaje", target_amount: 100, icon: "<script>" });
+    expect(res.status).toBe(200);
+    expect(query.mock.calls[1][1]).toEqual([7, "Viaje", 100, "wallet"]);
+  });
+
+  it("no deja abonar más de lo que le falta a la meta", async () => {
+    connQuery.mockImplementation(async (sql: string) =>
+      /FROM Metas/.test(sql) ? [[{ id_meta: 1, monto_actual: "80.00", monto_objetivo: "100.00" }]] : [{ affectedRows: 1 }],
+    );
+    const res = await request(app).post("/api/metas/add").set("Authorization", auth()).send({ meta_id: 1, amount: 30 });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/faltan S\/ 20\.00/);
+    expect(movioDinero()).toBe(false);
+  });
+
+  it("editar perfil exige nombre, correo y celular válidos", async () => {
+    for (const cuerpo of [
+      { nombre: "  ", email: "a@a.com", telefono: "987654321" },
+      { nombre: "Ana Díaz", email: "malo", telefono: "987654321" },
+      { nombre: "Ana Díaz", email: "a@a.com", telefono: "123" },
+    ]) {
+      expect((await request(app).post("/api/user/update").set("Authorization", auth()).send(cuerpo)).status).toBe(400);
+    }
+    expect(query).not.toHaveBeenCalled();
+  });
+});
