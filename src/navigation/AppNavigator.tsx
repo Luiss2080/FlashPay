@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
+import { Platform } from "react-native";
+import { LinkingOptions, NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import { registrarSesionVencida } from "../services/api";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -65,6 +66,27 @@ const MainTabNavigator = () => {
 
 export const navegacion = createNavigationContainerRef<any>();
 
+/**
+ * Enlaces profundos flashpay:// (solo en el teléfono; en web la app no cambia la URL).
+ * flashpay://cobrar, flashpay://enviar, flashpay://recargar, flashpay://metas,
+ * flashpay://notificaciones y flashpay://recuperar. Si no hay sesión, el servidor
+ * responde 401 y la app vuelve al ingreso.
+ */
+export const enlaces: LinkingOptions<any> = {
+  prefixes: ["flashpay://"],
+  config: {
+    screens: {
+      Login: "ingresar",
+      ForgotPassword: "recuperar",
+      ReceiveMoney: "cobrar",
+      Transfer: "enviar",
+      Deposit: "recargar",
+      Metas: "metas",
+      Notifications: "notificaciones",
+    },
+  },
+};
+
 const AppNavigator = () => {
   useEffect(() => {
     registrarSesionVencida(() => {
@@ -74,7 +96,7 @@ const AppNavigator = () => {
   }, []);
 
   return (
-    <NavigationContainer ref={navegacion}>
+    <NavigationContainer ref={navegacion} linking={Platform.OS === "web" ? undefined : enlaces}>
       <Stack.Navigator initialRouteName="Login">
         <Stack.Screen
           name="Login"
