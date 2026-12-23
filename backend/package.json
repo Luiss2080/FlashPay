@@ -7,7 +7,8 @@
     "start": "node dist/index.js",
     "dev": "nodemon src/index.ts",
     "build": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "migrate": "ts-node src/db/migrar.ts"
   },
   "keywords": [],
   "author": "",
