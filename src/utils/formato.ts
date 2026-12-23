@@ -26,3 +26,28 @@ export function leerMonto(texto: string): number | null {
   const n = parseFloat(limpio);
   return n > 0 ? n : null;
 }
+
+/** Grupo de una fecha para listas agrupadas: «Hoy», «Ayer», «Esta semana» o «diciembre 2026». */
+export function grupoFecha(fecha: unknown, hoy = new Date()): string {
+  const d = new Date(String(fecha ?? ""));
+  if (Number.isNaN(d.getTime())) return "Sin fecha";
+  const inicio = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dias = Math.round((inicio(hoy) - inicio(d)) / 86400000);
+  if (dias <= 0) return "Hoy";
+  if (dias === 1) return "Ayer";
+  if (dias < 7) return "Esta semana";
+  const mes = d.toLocaleDateString("es-PE", { month: "long", year: "numeric" });
+  return mes.charAt(0).toUpperCase() + mes.slice(1);
+}
+
+/** Agrupa una lista ya ordenada por fecha, conservando el orden de los grupos. */
+export function agruparPorFecha<T>(lista: T[], fechaDe: (x: T) => unknown, hoy = new Date()) {
+  const grupos: { titulo: string; items: T[] }[] = [];
+  for (const x of lista) {
+    const titulo = grupoFecha(fechaDe(x), hoy);
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.titulo === titulo) ultimo.items.push(x);
+    else grupos.push({ titulo, items: [x] });
+  }
+  return grupos;
+}
