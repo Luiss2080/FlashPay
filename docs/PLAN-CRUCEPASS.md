@@ -67,7 +67,7 @@ Lo que le falta para estar al nivel de CrucePass es sobre todo **forma**, no fun
 - [x] 12. URL de la API configurable con `EXPO_PUBLIC_API_URL` y `.env.example` (`acaba1c`).
 - [x] 13. Script `typecheck` (`tsc --noEmit`); sin errores (`6e50353`).
 - [ ] 14. Pruebas de la app (jest-expo): formato de montos, iniciales y avatar, validación del login y de la transferencia.
-- [ ] 15. Registro de cuentas: endpoint `POST /auth/register` en el backend, con pruebas, y su pantalla en la app.
+- [x] 15. Registro de cuentas: `POST /auth/register` en el backend, con pruebas, y la pantalla «Crear cuenta» con reglas de contraseña en vivo y aceptación de términos.
 - [x] 16. Botones y títulos en tipo oración y textos revisados en español en todas las pantallas.
 
 - [x] 22. **Cambio de contraseña.** `POST /api/user/password` exige JWT y verifica la contraseña actual con bcrypt. Ahora también exige 8 caracteres o más, una letra y un número, un máximo de 72 bytes y que sea distinta de la actual, con 7 pruebas nuevas en vitest (`4fdff48`). En la app, la pantalla `ChangePassword` tiene reglas en vivo, ojo en cada campo y DialogoApp (`1bcd79c`, `b7d156f`), y Seguridad enlaza a ella (`8129c40`).
@@ -81,7 +81,23 @@ Lo que le falta para estar al nivel de CrucePass es sobre todo **forma**, no fun
 - [x] 17. Animaciones `Aparece` (escalonada) y `Pulsa`, que respetan «reducir movimiento» del sistema (`ebb6dd8`, `3566d16`, `f2748b9`), en todas las pantallas.
 - [ ] 18. Escalado de textos como `Escalado` de CrucePass (diseño a 412 px de ancho).
 - [ ] 19. Capturas nuevas en `docs/capturas/` y una guía de diseño de la app.
-- [ ] 20. Quitar los `console.log` y `console.error` sueltos (21) o centralizarlos.
+- [x] 20. Sin `console.log` ni `console.error` sueltos en `src/` (los errores se muestran con `Aviso`, diálogos o el toast).
+
+### Segunda etapa (funciones e interfaces al nivel CrucePass)
+
+- [x] 26. **React Native + Tailwind (NativeWind 4).** `tailwind.config.js` con los tokens de CrucePass (marca, ámbar, fondo, tinta, gris, línea, radios `tarjeta`/`boton`/`campo`/`pildora`, sombras `suave`/`marca`, anchos `contenido`/`formulario`/`hoja`). Todas las pantallas y componentes usan `className`, una por commit; `style` queda solo para valores animados, imágenes en web, medidas calculadas y componentes de terceros (cámara, degradado SVG).
+- [x] 27. **Responsive en celular y tablet.** `useDiseno()` (`src/ui/responsive.ts`): desde 768 px el contenido va centrado con ancho máximo, Inicio, Perfil, Historial, Estadísticas, Favoritos, Metas y Promociones usan 2 columnas, y las hojas, diálogos y la barra inferior tienen ancho máximo y van centrados. Revisado con capturas a 412 × 915 y 820 × 1180.
+- [x] 28. **Migraciones automáticas e idempotentes.** `backend/src/db/migraciones.ts` aplica al arrancar (o con `npm run migrate`) solo las pendientes, registradas en `MigracionesAplicadas`, con `GET_LOCK` para que nunca corran en paralelo. Pruebas en `tests/migraciones.test.ts`.
+- [x] 29. **Estadísticas.** `GET /api/stats`: gastos e ingresos de 1 a 12 meses y gastos por categoría del mes elegido; pantalla con contadores animados, barras que crecen y dona (react-native-svg), mes seleccionable.
+- [x] 30. **Historial completo.** `GET /api/transactions` con chips de dirección y tipo, búsqueda, orden en hoja inferior, agrupado por fecha, resumen compartible y «Reportar un problema».
+- [x] 31. **Notificaciones.** Leída/no leída, marcar todas, filtros, agrupadas por fecha, eliminar deslizando con «Deshacer» en un toast, y globo de no leídas en Inicio.
+- [x] 32. **Preferencias reales en la base.** Migración `006` (`PreferenciasUsuario`): avisos de movimientos, promociones y seguridad, y ocultar saldo; el backend respeta los avisos al crear notificaciones.
+- [x] 33. **Límites y bloqueo.** Límites diarios de envío y de servicios que el backend hace cumplir en transferir, recargar y pagar, y «Pausar pagos» que los bloquea todos.
+- [x] 34. **Reclamos con seguimiento.** Migración `007`: categoría (consulta, reclamo, sugerencia), respuesta y fecha de cambio; lista «Mis reclamos», detalle con línea de estados y cierre.
+- [x] 35. **Contactos frecuentes.** `GET /api/contacts/frequent`: guardar como contacto, borrar con «Deshacer».
+- [x] 36. **Ayuda y Acerca de.** Preguntas frecuentes en acordeón animado, contacto, enlace a reclamos; «Acerca de» con la versión de la app.
+- [x] 37. **Opciones y animaciones.** Hojas inferiores con resorte, diálogos propios, toast con «Deshacer», fila deslizable, escala al tocar, entrada escalonada, contadores animados, esqueletos con brillo, gráficos que crecen y tirar para actualizar; todo respeta «reducir movimiento».
+- [x] 38. **Sin emojis.** Solo íconos vectoriales (`@expo/vector-icons` y `react-native-svg`) en la app y la documentación.
 
 ## Funciones que eran simuladas y ahora son reales
 
@@ -95,12 +111,14 @@ Lo que le falta para estar al nivel de CrucePass es sobre todo **forma**, no fun
 | Límites | Aviso de éxito falso al «guardar» | Se muestran y se piden a soporte (`a420c4a`) |
 | Huella | El interruptor no hacía nada | Se confirma al activarla y el login la usa con sesión guardada (`a420c4a`, `ff66f50`) |
 | Tema oscuro | Aviso «(Simulado)» | Quitado hasta tener tema oscuro real (`be9db7d`) |
+| Límites | Valores fijos en el controlador | Tabla `PreferenciasUsuario`; el backend los hace cumplir |
+| Notificaciones | Se marcaban todas como leídas al abrir | Leer, leer todas y eliminar por separado; contador de no leídas |
+| Personalización | Pantalla con opciones locales | Preferencias guardadas en la base |
 
 ## Pendiente
 
 - 14. Pruebas de la app con jest-expo (necesita instalar dependencias).
-- 15. Registro de cuentas.
-- 18. Escalado de textos; 19. capturas y guía de diseño; 20. `console.*` sueltos.
-- Abonar a una meta no descuenta del saldo (el backend solo suma a la meta).
-- Barra de estado: usar `expo-status-bar` con texto claro en las cabeceras moradas.
-- Ejecutar las migraciones `004` y `005` en la base de desarrollo (no se tocó ninguna base).
+- 18. Escalado de textos; 19. capturas en `docs/capturas/` y guía de diseño.
+- 21. Revisión con TalkBack en un teléfono. 25. Envío real del enlace para recuperar la contraseña.
+- Lint: el proyecto no tiene ESLint configurado; la comprobación es `npm run typecheck`.
+- Tema oscuro e idiomas.
