@@ -1,8 +1,6 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 
-import { colors } from "../../utils/theme";
-import { espacios, neutros, radios } from "../../ui/tokens";
 import { Pulsa } from "./Pulsa";
 
 type Opcion<T extends string> = { valor: T; texto: string };
@@ -17,7 +15,7 @@ type Props<T extends string> = {
 /** Fila de chips para elegir una opción (filtros, métodos, montos). */
 export function Chips<T extends string>({ opciones, valor, onCambiar }: Props<T>) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.fila}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
       {opciones.map((o) => {
         const activo = o.valor === valor;
         return (
@@ -27,28 +25,14 @@ export function Chips<T extends string>({ opciones, valor, onCambiar }: Props<T>
             accessibilityState={{ selected: activo }}
             accessibilityLabel={o.texto}
             onPress={() => onCambiar(o.valor)}
-            style={[estilos.chip, activo && estilos.activo]}
+            className={`min-h-[40px] justify-center rounded-pildora border-[1.5px] px-4 ${
+              activo ? "border-marca bg-marca" : "border-linea bg-white"
+            }`}
           >
-            <Text style={[estilos.texto, activo && estilos.textoActivo]}>{o.texto}</Text>
+            <Text className={`text-[14px] font-bold ${activo ? "text-white" : "text-tinta"}`}>{o.texto}</Text>
           </Pulsa>
         );
       })}
     </ScrollView>
   );
 }
-
-const estilos = StyleSheet.create({
-  fila: { gap: espacios.s },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: espacios.l,
-    borderRadius: radios.pildora,
-    backgroundColor: neutros.blanco,
-    borderWidth: 1.5,
-    borderColor: neutros.linea,
-    justifyContent: "center",
-  },
-  activo: { backgroundColor: colors.primary, borderColor: colors.primary },
-  texto: { fontSize: 14, fontWeight: "700", color: neutros.tinta },
-  textoActivo: { color: "#FFFFFF" },
-});
