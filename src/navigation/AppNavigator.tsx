@@ -29,7 +29,9 @@ import PantallaRegistro from "../views/autenticacion/PantallaRegistro";
 import PantallaBienvenida from "../views/autenticacion/PantallaBienvenida";
 import PantallaNotificaciones from "../views/inicio/PantallaNotificaciones";
 
-import PantallaPersonalizacion from "../views/perfil/PantallaPersonalizacion";
+import PantallaPreferencias from "../views/perfil/PantallaPreferencias";
+import PantallaLimites from "../views/perfil/PantallaLimites";
+import PantallaAcercaDe from "../views/perfil/PantallaAcercaDe";
 import PantallaMetas from "../views/metas/PantallaMetas";
 import PantallaCrearMeta from "../views/metas/PantallaCrearMeta";
 import PantallaEstadisticas from "../views/estadisticas/PantallaEstadisticas";
@@ -119,7 +121,7 @@ const AppNavigator = () => {
         {/* Customization & New Features */}
         <Stack.Screen
           name="Customization"
-          component={PantallaPersonalizacion}
+          component={PantallaPreferencias}
           options={{ headerShown: false }}
         />
         <Stack.Screen
@@ -192,6 +194,21 @@ const AppNavigator = () => {
         <Stack.Screen
           name="Estadisticas"
           component={PantallaEstadisticas}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Preferencias"
+          component={PantallaPreferencias}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Limites"
+          component={PantallaLimites}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="AcercaDe"
+          component={PantallaAcercaDe}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>
