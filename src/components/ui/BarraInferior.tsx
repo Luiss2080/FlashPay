@@ -5,8 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
-import { neutros } from "../../ui/tokens";
 import { useTema } from "../../ui/tema";
 
 type Icono = keyof typeof Ionicons.glyphMap;

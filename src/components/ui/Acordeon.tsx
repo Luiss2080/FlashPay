@@ -3,7 +3,6 @@ import { Animated, Easing, LayoutChangeEvent, Pressable, View } from "react-nati
 import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
 import { useReducirMovimiento } from "./movimiento";
 import { useTema } from "../../ui/tema";
 

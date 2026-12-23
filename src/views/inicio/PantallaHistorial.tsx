@@ -4,7 +4,6 @@ import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { agruparPorFecha, fechaHora, soles } from "../../utils/formato";
 import { vacios } from "../../ui/imagenes";

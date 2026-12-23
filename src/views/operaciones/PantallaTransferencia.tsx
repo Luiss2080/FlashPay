@@ -5,11 +5,10 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
 import { errorMonto, leerMonto, soles } from "../../utils/formato";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import {
   Aparece,
   BotonDegradado,

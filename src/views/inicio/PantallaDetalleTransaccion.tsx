@@ -4,10 +4,9 @@ import { Text } from "../../components/ui/Texto";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
 import { compartirComprobantePdf } from "../../utils/comprobante";
 import { fechaHora, soles } from "../../utils/formato";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import {
   Aparece,
   Aviso,

@@ -5,10 +5,9 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { erroresCambioClave, REGLAS_CLAVE } from "../../utils/reglasClave";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import {
   Aparece,
   BotonDegradado,

@@ -5,10 +5,9 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { errorCodigoCliente, errorMonto, leerMonto, soles } from "../../utils/formato";
-import { espacios, neutros, radios, sombra } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { categoriaServicio, categoriasServicio, ilustraciones } from "../../ui/imagenes";
 import {
   Aparece,

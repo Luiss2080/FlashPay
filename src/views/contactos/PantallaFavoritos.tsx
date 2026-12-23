@@ -5,10 +5,9 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { useDiseno } from "../../ui/responsive";
 import { soles } from "../../utils/formato";
 import { vacios } from "../../ui/imagenes";

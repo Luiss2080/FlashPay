@@ -39,7 +39,6 @@ import PantallaMetas from "../views/metas/PantallaMetas";
 import PantallaCrearMeta from "../views/metas/PantallaCrearMeta";
 import PantallaEstadisticas from "../views/estadisticas/PantallaEstadisticas";
 
-import { colors } from "../utils/theme";
 import { BarraInferior } from "../components/ui/BarraInferior";
 
 const Stack = createNativeStackNavigator();

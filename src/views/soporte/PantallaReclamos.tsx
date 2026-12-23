@@ -1,11 +1,10 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { Image, RefreshControl, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { fechaCorta } from "../../utils/formato";
 import { vacios } from "../../ui/imagenes";

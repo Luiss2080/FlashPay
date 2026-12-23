@@ -3,7 +3,6 @@ import { RefreshControl, View } from "react-native";
 import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { soles } from "../../utils/formato";
 import { Preferencias, guardarPreferencias, leerPreferencias } from "../../services/preferencias";

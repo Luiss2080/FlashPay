@@ -74,7 +74,7 @@ const PantallaInicio = () => {
           .then((r) => r.data.status === "success" && setMesActual(r.data.meses?.[0] ?? null))
           .catch(() => undefined);
       }
-    } catch (error) {
+    } catch {
       setErrorCarga(true);
     } finally {
       setLoading(false);

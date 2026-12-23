@@ -7,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../utils/theme";
 import { compartirComprobantePdf } from "../../utils/comprobante";
 import { soles } from "../../utils/formato";
-import { degradados, espacios, neutros, radios } from "../../ui/tokens";
+import { degradados, espacios } from "../../ui/tokens";
 import { ilustraciones } from "../../ui/imagenes";
 import {
   Aparece,

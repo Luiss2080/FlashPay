@@ -4,7 +4,6 @@ import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { getInitials } from "../../utils/avatarUtils";
 import { espacios } from "../../ui/tokens";

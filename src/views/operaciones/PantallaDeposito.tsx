@@ -7,13 +7,12 @@ import * as ImagePicker from "expo-image-picker";
 import * as Clipboard from "expo-clipboard";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { errorMonto, fechaHora, leerMonto, soles } from "../../utils/formato";
 import { DEPOSITO_MAXIMO, estadoRecarga, formatoCodigoPago, fotoParaEnviar } from "../../utils/recargas";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { formatoTarjeta, formatoVencimiento, tarjetaValida, vencimientoValido } from "../../utils/tarjeta";
-import { espacios, neutros, radios } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import {
   Aparece,
   BotonDegradado,
@@ -21,7 +20,7 @@ import {
   Chips,
   EncabezadoApp,
   Hoja,
-  OpcionHoja,
+  
   Pantalla,
   Pulsa,
   TituloSeccion,

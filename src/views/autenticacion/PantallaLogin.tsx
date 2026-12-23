@@ -9,9 +9,7 @@ import api from "../../services/api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { hapticFeedback } from "../../utils/haptics";
 import { Ionicons } from "@expo/vector-icons";
-import { colors } from "../../utils/theme";
 import * as LocalAuthentication from "expo-local-authentication";
-import { neutros } from "../../ui/tokens";
 import { cabeceras } from "../../ui/imagenes";
 import {
   Aparece,
@@ -56,6 +54,8 @@ const PantallaLogin = () => {
     checkOnboarding();
     checkBiometrics();
     cargarRecordado();
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const cargarRecordado = async () => {

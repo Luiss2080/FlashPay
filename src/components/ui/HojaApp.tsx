@@ -4,8 +4,7 @@ import { Text } from "./Texto";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { IconoMarca } from "./IconoMarca";
 import { Pulsa } from "./Pulsa";
 import { useReducirMovimiento } from "./movimiento";
@@ -91,6 +90,8 @@ export function HojaApp({ visible, titulo, opciones, onCerrar }: Props) {
         Animated.timing(avance, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setMontada(false));
       }
     }
+    // Solo reacciona al abrir o cerrar; `montada` y `avance` cambian por esta misma animación.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
   return (

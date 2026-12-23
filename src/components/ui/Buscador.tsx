@@ -2,7 +2,6 @@ import React from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import { neutros } from "../../ui/tokens";
 import { useTema } from "../../ui/tema";
 import { escalar } from "../../ui/escalaTexto";
 

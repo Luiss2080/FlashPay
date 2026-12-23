@@ -3,8 +3,6 @@ import { Pressable, TextInput, TextInputProps, View } from "react-native";
 import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
-import { neutros } from "../../ui/tokens";
 import { useTema } from "../../ui/tema";
 import { escalar } from "../../ui/escalaTexto";
 

@@ -35,7 +35,9 @@ export function Toast({ toast, onCerrar }: Props) {
       else Animated.timing(avance, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => onCerrar());
     }, toast.duracion ?? 4000);
     return () => clearTimeout(t);
-  }, [toast?.id]); // cada toast nuevo reinicia la animación y el tiempo
+    // Cada toast nuevo (su id) reinicia la animación y el tiempo; onCerrar cambia en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toast?.id]);
 
   if (!toast) return null;
   return (

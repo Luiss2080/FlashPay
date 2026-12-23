@@ -5,7 +5,6 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { agruparPorFecha, fechaHora } from "../../utils/formato";
 import { espacios } from "../../ui/tokens";

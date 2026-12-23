@@ -8,7 +8,7 @@ import { useDiseno } from "../../ui/responsive";
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
-import { degradados, espacios, neutros, radios } from "../../ui/tokens";
+import { degradados } from "../../ui/tokens";
 import { imagenPromo, vacios } from "../../ui/imagenes";
 import {
   Aparece,

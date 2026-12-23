@@ -6,10 +6,9 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { REGLAS_CLAVE } from "../../utils/reglasClave";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, Pulsa, TituloSeccion, useDialogos } from "../../components/ui";
 import { useTema } from "../../ui/tema";
 

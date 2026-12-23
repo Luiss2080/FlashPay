@@ -3,8 +3,6 @@ import { Switch, View } from "react-native";
 import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
-import { neutros } from "../../ui/tokens";
 import { IconoMarca } from "./IconoMarca";
 import { useTema } from "../../ui/tema";
 

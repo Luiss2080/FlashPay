@@ -3,7 +3,6 @@ import { View } from "react-native";
 import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
-import { colors } from "../../utils/theme";
 import { fechaCorta, soles } from "../../utils/formato";
 import { Pulsa } from "./Pulsa";
 import { useTema } from "../../ui/tema";

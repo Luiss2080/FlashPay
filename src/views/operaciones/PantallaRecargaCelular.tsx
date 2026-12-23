@@ -6,7 +6,7 @@ import { useNavigation } from "@react-navigation/native";
 import api from "../../services/api";
 import { hapticFeedback } from "../../utils/haptics";
 import { errorMonto, leerMonto, soles } from "../../utils/formato";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { ilustraciones } from "../../ui/imagenes";
 import {
   Aparece,

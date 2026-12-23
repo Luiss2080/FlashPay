@@ -5,7 +5,6 @@ import QRCode from "react-native-qrcode-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 
-import { colors } from "../../utils/theme";
 import { errorMonto, leerMonto, soles } from "../../utils/formato";
 import { crearQRCobro } from "../../utils/qr";
 import { espacios, neutros } from "../../ui/tokens";

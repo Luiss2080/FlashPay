@@ -20,7 +20,7 @@ function useCrecer(clave: unknown, duracion = 900) {
     }
     anim.setValue(0);
     Animated.timing(anim, { toValue: 1, duration: duracion, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [clave, reducir]);
+  }, [clave, reducir, anim, duracion]);
   return anim;
 }
 

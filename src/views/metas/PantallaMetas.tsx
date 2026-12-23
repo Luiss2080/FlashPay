@@ -9,7 +9,6 @@ import { hapticFeedback } from "../../utils/haptics";
 import { soles } from "../../utils/formato";
 import { iconoMeta } from "../../utils/iconosMeta";
 import { imagenMeta, vacios } from "../../ui/imagenes";
-import { espacios, neutros } from "../../ui/tokens";
 import {
   Aparece,
   Aviso,
