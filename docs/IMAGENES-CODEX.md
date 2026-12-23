@@ -288,6 +288,18 @@ Mismo estilo común de la sección 5 (banner 2:1, texto a la izquierda, foto a l
 
 ---
 
+
+## 12. Estados vacíos de las pantallas nuevas
+
+Mismo tamaño y plantilla común de la sección 8 (1024×1024 → 600×600, PNG **transparente**, sin texto ni marcas).
+
+| Archivo | Vista | `{ESCENA}` |
+|---|---|---|
+| `vacio-reclamos.png` | `src/views/soporte/PantallaReclamos.tsx` | un sobre abierto con una tarjeta de mensaje y un check ámbar pequeño en un círculo |
+| `vacio-estadisticas.png` | `src/views/estadisticas/PantallaEstadisticas.tsx` | un gráfico de barras con las barras vacías de contorno y una lupa pequeña a un lado |
+
+---
+
 ## 9. Checklist al recibir las imágenes
 
 - [ ] Los nombres y las rutas coinciden con este documento (`assets/` y `assets/images/`).
