@@ -8,6 +8,7 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { soles } from "../../utils/formato";
 import { useDiseno } from "../../ui/responsive";
+import { vacios } from "../../ui/imagenes";
 import { Skeleton } from "../../components/common/Skeleton";
 import {
   Aparece,
@@ -187,6 +188,14 @@ const PantallaEstadisticas = () => {
         </View>
       ) : error || !datos ? (
         <Aviso icono="cloud-offline-outline" mensaje="No pudimos calcular tus estadísticas." accion="Reintentar" onAccion={() => { setCargando(true); cargar(); }} />
+      ) : datos.total_gastos === 0 && datos.total_ingresos === 0 ? (
+        <Aviso
+          imagen={vacios.estadisticas}
+          icono="pie-chart-outline"
+          mensaje="Aún no hay movimientos en este periodo. Cuando envíes, pagues o recargues, verás aquí en qué se va tu dinero."
+          accion="Enviar dinero"
+          onAccion={() => navigation.navigate("Transfer")}
+        />
       ) : (
         <>
           <Aparece indice={1}>{resumen}</Aparece>
