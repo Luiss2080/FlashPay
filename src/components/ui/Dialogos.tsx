@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { DialogoApp } from "./DialogoApp";
 import { HojaApp, OpcionHojaDatos } from "./HojaApp";
+import { DatosToast, Toast } from "./Toast";
 
 type Icono = keyof typeof Ionicons.glyphMap;
 type Tipo = "info" | "exito" | "error" | "aviso";
@@ -24,6 +25,8 @@ type Api = {
   confirmar: (c: Confirmacion) => Promise<boolean>;
   /** Abre una hoja inferior con opciones. */
   opciones: (titulo: string, opciones: OpcionHojaDatos[]) => void;
+  /** Aviso breve abajo, con acción opcional como «Deshacer». */
+  toast: (t: DatosToast) => void;
 };
 
 const Contexto = createContext<Api | null>(null);
@@ -34,6 +37,7 @@ type Estado = (Confirmacion & { conCancelar: boolean }) | null;
 export function DialogosProvider({ children }: { children: React.ReactNode }) {
   const [dialogo, setDialogo] = useState<Estado>(null);
   const [hoja, setHoja] = useState<{ titulo: string; opciones: OpcionHojaDatos[] } | null>(null);
+  const [aviso, setAviso] = useState<(DatosToast & { id: number }) | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
 
   const abrir = useCallback((d: Confirmacion, conCancelar: boolean) => {
@@ -56,6 +60,7 @@ export function DialogosProvider({ children }: { children: React.ReactNode }) {
       avisar: (a) => abrir(a, false).then(() => undefined),
       confirmar: (c) => abrir(c, true),
       opciones: (titulo, opciones) => setHoja({ titulo, opciones }),
+      toast: (t) => setAviso({ ...t, id: Date.now() }),
     }),
     [abrir],
   );
@@ -79,6 +84,7 @@ export function DialogosProvider({ children }: { children: React.ReactNode }) {
         opciones={hoja?.opciones ?? []}
         onCerrar={() => setHoja(null)}
       />
+      <Toast toast={aviso} onCerrar={() => setAviso(null)} />
     </Contexto.Provider>
   );
 }
