@@ -1,12 +1,13 @@
 import React, { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { getInitials } from "../../utils/avatarUtils";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
+import { useDiseno } from "../../ui/responsive";
 import {
   Aparece,
   BotonRedondo,
@@ -25,6 +26,7 @@ const PantallaPerfil = () => {
   const navigation = useNavigation<any>();
   const { confirmar } = useDialogos();
   const [usuario, setUsuario] = useState<any>(null);
+  const { tablet } = useDiseno();
 
   // Se relee al volver de «Editar perfil».
   useFocusEffect(
@@ -57,65 +59,63 @@ const PantallaPerfil = () => {
         <EncabezadoApp
           titulo="Mi perfil"
           solape={44}
-          acciones={<BotonRedondo icono="color-palette-outline" etiqueta="Personalizar" onPress={ir("Customization")} />}
+          acciones={<BotonRedondo icono="settings-outline" etiqueta="Preferencias" onPress={ir("Preferencias")} />}
         >
-          <View style={estilos.identidad}>
-            <View style={estilos.avatar}>
-              <Text style={estilos.iniciales}>{getInitials(nombre)}</Text>
+          <View className="mt-3 flex-row items-center gap-3">
+            <View className="h-16 w-16 items-center justify-center rounded-full border-[3px] border-white/60 bg-ambar">
+              <Text className="text-[22px] font-extrabold text-sobreAmbar">{getInitials(nombre)}</Text>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={estilos.nombre} numberOfLines={1}>
+            <View className="flex-1">
+              <Text className="text-[19px] font-extrabold text-white" numberOfLines={1}>
                 {nombre}
               </Text>
-              {usuario?.email ? <Text style={estilos.dato}>{usuario.email}</Text> : null}
-              {usuario?.telefono ? <Text style={estilos.dato}>{conEspacios(usuario.telefono)}</Text> : null}
+              {usuario?.email ? <Text className="mt-0.5 text-[13.5px] text-white/90">{usuario.email}</Text> : null}
+              {usuario?.telefono ? <Text className="mt-0.5 text-[13.5px] text-white/90">{conEspacios(usuario.telefono)}</Text> : null}
             </View>
           </View>
         </EncabezadoApp>
       }
     >
       {/* La hoja de «Mi cuenta» es la que se monta sobre la cabecera, como en CrucePass. */}
-      <Aparece>
-        <Hoja relleno={espacios.s}>
-          <OpcionHoja icono="person-outline" texto="Editar perfil" detalle="Nombre, correo y celular" onPress={ir("ProfileEdit")} />
-          <OpcionHoja icono="shield-checkmark-outline" texto="Seguridad" detalle="Contraseña, huella y límites" onPress={ir("SecuritySettings")} />
-          <OpcionHoja icono="qr-code-outline" texto="Cobrar con QR" onPress={ir("ReceiveMoney")} />
-          <OpcionHoja icono="people-outline" texto="Mis contactos" onPress={ir("Favorites")} />
-          <OpcionHoja icono="flag-outline" texto="Mis metas de ahorro" onPress={ir("Metas")} />
-        </Hoja>
-      </Aparece>
-      <Aparece indice={1}>
-        <TituloSeccion titulo="Ayuda" />
-        <Hoja relleno={espacios.s}>
-          <OpcionHoja icono="help-circle-outline" texto="Centro de ayuda" detalle="Preguntas frecuentes" onPress={ir("Help")} />
-          <OpcionHoja icono="chatbubbles-outline" texto="Escribir a soporte" onPress={ir("SupportTicket")} />
-          <OpcionHoja icono="document-text-outline" texto="Términos y condiciones" onPress={ir("Terms")} />
-        </Hoja>
-      </Aparece>
-      <Aparece indice={2}>
-        <Hoja relleno={espacios.s}>
-          <OpcionHoja icono="log-out-outline" texto="Cerrar sesión" peligro onPress={salir} />
-        </Hoja>
-      </Aparece>
+      <View className={tablet ? "flex-row items-start gap-5" : "gap-5"}>
+        <View className={tablet ? "flex-1 gap-5" : "gap-5"}>
+          <Aparece>
+            <Hoja relleno={espacios.s}>
+              <OpcionHoja icono="person-outline" texto="Editar perfil" detalle="Nombre, correo y celular" onPress={ir("ProfileEdit")} />
+              <OpcionHoja icono="shield-checkmark-outline" texto="Seguridad" detalle="Contraseña y huella" onPress={ir("SecuritySettings")} />
+              <OpcionHoja icono="speedometer-outline" texto="Límites y bloqueo" detalle="Límites diarios y pausa de pagos" onPress={ir("Limites")} />
+              <OpcionHoja icono="options-outline" texto="Preferencias" detalle="Avisos y privacidad" onPress={ir("Preferencias")} />
+            </Hoja>
+          </Aparece>
+          <Aparece indice={1}>
+            <TituloSeccion titulo="Mi dinero" />
+            <Hoja relleno={espacios.s}>
+              <OpcionHoja icono="pie-chart-outline" texto="Estadísticas" detalle="En qué gastas cada mes" onPress={ir("Estadisticas")} />
+              <OpcionHoja icono="flag-outline" texto="Mis metas de ahorro" onPress={ir("Metas")} />
+              <OpcionHoja icono="people-outline" texto="Mis contactos" detalle="Favoritos y frecuentes" onPress={ir("Favorites")} />
+              <OpcionHoja icono="qr-code-outline" texto="Cobrar con QR" onPress={ir("ReceiveMoney")} />
+            </Hoja>
+          </Aparece>
+        </View>
+        <View className={tablet ? "flex-1 gap-5" : "gap-5"}>
+          <Aparece indice={2}>
+            <TituloSeccion titulo="Ayuda" />
+            <Hoja relleno={espacios.s}>
+              <OpcionHoja icono="help-circle-outline" texto="Centro de ayuda" detalle="Preguntas frecuentes" onPress={ir("Help")} />
+              <OpcionHoja icono="chatbubbles-outline" texto="Mis reclamos y consultas" detalle="Sigue el estado de tus casos" onPress={ir("Reclamos")} />
+              <OpcionHoja icono="document-text-outline" texto="Términos y privacidad" onPress={ir("Terms")} />
+              <OpcionHoja icono="information-circle-outline" texto="Acerca de FlashPay" onPress={ir("AcercaDe")} />
+            </Hoja>
+          </Aparece>
+          <Aparece indice={3}>
+            <Hoja relleno={espacios.s}>
+              <OpcionHoja icono="log-out-outline" texto="Cerrar sesión" peligro onPress={salir} />
+            </Hoja>
+          </Aparece>
+        </View>
+      </View>
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  identidad: { flexDirection: "row", alignItems: "center", gap: espacios.m, marginTop: espacios.m },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.secondary,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 3,
-    borderColor: "rgba(255,255,255,0.6)",
-  },
-  iniciales: { fontSize: 22, fontWeight: "800", color: colors.onSecondary },
-  nombre: { fontSize: 19, fontWeight: "800", color: "#FFFFFF" },
-  dato: { fontSize: 13.5, color: "rgba(255,255,255,0.88)", marginTop: 2 },
-});
 
 export default PantallaPerfil;
