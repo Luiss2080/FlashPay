@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -47,14 +47,14 @@ const PantallaRecuperarClave = () => {
       {listo ? (
         <Aparece>
           <Hoja relleno={espacios.xl}>
-            <View style={estilos.centro}>
-              <View style={estilos.exito}>
+            <View className="items-center gap-2">
+              <View className="h-[72px] w-[72px] items-center justify-center rounded-full bg-exito-suave">
                 <Ionicons name="mail-open-outline" size={34} color={colors.success} />
               </View>
-              <Text style={estilos.titulo} accessibilityRole="header">
+              <Text className="text-[19px] font-extrabold text-tinta" accessibilityRole="header">
                 Pedido recibido
               </Text>
-              <Text style={estilos.texto}>{listo}</Text>
+              <Text className="text-center text-[14.5px] leading-[21px] text-gris">{listo}</Text>
             </View>
           </Hoja>
           <View style={{ height: espacios.l }} />
@@ -64,9 +64,9 @@ const PantallaRecuperarClave = () => {
         <>
           <Aparece>
             <Hoja relleno={espacios.xl}>
-              <View style={estilos.cabecera}>
+              <View className="mb-4 flex-row items-center gap-3">
                 <IconoMarca icono="key-outline" />
-                <Text style={estilos.explica}>Escribe tu correo y nuestro equipo te ayudará a crear una nueva contraseña.</Text>
+                <Text className="flex-1 text-[14px] leading-5 text-gris">Escribe tu correo y nuestro equipo te ayudará a crear una nueva contraseña.</Text>
               </View>
               <Campo
                 etiqueta="Correo electrónico"
@@ -87,8 +87,8 @@ const PantallaRecuperarClave = () => {
             <BotonDegradado texto="Enviar" icono="send-outline" onPress={enviar} cargando={enviando} />
           </Aparece>
           <Aparece indice={2}>
-            <Pulsa accessibilityLabel="Volver al ingreso" onPress={() => navigation.goBack()} style={estilos.volver}>
-              <Text style={estilos.textoVolver}>¿La recordaste? Volver al ingreso</Text>
+            <Pulsa accessibilityLabel="Volver al ingreso" onPress={() => navigation.goBack()} className="min-h-[48px] items-center justify-center">
+              <Text className="text-[14.5px] font-bold text-marca">¿La recordaste? Volver al ingreso</Text>
             </Pulsa>
           </Aparece>
         </>
@@ -96,16 +96,5 @@ const PantallaRecuperarClave = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  cabecera: { flexDirection: "row", alignItems: "center", gap: espacios.m, marginBottom: espacios.l },
-  explica: { flex: 1, fontSize: 14, color: neutros.gris, lineHeight: 20 },
-  centro: { alignItems: "center", gap: espacios.s },
-  exito: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#DCFCE7", alignItems: "center", justifyContent: "center" },
-  titulo: { fontSize: 19, fontWeight: "800", color: neutros.tinta },
-  texto: { fontSize: 14.5, color: neutros.gris, textAlign: "center", lineHeight: 21 },
-  volver: { minHeight: 48, alignItems: "center", justifyContent: "center" },
-  textoVolver: { color: colors.primary, fontWeight: "700", fontSize: 14.5 },
-});
 
 export default PantallaRecuperarClave;
