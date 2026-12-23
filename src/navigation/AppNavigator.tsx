@@ -32,6 +32,7 @@ import PantallaNotificaciones from "../views/inicio/PantallaNotificaciones";
 import PantallaPersonalizacion from "../views/perfil/PantallaPersonalizacion";
 import PantallaMetas from "../views/metas/PantallaMetas";
 import PantallaCrearMeta from "../views/metas/PantallaCrearMeta";
+import PantallaEstadisticas from "../views/estadisticas/PantallaEstadisticas";
 
 import { colors } from "../utils/theme";
 import { BarraInferior } from "../components/ui/BarraInferior";
@@ -186,6 +187,11 @@ const AppNavigator = () => {
         <Stack.Screen
           name="CreateMeta"
           component={PantallaCrearMeta}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Estadisticas"
+          component={PantallaEstadisticas}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>
