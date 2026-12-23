@@ -131,7 +131,8 @@ const PantallaLimites = () => {
             keyboardType="decimal-pad"
             accessibilityLabel={`${titulo}, monto por día`}
             placeholder="500"
-            className="flex-1 text-[22px] font-extrabold text-tinta"
+            className="min-w-0 flex-1 text-[22px] font-extrabold text-tinta"
+            style={{ width: 0 }}
           />
           <Text className="text-[13px] text-gris">por día</Text>
         </View>
