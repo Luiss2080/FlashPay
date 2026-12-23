@@ -16,7 +16,9 @@ type Props = {
 /** Fila de un movimiento: flecha de ingreso o egreso, contraparte, tipo, fecha y monto. */
 export function FilaMovimiento({ movimiento: tx, onPress, separador }: Props) {
   const ingreso = tx.direccion === "ingreso";
-  const nombre = tx.otro_usuario_nombre || "FlashPay";
+  // Recargas, servicios y depósitos son contigo mismo: se muestra su descripción.
+  const propia = tx.id_emisor !== undefined && String(tx.id_emisor) === String(tx.id_receptor);
+  const nombre = (propia && String(tx.descripcion || "").replace(/^Ejemplo:\s*/, "")) || tx.otro_usuario_nombre || "FlashPay";
   const monto = soles(tx.monto);
   return (
     <Pulsa
