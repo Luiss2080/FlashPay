@@ -4,33 +4,42 @@
  * y la sombra suave 0 4 16 #0E1B2C al 7 %. Mismos valores que src/ui/tokens.ts.
  * @type {import('tailwindcss').Config}
  */
+/** Color que cambia con el tema: sale de las variables de src/ui/paletas.ts. */
+const tema = (nombre) => `rgb(var(--${nombre}) / <alpha-value>)`;
+
 module.exports = {
+  // El tema lo elige la persona en Preferencias (Claro / Oscuro / Sistema): src/ui/tema.tsx.
+  darkMode: "class",
   content: ["./App.tsx", "./index.ts", "./src/**/*.{ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
+        // Fijos (rellenos de marca con texto blanco encima) y variables según el tema.
         marca: {
-          DEFAULT: "#7C3AED",
+          DEFAULT: tema("marca"),
           oscuro: "#4C1D95",
           intenso: "#6D28D9",
           claro: "#8B5CF6",
-          suave: "#EDE9FE",
-          tinte: "#F5F3FF",
+          suave: tema("marca-suave"),
+          tinte: tema("marca-tinte"),
+          borde: tema("marca-borde"),
+          fijo: "#7C3AED",
         },
         ambar: {
           DEFAULT: "#F59E0B",
-          oscuro: "#B45309",
+          oscuro: tema("ambar-oscuro"),
           claro: "#FCD34D",
-          suave: "#FEF3C7",
+          suave: tema("ambar-suave"),
         },
         sobreAmbar: "#2E1065",
-        fondo: "#F1F4F7",
-        tinta: "#0E1B2C",
-        gris: "#5E6B78",
-        linea: "#DCE3E9",
-        exito: { DEFAULT: "#15803D", suave: "#DCFCE7" },
-        peligro: { DEFAULT: "#DC2626", suave: "#FEE2E2" },
+        fondo: tema("fondo"),
+        superficie: tema("superficie"),
+        tinta: tema("tinta"),
+        gris: tema("gris"),
+        linea: tema("linea"),
+        exito: { DEFAULT: tema("exito"), suave: tema("exito-suave"), fijo: "#15803D" },
+        peligro: { DEFAULT: tema("peligro"), suave: tema("peligro-suave"), fijo: "#DC2626" },
       },
       borderRadius: {
         tarjeta: "24px",

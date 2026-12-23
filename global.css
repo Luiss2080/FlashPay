@@ -1,3 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Colores del tema (los mismos de src/ui/paletas.ts). En el teléfono los pone
+   src/ui/tema.tsx con vars(); en web, también en <html> con la clase .dark. */
+:root {
+  --fondo: 241 244 247;
+  --superficie: 255 255 255;
+  --tinta: 14 27 44;
+  --gris: 94 107 120;
+  --linea: 220 227 233;
+  --marca: 124 58 237;
+  --marca-suave: 237 233 254;
+  --marca-tinte: 245 243 255;
+  --marca-borde: 221 214 254;
+  --ambar-suave: 254 243 199;
+  --ambar-oscuro: 180 83 9;
+  --exito: 21 128 61;
+  --exito-suave: 220 252 231;
+  --peligro: 220 38 38;
+  --peligro-suave: 254 226 226;
+}
+
+.dark {
+  --fondo: 15 13 26;
+  --superficie: 27 23 42;
+  --tinta: 236 233 245;
+  --gris: 169 163 190;
+  --linea: 52 45 74;
+  --marca: 183 156 255;
+  --marca-suave: 46 31 87;
+  --marca-tinte: 35 26 64;
+  --marca-borde: 76 58 130;
+  --ambar-suave: 63 44 11;
+  --ambar-oscuro: 252 211 77;
+  --exito: 74 222 128;
+  --exito-suave: 18 56 35;
+  --peligro: 248 113 113;
+  --peligro-suave: 69 22 26;
+}

@@ -1,21 +1,21 @@
 import "./global.css";
 import React from "react";
-import { View } from "react-native";
 import { Provider as PaperProvider } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AppNavigator from "./src/navigation/AppNavigator";
 import { DialogosProvider } from "./src/components/ui/Dialogos";
+import { TemaProvider } from "./src/ui/tema";
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <PaperProvider>
-        <DialogosProvider>
-          <View className="flex-1 bg-white">
+      <TemaProvider>
+        <PaperProvider>
+          <DialogosProvider>
             <AppNavigator />
-          </View>
-        </DialogosProvider>
-      </PaperProvider>
+          </DialogosProvider>
+        </PaperProvider>
+      </TemaProvider>
     </SafeAreaProvider>
   );
 }
