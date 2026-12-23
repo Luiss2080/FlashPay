@@ -21,9 +21,12 @@ import {
   FilaMovimiento,
   Hoja,
   Pantalla,
+  Pulsa,
   useDialogos,
 } from "../../components/ui";
 import { useTema } from "../../ui/tema";
+
+const POR_PAGINA = 40;
 
 type Filtro = "all" | "ingreso" | "egreso";
 
@@ -64,6 +67,8 @@ const PantallaHistorial = () => {
   const [busqueda, setBusqueda] = useState("");
   const [tipo, setTipo] = useState<Tipo>("todos");
   const [orden, setOrden] = useState<Orden>("recientes");
+  /** Se pintan de a POR_PAGINA filas para que la lista larga no trabe la pantalla. */
+  const [visibles, setVisibles] = useState(POR_PAGINA);
   const { tablet } = useDiseno();
 
   const cargar = useCallback(async () => {
@@ -116,14 +121,16 @@ const PantallaHistorial = () => {
     return [...lista].sort(comparar[orden]);
   }, [movimientos, filtro, tipo, orden, busqueda]);
 
+  useEffect(() => setVisibles(POR_PAGINA), [filtro, tipo, orden, busqueda]);
+
   // Agrupado por fecha solo cuando el orden es por fecha.
-  const grupos = useMemo(
-    () =>
-      orden === "recientes" || orden === "antiguos"
-        ? agruparPorFecha(filtrados, (t) => t.fecha)
-        : [{ titulo: ORDENES.find((o) => o.valor === orden)!.texto, items: filtrados }],
-    [filtrados, orden],
-  );
+  const grupos = useMemo(() => {
+    const pagina = filtrados.slice(0, visibles);
+    return orden === "recientes" || orden === "antiguos"
+      ? agruparPorFecha(pagina, (t) => t.fecha)
+      : [{ titulo: ORDENES.find((o) => o.valor === orden)!.texto, items: pagina }];
+  }, [filtrados, orden, visibles]);
+  const faltan = Math.max(0, filtrados.length - visibles);
 
   const elegirOrden = () => {
     hapticFeedback.selection();
@@ -299,6 +306,17 @@ const PantallaHistorial = () => {
               </Aparece>
             ))}
           </View>
+          {faltan > 0 ? (
+            <Pulsa
+              accessibilityLabel={`Mostrar ${Math.min(faltan, POR_PAGINA)} movimientos más`}
+              onPress={() => setVisibles((v) => v + POR_PAGINA)}
+              className="min-h-[48px] flex-row items-center justify-center gap-2 self-center rounded-pildora bg-marca-suave px-6"
+            >
+              <Text className="text-[14.5px] font-bold text-marca">
+                Mostrar {Math.min(faltan, POR_PAGINA)} más ({faltan} restantes)
+              </Text>
+            </Pulsa>
+          ) : null}
         </>
       )}
     </Pantalla>
