@@ -1,5 +1,6 @@
-import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
+import React, { useEffect } from "react";
+import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
+import { registrarSesionVencida } from "../services/api";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
@@ -63,9 +64,18 @@ const MainTabNavigator = () => {
   );
 };
 
+export const navegacion = createNavigationContainerRef<any>();
+
 const AppNavigator = () => {
+  useEffect(() => {
+    registrarSesionVencida(() => {
+      if (navegacion.isReady()) navegacion.reset({ index: 0, routes: [{ name: "Login", params: { sesionVencida: true } }] });
+    });
+    return () => registrarSesionVencida(null);
+  }, []);
+
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navegacion}>
       <Stack.Navigator initialRouteName="Login">
         <Stack.Screen
           name="Login"
