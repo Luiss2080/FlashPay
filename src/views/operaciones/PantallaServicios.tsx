@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -153,20 +153,20 @@ const PantallaServicios = () => {
         <>
           <Aparece>
             <Hoja>
-              <View style={estilos.elegido}>
+              <View className="flex-row items-center">
                 {catElegido ? (
-                  <View style={estilos.cajaElegido}>
-                    <Image source={catElegido.imagen} style={estilos.imagenElegido} accessibilityIgnoresInvertColors />
+                  <View className="h-14 w-14 items-center justify-center rounded-icono bg-marca-tinte">
+                    <Image source={catElegido.imagen} style={{ width: 50, height: 50 }} accessibilityIgnoresInvertColors />
                   </View>
                 ) : (
                   <IconoMarca icono={iconoServicio(elegido.categoria || "", elegido.nombre)} tamano={52} />
                 )}
                 <View style={{ flex: 1, marginLeft: espacios.m }}>
-                  <Text style={estilos.nombre}>{elegido.nombre}</Text>
-                  <Text style={estilos.categoria}>{catElegido?.nombre ?? elegido.categoria ?? "Servicio"}</Text>
+                  <Text className="text-base font-extrabold text-tinta">{elegido.nombre}</Text>
+                  <Text className="mt-0.5 text-[13px] capitalize text-gris">{catElegido?.nombre ?? elegido.categoria ?? "Servicio"}</Text>
                 </View>
-                <Pulsa accessibilityLabel="Cambiar de servicio" onPress={() => setElegido(null)} style={estilos.cambiar}>
-                  <Text style={estilos.textoCambiar}>Cambiar</Text>
+                <Pulsa accessibilityLabel="Cambiar de servicio" onPress={() => setElegido(null)} className="min-h-[40px] justify-center rounded-full bg-marca-suave px-3.5">
+                  <Text className="text-[13.5px] font-bold text-marca">Cambiar</Text>
                 </Pulsa>
               </View>
             </Hoja>
@@ -205,7 +205,7 @@ const PantallaServicios = () => {
           {!cargando && !error && conServicios.length > 1 ? (
             <Aparece indice={1}>
               <TituloSeccion titulo="Categorías" />
-              <View style={estilos.grilla}>
+              <View className="flex-row flex-wrap gap-2">
                 {conServicios.map((c) => {
                   const activa = categoria === c.clave;
                   return (
@@ -218,10 +218,10 @@ const PantallaServicios = () => {
                         hapticFeedback.selection();
                         setCategoria(activa ? null : c.clave);
                       }}
-                      style={[estilos.casilla, activa && estilos.casillaActiva]}
+                      className={`min-h-[104px] w-[31.5%] items-center justify-center rounded-boton border-2 py-3 shadow-suave ${activa ? "border-marca bg-marca-tinte" : "border-transparent bg-white"}`}
                     >
-                      <Image source={c.imagen} style={estilos.imagenCasilla} accessibilityIgnoresInvertColors />
-                      <Text style={[estilos.textoCasilla, activa && { color: colors.primary }]} numberOfLines={1}>
+                      <Image source={c.imagen} style={{ width: 56, height: 56 }} accessibilityIgnoresInvertColors />
+                      <Text className={`mt-1.5 text-[13px] font-bold ${activa ? "text-marca" : "text-tinta"}`} numberOfLines={1}>
                         {c.nombre}
                       </Text>
                     </Pulsa>
@@ -235,12 +235,12 @@ const PantallaServicios = () => {
               <Pulsa
                 accessibilityLabel="Recarga de celular"
                 onPress={() => navigation.navigate("TopUp")}
-                style={estilos.recarga}
+                className="flex-row items-center gap-3 rounded-tarjeta border-[1.5px] border-[#DDD6FE] bg-marca-tinte p-3"
               >
-                <Image source={ilustraciones.recargaCelular} style={estilos.imagenRecarga} accessibilityIgnoresInvertColors />
+                <Image source={ilustraciones.recargaCelular} style={{ width: 64, height: 64 }} accessibilityIgnoresInvertColors />
                 <View style={{ flex: 1 }}>
-                  <Text style={estilos.tituloRecarga}>Recarga de celular</Text>
-                  <Text style={estilos.textoRecarga}>Saldo para tu línea o la de alguien más</Text>
+                  <Text className="text-[15.5px] font-extrabold text-tinta">Recarga de celular</Text>
+                  <Text className="mt-0.5 text-[13px] text-gris">Saldo para tu línea o la de alguien más</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={20} color={colors.primary} />
               </Pulsa>
@@ -294,51 +294,5 @@ const PantallaServicios = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  elegido: { flexDirection: "row", alignItems: "center" },
-  cajaElegido: {
-    width: 56,
-    height: 56,
-    borderRadius: radios.icono,
-    backgroundColor: "#F5F3FF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  imagenElegido: { width: 50, height: 50 },
-  grilla: { flexDirection: "row", flexWrap: "wrap", gap: espacios.s },
-  casilla: {
-    width: "31.5%",
-    minHeight: 104,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: espacios.m,
-    borderRadius: radios.boton,
-    backgroundColor: neutros.blanco,
-    borderWidth: 2,
-    borderColor: "transparent",
-    ...sombra,
-  },
-  casillaActiva: { borderColor: colors.primary, backgroundColor: "#F5F3FF" },
-  imagenCasilla: { width: 56, height: 56 },
-  recarga: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: espacios.m,
-    padding: espacios.m,
-    borderRadius: radios.tarjeta,
-    backgroundColor: "#F5F3FF",
-    borderWidth: 1.5,
-    borderColor: "#DDD6FE",
-  },
-  imagenRecarga: { width: 64, height: 64 },
-  tituloRecarga: { fontSize: 15.5, fontWeight: "800", color: neutros.tinta },
-  textoRecarga: { fontSize: 13, color: neutros.gris, marginTop: 2 },
-  textoCasilla: { marginTop: 6, fontSize: 13, fontWeight: "700", color: neutros.tinta },
-  nombre: { fontSize: 16, fontWeight: "800", color: neutros.tinta },
-  categoria: { fontSize: 13, color: neutros.gris, marginTop: 2, textTransform: "capitalize" },
-  cambiar: { paddingHorizontal: 14, minHeight: 40, justifyContent: "center", borderRadius: 999, backgroundColor: "#EDE9FE" },
-  textoCambiar: { color: colors.primary, fontWeight: "700", fontSize: 13.5 },
-});
 
 export default PantallaServicios;
