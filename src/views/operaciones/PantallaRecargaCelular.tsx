@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";

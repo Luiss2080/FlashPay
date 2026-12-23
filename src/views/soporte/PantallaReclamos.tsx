@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { Image, RefreshControl, Text, View } from "react-native";
+import { Image, RefreshControl, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -11,6 +12,7 @@ import { vacios } from "../../ui/imagenes";
 import { useDiseno } from "../../ui/responsive";
 import { Aparece, Aviso, BotonRedondo, CargandoLista, Chips, EncabezadoApp, Pantalla, Pulsa } from "../../components/ui";
 import { CATEGORIA_TEXTO, ESTADOS } from "./estadosReclamo";
+import { useTema } from "../../ui/tema";
 
 type Filtro = "todos" | "abiertos" | "cerrado";
 const FILTROS: { valor: Filtro; texto: string }[] = [
@@ -21,6 +23,7 @@ const FILTROS: { valor: Filtro; texto: string }[] = [
 
 /** Mis reclamos y consultas a soporte, con su estado; en tablet, en grilla de 2 columnas. */
 const PantallaReclamos = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { tablet } = useDiseno();
   const [lista, setLista] = useState<any[]>([]);
@@ -65,7 +68,7 @@ const PantallaReclamos = () => {
           acciones={<BotonRedondo icono="add" etiqueta="Nuevo mensaje" onPress={() => navigation.navigate("SupportTicket")} />}
         />
       }
-      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={paleta.marca} />}
     >
       <Aparece>
         <Chips opciones={FILTROS} valor={filtro} onCambiar={(f) => { hapticFeedback.selection(); setFiltro(f); }} />
@@ -93,7 +96,7 @@ const PantallaReclamos = () => {
                 <Pulsa
                   accessibilityLabel={`Caso ${t.id_ticket}, ${t.asunto}, ${e.texto}`}
                   onPress={() => navigation.navigate("ReclamoDetalle", { id: t.id_ticket })}
-                  className="rounded-tarjeta bg-white p-4 shadow-suave"
+                  className="rounded-tarjeta bg-superficie p-4 shadow-suave"
                 >
                   <View className="flex-row items-center">
                     <View className={`h-10 w-10 items-center justify-center rounded-icono ${e.clase}`}>
@@ -119,7 +122,7 @@ const PantallaReclamos = () => {
                     </View>
                     {t.respuesta ? (
                       <View className="flex-row items-center gap-1">
-                        <Ionicons name="chatbubble-ellipses" size={14} color={colors.primary} />
+                        <Ionicons name="chatbubble-ellipses" size={14} color={paleta.marca} />
                         <Text className="text-[12.5px] font-bold text-marca">Con respuesta</Text>
                       </View>
                     ) : null}

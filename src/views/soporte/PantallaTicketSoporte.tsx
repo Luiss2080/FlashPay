@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -8,6 +9,7 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { espacios } from "../../ui/tokens";
 import { Aparece, BotonDegradado, Campo, Chips, EncabezadoApp, Hoja, Pantalla, useDialogos } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 const TEMAS = ["Envío o cobro", "Recarga o pago", "Mi cuenta", "Otro"].map((t) => ({ valor: t, texto: t }));
 
@@ -20,6 +22,7 @@ const CATEGORIAS: { valor: Categoria; texto: string }[] = [
 
 /** Escribir a soporte; puede venir enlazado a una operación del historial. */
 const PantallaTicketSoporte = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { avisar } = useDialogos();
@@ -78,7 +81,7 @@ const PantallaTicketSoporte = () => {
         <Hoja relleno={espacios.xl}>
           {idTx ? (
             <View className="mb-3 flex-row items-center gap-1.5 self-start rounded-pildora bg-marca-suave px-3.5 py-2">
-              <Ionicons name="link-outline" size={18} color={colors.primary} />
+              <Ionicons name="link-outline" size={18} color={paleta.marca} />
               <Text className="text-[13.5px] font-bold text-marca">Sobre la operación #{idTx}</Text>
             </View>
           ) : null}

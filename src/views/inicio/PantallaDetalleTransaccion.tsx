@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -18,6 +19,7 @@ import {
   Pantalla,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 /** Detalle de un movimiento con su comprobante en PDF. */
 /** Nombre del tipo de movimiento para mostrar («transferencia» → «Transferencia»). */
@@ -35,6 +37,7 @@ const nombreTipo = (t: string) =>
   TIPOS[t.toLowerCase()] ?? (t ? t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, " ") : "—");
 
 const PantallaDetalleTransaccion = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { avisar } = useDialogos();
@@ -85,13 +88,13 @@ const PantallaDetalleTransaccion = () => {
       <Aparece>
         <Hoja className="items-center" relleno={espacios.xxl}>
           <View className={`h-[72px] w-[72px] items-center justify-center rounded-full ${ingreso ? "bg-exito-suave" : "bg-peligro-suave"}`}>
-            <Ionicons name={ingreso ? "arrow-down" : "arrow-up"} size={34} color={ingreso ? colors.success : colors.error} />
+            <Ionicons name={ingreso ? "arrow-down" : "arrow-up"} size={34} color={ingreso ? paleta.exito : paleta.peligro} />
           </View>
           <Text className={`mt-3 text-[32px] font-extrabold ${ingreso ? "text-exito" : "text-tinta"}`}>
             {ingreso ? "+" : "−"} {monto}
           </Text>
           <View className="mt-2 flex-row items-center gap-1.5">
-            <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+            <Ionicons name="checkmark-circle" size={16} color={paleta.exito} />
             <Text className="text-[14px] font-bold text-exito">Operación exitosa</Text>
           </View>
         </Hoja>

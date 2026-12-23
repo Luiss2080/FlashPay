@@ -1,5 +1,6 @@
 import React from "react";
-import { Image, ImageSourcePropType, Text, View } from "react-native";
+import { Image, ImageSourcePropType, View } from "react-native";
+import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
 import { Hoja } from "./Hoja";

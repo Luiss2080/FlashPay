@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, LayoutChangeEvent, Pressable, Text, View } from "react-native";
+import { Animated, Easing, LayoutChangeEvent, Pressable, View } from "react-native";
+import { Text } from "./Texto";
 import Svg, { Circle, G } from "react-native-svg";
 
 import { useReducirMovimiento } from "./movimiento";
+import { useTema } from "../../ui/tema";
 
 /** Colores de las categorías del gráfico, en el orden de la paleta de marca. */
 export const COLORES_GRAFICO = ["#7C3AED", "#F59E0B", "#0EA5E9", "#10B981", "#EC4899", "#64748B"];
@@ -96,6 +98,7 @@ type DonaProps = {
 
 /** Dona por categorías: cada porción se dibuja girando desde arriba al aparecer. */
 export function GraficoDona({ datos, tamano = 180, grosor = 22, centro, subcentro }: DonaProps) {
+  const { paleta } = useTema();
   const crecer = useCrecer(datos.map((d) => d.valor).join("|"), 1100);
   const radio = (tamano - grosor) / 2;
   const perimetro = 2 * Math.PI * radio;
@@ -110,7 +113,7 @@ export function GraficoDona({ datos, tamano = 180, grosor = 22, centro, subcentr
       accessibilityLabel={datos.map((d) => `${d.etiqueta} ${Math.round((d.valor / total) * 100)} %`).join(", ")}
     >
       <Svg width={tamano} height={tamano} style={{ position: "absolute" }}>
-        <Circle cx={tamano / 2} cy={tamano / 2} r={radio} stroke="#EEF1F5" strokeWidth={grosor} fill="none" />
+        <Circle cx={tamano / 2} cy={tamano / 2} r={radio} stroke={paleta.linea} strokeWidth={grosor} fill="none" />
         <G transform={`rotate(-90 ${tamano / 2} ${tamano / 2})`}>
           {datos.map((d, i) => {
             const largo = (d.valor / total) * perimetro;
@@ -144,7 +147,7 @@ export function BarraProgreso({ fraccion, color = "#7C3AED" }: { fraccion: numbe
   const crecer = useCrecer(fraccion);
   const [ancho, setAncho] = useState(0);
   return (
-    <View className="h-2 overflow-hidden rounded-full bg-[#EEF1F5]" onLayout={(e: LayoutChangeEvent) => setAncho(e.nativeEvent.layout.width)}>
+    <View className="h-2 overflow-hidden rounded-full bg-linea/60" onLayout={(e: LayoutChangeEvent) => setAncho(e.nativeEvent.layout.width)}>
       <Animated.View
         style={{
           height: "100%",

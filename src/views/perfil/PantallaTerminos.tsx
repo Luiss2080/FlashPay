@@ -1,5 +1,5 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 
 import { espacios } from "../../ui/tokens";

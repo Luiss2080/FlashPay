@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, RefreshControl, Text, View } from "react-native";
+import { Pressable, RefreshControl, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -21,15 +22,17 @@ import {
   Pantalla,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
+import type { ColorTema } from "../../ui/paletas";
 
 type Icono = keyof typeof Ionicons.glyphMap;
 
-const ESTILO_TIPO: Record<string, { icono: Icono; fondo: string; color: string }> = {
-  promo: { icono: "pricetag-outline", fondo: "bg-ambar-suave", color: "#B45309" },
-  seguridad: { icono: "shield-checkmark-outline", fondo: "bg-exito-suave", color: "#15803D" },
-  transaccion: { icono: "swap-horizontal-outline", fondo: "bg-marca-suave", color: "#6D28D9" },
+const ESTILO_TIPO: Record<string, { icono: Icono; fondo: string; color: ColorTema }> = {
+  promo: { icono: "pricetag-outline", fondo: "bg-ambar-suave", color: "ambar-oscuro" },
+  seguridad: { icono: "shield-checkmark-outline", fondo: "bg-exito-suave", color: "exito" },
+  transaccion: { icono: "swap-horizontal-outline", fondo: "bg-marca-suave", color: "marca" },
 };
-const POR_DEFECTO = { icono: "notifications-outline" as Icono, fondo: "bg-marca-suave", color: "#6D28D9" };
+const POR_DEFECTO = { icono: "notifications-outline" as Icono, fondo: "bg-marca-suave", color: "marca" as ColorTema };
 
 type Filtro = "todas" | "nuevas" | "promo" | "seguridad";
 const FILTROS: { valor: Filtro; texto: string }[] = [
@@ -47,6 +50,7 @@ const ESPERA_BORRADO = 4500;
  * eliminar con «Deshacer», marcar todas como leídas y más opciones en una hoja.
  */
 const PantallaNotificaciones = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { opciones, toast } = useDialogos();
   const [lista, setLista] = useState<any[]>([]);
@@ -184,7 +188,7 @@ const PantallaNotificaciones = () => {
           }
         />
       }
-      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={paleta.marca} />}
     >
       <Aparece>
         <Chips opciones={FILTROS} valor={filtro} onCambiar={(f) => { hapticFeedback.selection(); setFiltro(f); }} />
@@ -208,8 +212,8 @@ const PantallaNotificaciones = () => {
                   const nueva = !Number(n.leido);
                   return (
                     <Aparece key={n.id_notificacion ?? i} indice={indiceAnimacion++}>
-                      <FilaDeslizable accion={{ texto: "Eliminar", icono: "trash-outline", fondo: "bg-peligro", onPress: () => eliminar(n) }}>
-                        <View className={`flex-row items-start p-3 ${i > 0 ? "border-t border-linea" : ""} ${nueva ? "bg-marca-tinte" : "bg-white"}`}>
+                      <FilaDeslizable accion={{ texto: "Eliminar", icono: "trash-outline", fondo: "bg-peligro-fijo", onPress: () => eliminar(n) }}>
+                        <View className={`flex-row items-start p-3 ${i > 0 ? "border-t border-linea" : ""} ${nueva ? "bg-marca-tinte" : "bg-superficie"}`}>
                           <Pressable
                             onPress={() => abrir(n)}
                             onLongPress={() => masOpciones(n)}
@@ -219,7 +223,7 @@ const PantallaNotificaciones = () => {
                             className="flex-1 flex-row items-start"
                           >
                             <View className={`h-11 w-11 items-center justify-center rounded-icono ${e.fondo}`}>
-                              <Ionicons name={e.icono} size={22} color={e.color} />
+                              <Ionicons name={e.icono} size={22} color={paleta[e.color]} />
                             </View>
                             <View className="ml-3 flex-1">
                               <Text className={`text-[15px] text-tinta ${nueva ? "font-extrabold" : "font-bold"}`}>{n.titulo}</Text>
@@ -236,7 +240,7 @@ const PantallaNotificaciones = () => {
                               onPress={() => masOpciones(n)}
                               className="h-8 w-8 items-center justify-center rounded-full"
                             >
-                              <Ionicons name="ellipsis-vertical" size={18} color="#5E6B78" />
+                              <Ionicons name="ellipsis-vertical" size={18} color={paleta.gris} />
                             </Pressable>
                           </View>
                         </View>

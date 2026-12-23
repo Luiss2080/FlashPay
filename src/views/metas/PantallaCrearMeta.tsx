@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -21,9 +22,11 @@ import {
   TituloSeccion,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 /** Crear una meta de ahorro: nombre, monto objetivo e ícono. */
 const PantallaCrearMeta = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { avisar } = useDialogos();
   const [titulo, setTitulo] = useState("");
@@ -100,12 +103,12 @@ const PantallaCrearMeta = () => {
                   hapticFeedback.selection();
                   setIcono(i.valor);
                 }}
-                className={`aspect-square w-[23%] items-center justify-center gap-1 rounded-boton ${activo ? "border-[2.5px] border-marca bg-marca-suave" : "border-[1.5px] border-linea bg-white"}`}
+                className={`aspect-square w-[23%] items-center justify-center gap-1 rounded-boton ${activo ? "border-[2.5px] border-marca bg-marca-suave" : "border-[1.5px] border-linea bg-superficie"}`}
               >
                 {imagenMeta(i.valor) ? (
                   <Image source={imagenMeta(i.valor)!} style={{ width: 40, height: 40 }} accessibilityIgnoresInvertColors />
                 ) : (
-                  <Ionicons name={i.icono} size={26} color={colors.primary} />
+                  <Ionicons name={i.icono} size={26} color={paleta.marca} />
                 )}
                 <Text className={`text-[11.5px] font-bold ${activo ? "text-marca" : "text-tinta"}`}>{i.texto}</Text>
               </Pulsa>

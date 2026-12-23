@@ -1,12 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFormik } from "formik";
@@ -30,6 +24,7 @@ import {
   Hoja,
   ImagenAncha,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 /** Cuentas de los seeders, para entrar rápido mientras se prueba la app. */
 const CUENTAS_DEMO: CuentaDemo[] = [
@@ -41,6 +36,7 @@ const CUENTAS_DEMO: CuentaDemo[] = [
 const CLAVE_RECORDAR = "login_correoRecordado";
 
 const PantallaLogin = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
@@ -156,7 +152,7 @@ const PantallaLogin = () => {
   const errorClave = formik.touched.password && formik.errors.password;
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-superficie">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -167,7 +163,7 @@ const PantallaLogin = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Cabecera: la imagen ya trae el logo, «FlashPay» y el eslogan dibujados. */}
-          <View className="bg-white" style={{ paddingTop: insets.top }}>
+          <View className="bg-superficie" style={{ paddingTop: insets.top }}>
             <ImagenAncha
               source={cabeceras.login}
               proporcion={1536 / 977}
@@ -227,7 +223,7 @@ const PantallaLogin = () => {
                   <Ionicons
                     name={recordar ? "checkbox" : "square-outline"}
                     size={22}
-                    color={colors.primary}
+                    color={paleta.marca}
                   />
                   <Text className="ml-1.5 text-[14px] text-tinta">Recordarme</Text>
                 </Pressable>
@@ -263,7 +259,7 @@ const PantallaLogin = () => {
                   className="mt-4 flex-row items-center justify-center rounded-full border-[1.5px] border-linea py-3"
                   onPress={handleBiometricLogin}
                 >
-                  <Ionicons name="finger-print" size={26} color={colors.primary} />
+                  <Ionicons name="finger-print" size={26} color={paleta.marca} />
                   <Text className="ml-2 text-[15px] font-semibold text-tinta">Ingresar con huella o rostro</Text>
                 </Pressable>
               )}

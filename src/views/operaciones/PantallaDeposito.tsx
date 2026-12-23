@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -23,6 +24,7 @@ import {
   Pulsa,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 type Metodo = "tarjeta" | "codigo" | "agente" | "voucher";
 
@@ -37,6 +39,7 @@ const MONTOS = ["20", "50", "100", "200"];
 
 /** Agregar saldo a la billetera por tarjeta, código de pago, voucher o agente. */
 const PantallaDeposito = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { avisar } = useDialogos();
   const [metodo, setMetodo] = useState<Metodo>("tarjeta");
@@ -199,7 +202,7 @@ const PantallaDeposito = () => {
               </View>
             </View>
             <View className="mt-0.5 flex-row items-center gap-1.5">
-              <Ionicons name="shield-checkmark-outline" size={16} color={colors.success} />
+              <Ionicons name="shield-checkmark-outline" size={16} color={paleta.exito} />
               <Text className="text-center text-[13.5px] leading-[19px] text-gris">Los datos de tu tarjeta no se guardan en FlashPay.</Text>
             </View>
           </Hoja>
@@ -220,7 +223,7 @@ const PantallaDeposito = () => {
                   confirmarse el pago.
                 </Text>
                 <Pulsa accessibilityLabel="Copiar código" onPress={copiar} className="mt-2 min-h-[44px] flex-row items-center gap-1.5 rounded-full bg-marca-suave px-[18px]">
-                  <Ionicons name="copy-outline" size={18} color={colors.primary} />
+                  <Ionicons name="copy-outline" size={18} color={paleta.marca} />
                   <Text className="font-bold text-marca">Copiar código</Text>
                 </Pulsa>
               </View>
@@ -235,12 +238,12 @@ const PantallaDeposito = () => {
 
       {metodo === "voucher" ? (
         <Aparece indice={2}>
-          <Pulsa accessibilityLabel={foto ? "Cambiar foto del voucher" : "Adjuntar foto del voucher"} onPress={elegirFoto} className="min-h-[180px] items-center justify-center gap-2 overflow-hidden rounded-tarjeta border-2 border-dashed border-[#C4B5FD] bg-white">
+          <Pulsa accessibilityLabel={foto ? "Cambiar foto del voucher" : "Adjuntar foto del voucher"} onPress={elegirFoto} className="min-h-[180px] items-center justify-center gap-2 overflow-hidden rounded-tarjeta border-2 border-dashed border-marca-borde bg-superficie">
             {foto ? (
               <Image source={{ uri: foto }} style={{ width: "100%", height: 220 }} accessibilityIgnoresInvertColors />
             ) : (
               <>
-                <Ionicons name="cloud-upload-outline" size={36} color={colors.primary} />
+                <Ionicons name="cloud-upload-outline" size={36} color={paleta.marca} />
                 <Text className="text-[14px] font-semibold text-gris">Toca para adjuntar la foto del voucher</Text>
               </>
             )}
@@ -253,7 +256,7 @@ const PantallaDeposito = () => {
         <Aparece indice={1}>
           <Hoja relleno={espacios.s}>
             <View className="m-2 h-40 items-center justify-center gap-1.5 rounded-boton bg-marca-suave" accessibilityLabel="Vista previa de agentes cercanos">
-              <Ionicons name="map-outline" size={48} color={colors.primary} />
+              <Ionicons name="map-outline" size={48} color={paleta.marca} />
               <Text className="text-center text-[13.5px] leading-[19px] text-gris">Agentes FlashPay cerca de ti</Text>
             </View>
             <OpcionHoja

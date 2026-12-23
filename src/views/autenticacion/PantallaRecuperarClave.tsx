@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -8,11 +9,13 @@ import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
 import { espacios, neutros } from "../../ui/tokens";
 import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, IconoMarca, Pantalla, Pulsa, useDialogos } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Olvidé mi contraseña: deja el pedido para que soporte ayude a la persona. */
 const PantallaRecuperarClave = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { avisar } = useDialogos();
   const [correo, setCorreo] = useState("");
@@ -49,7 +52,7 @@ const PantallaRecuperarClave = () => {
           <Hoja relleno={espacios.xl}>
             <View className="items-center gap-2">
               <View className="h-[72px] w-[72px] items-center justify-center rounded-full bg-exito-suave">
-                <Ionicons name="mail-open-outline" size={34} color={colors.success} />
+                <Ionicons name="mail-open-outline" size={34} color={paleta.exito} />
               </View>
               <Text className="text-[19px] font-extrabold text-tinta" accessibilityRole="header">
                 Pedido recibido

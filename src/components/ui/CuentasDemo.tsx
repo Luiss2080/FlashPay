@@ -1,9 +1,11 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
 import { Pulsa } from "./Pulsa";
+import { useTema } from "../../ui/tema";
 
 export type CuentaDemo = {
   /** Texto corto del chip, por ejemplo «Luis». */
@@ -28,6 +30,7 @@ type Props = {
  * Solo se muestra en desarrollo (__DEV__): en la app publicada no aparece.
  */
 export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
+  const { paleta } = useTema();
   if (!__DEV__) return null;
   return (
     <View className="my-4">
@@ -47,15 +50,15 @@ export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
               accessibilityState={{ selected: activa }}
               onPress={() => onElegir(c)}
               className={`flex-row items-center gap-2 rounded-pildora border-[1.5px] py-2 pl-2 pr-3.5 ${
-                activa ? "border-marca bg-[#F3EEFF]" : "border-linea bg-white"
+                activa ? "border-marca bg-marca-tinte" : "border-linea bg-superficie"
               }`}
             >
-              <View className={`h-[30px] w-[30px] items-center justify-center rounded-full ${activa ? "bg-marca" : "bg-[#EDE7FB]"}`}>
-                <Ionicons name={c.icono} size={16} color={activa ? "#FFFFFF" : colors.primary} />
+              <View className={`h-[30px] w-[30px] items-center justify-center rounded-full ${activa ? "bg-marca-fijo" : "bg-marca-suave"}`}>
+                <Ionicons name={c.icono} size={16} color={activa ? "#FFFFFF" : paleta.marca} />
               </View>
               <View>
                 <Text className={`text-[13.5px] font-extrabold ${activa ? "text-marca" : "text-tinta"}`}>{c.etiqueta}</Text>
-                <Text className={`mt-px text-[11.5px] ${activa ? "text-[#5B3FA8]" : "text-gris"}`} numberOfLines={1}>
+                <Text className={`mt-px text-[11.5px] ${activa ? "text-marca" : "text-gris"}`} numberOfLines={1}>
                   {c.detalle}
                 </Text>
               </View>

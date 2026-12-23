@@ -1,5 +1,6 @@
 import React from "react";
-import { ImageSourcePropType, Pressable, Text, View } from "react-native";
+import { ImageSourcePropType, Pressable, View } from "react-native";
+import { Text } from "./Texto";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -27,7 +28,7 @@ export function BotonRedondo({ icono, etiqueta, onPress, contador }: BotonRedond
     >
       <Ionicons name={icono} size={22} color="#FFFFFF" />
       {contador ? (
-        <View className="absolute -right-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-peligro px-1">
+        <View className="absolute -right-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-peligro-fijo px-1">
           <Text className="text-[10px] font-extrabold text-white">{contador > 9 ? "9+" : contador}</Text>
         </View>
       ) : null}

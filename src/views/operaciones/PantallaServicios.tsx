@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -25,6 +26,7 @@ import {
   TituloSeccion,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 type Icono = keyof typeof Ionicons.glyphMap;
 
@@ -42,6 +44,7 @@ export function iconoServicio(categoria: string, nombre: string): Icono {
 
 /** Pago de servicios: elegir la empresa y pagar con el código de cliente. */
 const PantallaServicios = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { avisar, confirmar } = useDialogos();
   const [servicios, setServicios] = useState<any[]>([]);
@@ -218,7 +221,7 @@ const PantallaServicios = () => {
                         hapticFeedback.selection();
                         setCategoria(activa ? null : c.clave);
                       }}
-                      className={`min-h-[104px] w-[31.5%] items-center justify-center rounded-boton border-2 py-3 shadow-suave ${activa ? "border-marca bg-marca-tinte" : "border-transparent bg-white"}`}
+                      className={`min-h-[104px] w-[31.5%] items-center justify-center rounded-boton border-2 py-3 shadow-suave ${activa ? "border-marca bg-marca-tinte" : "border-transparent bg-superficie"}`}
                     >
                       <Image source={c.imagen} style={{ width: 56, height: 56 }} accessibilityIgnoresInvertColors />
                       <Text className={`mt-1.5 text-[13px] font-bold ${activa ? "text-marca" : "text-tinta"}`} numberOfLines={1}>
@@ -235,14 +238,14 @@ const PantallaServicios = () => {
               <Pulsa
                 accessibilityLabel="Recarga de celular"
                 onPress={() => navigation.navigate("TopUp")}
-                className="flex-row items-center gap-3 rounded-tarjeta border-[1.5px] border-[#DDD6FE] bg-marca-tinte p-3"
+                className="flex-row items-center gap-3 rounded-tarjeta border-[1.5px] border-marca-borde bg-marca-tinte p-3"
               >
                 <Image source={ilustraciones.recargaCelular} style={{ width: 64, height: 64 }} accessibilityIgnoresInvertColors />
                 <View style={{ flex: 1 }}>
                   <Text className="text-[15.5px] font-extrabold text-tinta">Recarga de celular</Text>
                   <Text className="mt-0.5 text-[13px] text-gris">Saldo para tu línea o la de alguien más</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+                <Ionicons name="chevron-forward" size={20} color={paleta.marca} />
               </Pulsa>
             </Aparece>
           ) : null}

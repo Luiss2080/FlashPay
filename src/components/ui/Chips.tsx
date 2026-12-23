@@ -1,5 +1,6 @@
 import React from "react";
-import { ScrollView, Text } from "react-native";
+import { ScrollView } from "react-native";
+import { Text } from "./Texto";
 
 import { Pulsa } from "./Pulsa";
 
@@ -26,7 +27,7 @@ export function Chips<T extends string>({ opciones, valor, onCambiar }: Props<T>
             accessibilityLabel={o.texto}
             onPress={() => onCambiar(o.valor)}
             className={`min-h-[40px] justify-center rounded-pildora border-[1.5px] px-4 ${
-              activo ? "border-marca bg-marca" : "border-linea bg-white"
+              activo ? "border-marca-fijo bg-marca-fijo" : "border-linea bg-superficie"
             }`}
           >
             <Text className={`text-[14px] font-bold ${activo ? "text-white" : "text-tinta"}`}>{o.texto}</Text>

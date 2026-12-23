@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Image, RefreshControl, Text, View } from "react-native";
+import { Image, RefreshControl, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
@@ -23,11 +24,13 @@ import {
   BarraProgreso,
 } from "../../components/ui";
 import { useDiseno } from "../../ui/responsive";
+import { useTema } from "../../ui/tema";
 
 const ABONOS = [10, 20, 50, 100];
 
 /** Metas de ahorro con su avance; tocar una permite abonar, retirar o eliminarla. */
 const PantallaMetas = () => {
+  const { paleta } = useTema();
   const { tablet } = useDiseno();
   const navigation = useNavigation<any>();
   const { opciones, avisar, confirmar } = useDialogos();
@@ -149,7 +152,7 @@ const PantallaMetas = () => {
         />
       }
       refreshControl={
-        <RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />
+        <RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={paleta.marca} />
       }
       pie={<BotonDegradado texto="Nueva meta" icono="add" onPress={() => navigation.navigate("CreateMeta")} />}
     >
@@ -188,7 +191,7 @@ const PantallaMetas = () => {
                     <Text className={`text-base font-extrabold ${lograda ? "text-exito" : "text-marca"}`}>{Math.round(avance * 100)}%</Text>
                   </View>
                   <View className="mt-3">
-                    <BarraProgreso fraccion={avance} color={lograda ? colors.success : colors.secondary} />
+                    <BarraProgreso fraccion={avance} color={lograda ? paleta.exito : colors.secondary} />
                   </View>
                   {lograda ? <Text className="mt-2 text-[13.5px] font-bold text-exito">¡Meta cumplida!</Text> : null}
                 </Hoja>

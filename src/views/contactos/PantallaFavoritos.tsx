@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -24,11 +25,13 @@ import {
   TituloSeccion,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 const conEspacios = (t: string) => String(t || "").replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
 
 /** Mis contactos: frecuentes, enviar con un toque, buscar, guardar y eliminar con «Deshacer». */
 const PantallaFavoritos = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { opciones, toast } = useDialogos();
   const { tablet } = useDiseno();
@@ -153,7 +156,7 @@ const PantallaFavoritos = () => {
           onAtras={() => navigation.goBack()}
         />
       }
-      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={paleta.marca} />}
       pie={<BotonDegradado texto="Enviar a un número nuevo" icono="person-add-outline" onPress={() => navigation.navigate("Transfer")} />}
     >
       {!cargando && frecuentes.length > 0 && !busqueda ? (
@@ -183,7 +186,7 @@ const PantallaFavoritos = () => {
                   </Pulsa>
                     {guardado ? (
                       <View className="mt-2 flex-row items-center gap-1">
-                        <Ionicons name="heart" size={13} color={colors.primary} />
+                        <Ionicons name="heart" size={13} color={paleta.marca} />
                         <Text className="text-[12px] font-bold text-marca">Guardado</Text>
                       </View>
                     ) : (
@@ -236,7 +239,7 @@ const PantallaFavoritos = () => {
                     </Text>
                     <Text className="mt-0.5 text-[13.5px] text-gris">{conEspacios(c.telefono) || c.email}</Text>
                   </View>
-                  <Ionicons name="ellipsis-horizontal" size={20} color={neutros.gris} />
+                  <Ionicons name="ellipsis-horizontal" size={20} color={paleta.gris} />
                 </Pulsa>
               );
             })}

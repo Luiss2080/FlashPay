@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { RefreshControl, Text, View } from "react-native";
+import { RefreshControl, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,11 +31,13 @@ import {
   ContadorAnimado,
   FilaMovimiento,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 const SOLAPE = 64;
 
 /** Inicio: saludo, saldo, accesos rápidos, resumen del mes, favoritos y últimos movimientos. */
 const PantallaInicio = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { tablet } = useDiseno();
   const [userData, setUserData] = useState<any>(null);
@@ -225,7 +228,7 @@ const PantallaInicio = () => {
       encabezado={encabezado}
       solape={SOLAPE}
       conBarraInferior
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={paleta.marca} />}
     >
       {tablet ? (
         <Aparece>
@@ -251,7 +254,7 @@ const PantallaInicio = () => {
       {/* Resumen del mes: lleva a Estadísticas */}
       {mesActual ? (
         <Aparece indice={2}>
-          <Pulsa accessibilityLabel="Ver estadísticas de tus gastos" onPress={() => ir("Estadisticas")} className="flex-row items-center rounded-tarjeta bg-white p-4 shadow-suave">
+          <Pulsa accessibilityLabel="Ver estadísticas de tus gastos" onPress={() => ir("Estadisticas")} className="flex-row items-center rounded-tarjeta bg-superficie p-4 shadow-suave">
             <IconoMarca icono="pie-chart-outline" tamano={44} />
             <View className="ml-3 flex-1">
               <Text className="text-[13px] text-gris">Gastaste este mes</Text>
@@ -260,7 +263,7 @@ const PantallaInicio = () => {
             </View>
             <View className="flex-row items-center gap-1">
               <Text className="text-[14px] font-bold text-marca">Estadísticas</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+              <Ionicons name="chevron-forward" size={18} color={paleta.marca} />
             </View>
           </Pulsa>
         </Aparece>
@@ -276,7 +279,7 @@ const PantallaInicio = () => {
                 key={promo.id_notificacion ?? i}
                 accessibilityLabel={`Promoción: ${promo.titulo}`}
                 onPress={() => ir("Promos")}
-                className={`mb-2 flex-row items-center rounded-boton border-l-4 border-ambar bg-white p-4 ${tablet ? "flex-1" : ""}`}
+                className={`mb-2 flex-row items-center rounded-boton border-l-4 border-ambar bg-superficie p-4 ${tablet ? "flex-1" : ""}`}
               >
                 <IconoMarca icono="gift-outline" variante="acento" />
                 <View className="ml-3 flex-1">

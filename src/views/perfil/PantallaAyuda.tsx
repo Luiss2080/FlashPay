@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Linking, Text } from "react-native";
+import { Linking } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 
 import { hapticFeedback } from "../../utils/haptics";

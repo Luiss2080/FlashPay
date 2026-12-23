@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Modal, Pressable, Text, View } from "react-native";
+import { Animated, Modal, Pressable, View } from "react-native";
+import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
 import { espacios } from "../../ui/tokens";
@@ -48,7 +49,7 @@ export function DialogoApp({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancelar ?? onAceptar}>
-      <View className="flex-1 items-center justify-center bg-tinta/55 p-6">
+      <View className="flex-1 items-center justify-center bg-black/55 p-6">
         <Animated.View
           style={{
             width: "100%",

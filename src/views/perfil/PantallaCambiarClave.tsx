@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -18,9 +19,11 @@ import {
   Pantalla,
   TituloSeccion,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 /** Cambio de contraseña: actual, nueva y confirmación, con las reglas a la vista. */
 const PantallaCambiarClave = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const [actual, setActual] = useState("");
   const [nueva, setNueva] = useState("");
@@ -124,7 +127,7 @@ const PantallaCambiarClave = () => {
                 <Ionicons
                   name={cumple ? "checkmark-circle" : "ellipse-outline"}
                   size={20}
-                  color={cumple ? colors.success : neutros.gris}
+                  color={cumple ? paleta.exito : paleta.gris}
                 />
                 <Text className={`ml-2 text-[14px] ${cumple ? "text-tinta" : "text-gris"}`}>{regla.texto}</Text>
               </View>

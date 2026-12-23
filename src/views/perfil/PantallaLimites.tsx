@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -22,6 +23,8 @@ import {
   TituloSeccion,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
+import { escalar } from "../../ui/escalaTexto";
 
 const MINIMO = 50;
 const MAXIMO = 5000;
@@ -31,6 +34,7 @@ type Campo = "limite_envio_diario" | "limite_servicios_diario";
 
 /** Límites diarios reales (el backend los hace cumplir) y pausa de pagos, como bloquear la tarjeta. */
 const PantallaLimites = () => {
+  const { paleta, escala } = useTema();
   const navigation = useNavigation<any>();
   const { tablet } = useDiseno();
   const { confirmar, toast } = useDialogos();
@@ -132,7 +136,7 @@ const PantallaLimites = () => {
             accessibilityLabel={`${titulo}, monto por día`}
             placeholder="500"
             className="min-w-0 flex-1 text-[22px] font-extrabold text-tinta"
-            style={{ width: 0 }}
+            style={{ width: 0, ...(escala !== 1 ? { fontSize: escalar(22, escala) } : null) }}
           />
           <Text className="text-[13px] text-gris">por día</Text>
         </View>
@@ -190,7 +194,7 @@ const PantallaLimites = () => {
           </Aparece>
           <Aparece indice={2}>
             <View className="flex-row items-start gap-2 px-1">
-              <Ionicons name="information-circle-outline" size={18} color="#5E6B78" />
+              <Ionicons name="information-circle-outline" size={18} color={paleta.gris} />
               <Text className="flex-1 text-[13px] leading-[18px] text-gris">
                 Los límites se cuentan desde las 00:00 de cada día. Si una operación los supera, te avisamos cuánto te queda.
               </Text>

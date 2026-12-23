@@ -45,7 +45,7 @@ export function Pantalla({ encabezado, children, solape = 28, refreshControl, pi
         </ScrollView>
       </View>
       {pie ? (
-        <View className="rounded-t-tarjeta bg-white px-5 pt-3" style={{ paddingBottom: bottom + espacios.m }}>
+        <View className="rounded-t-tarjeta bg-superficie px-5 pt-3" style={{ paddingBottom: bottom + espacios.m }}>
           <View className={`w-full ${ancho} self-center`}>{pie}</View>
         </View>
       ) : null}

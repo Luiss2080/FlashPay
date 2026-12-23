@@ -3,6 +3,7 @@ import { Animated, DimensionValue, Easing, LayoutChangeEvent, StyleProp, View, V
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { useReducirMovimiento } from "../ui/movimiento";
+import { useTema } from "../../ui/tema";
 
 interface SkeletonProps {
   width?: DimensionValue;
@@ -20,6 +21,7 @@ let contador = 0;
  */
 export const Skeleton: React.FC<SkeletonProps> = ({ width = "100%", height = 20, style, className = "", variant = "rect" }) => {
   const reducir = useReducirMovimiento();
+  const { oscuro } = useTema();
   const avance = useRef(new Animated.Value(0)).current;
   const [ancho, setAncho] = useState(0);
   const id = useRef(`brillo-${++contador}`).current;
@@ -58,7 +60,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({ width = "100%", height = 20,
             <Defs>
               <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
                 <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-                <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.65" />
+                <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={oscuro ? 0.1 : 0.65} />
                 <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
               </LinearGradient>
             </Defs>

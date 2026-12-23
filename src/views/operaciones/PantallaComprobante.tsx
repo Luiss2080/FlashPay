@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -18,6 +19,7 @@ import {
   Pulsa,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 /** Datos que reciben esta pantalla las operaciones al terminar bien. */
 export type ParamsComprobante = {
@@ -43,6 +45,7 @@ const TITULOS: Record<string, string> = {
 
 /** Resultado de una operación: éxito, datos y comprobante en PDF. */
 const PantallaComprobante = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { avisar } = useDialogos();
@@ -121,8 +124,8 @@ const PantallaComprobante = () => {
         <BotonDegradado texto="Compartir comprobante" icono="share-social-outline" onPress={compartir} cargando={compartiendo} />
       </Aparece>
       <Aparece indice={3}>
-        <Pulsa accessibilityLabel="Volver al inicio" onPress={alInicio} className="h-[52px] flex-row items-center justify-center gap-2 rounded-pildora border-[1.5px] border-linea bg-white">
-          <Ionicons name="home-outline" size={20} color={colors.primary} />
+        <Pulsa accessibilityLabel="Volver al inicio" onPress={alInicio} className="h-[52px] flex-row items-center justify-center gap-2 rounded-pildora border-[1.5px] border-linea bg-superficie">
+          <Ionicons name="home-outline" size={20} color={paleta.marca} />
           <Text className="text-[15px] font-bold text-marca">Volver al inicio</Text>
         </Pulsa>
       </Aparece>

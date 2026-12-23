@@ -1,5 +1,6 @@
 import React from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
+import { Text } from "./Texto";
 import { FontAwesome6 } from "@expo/vector-icons";
 
 import { REDES } from "../../config/redes";

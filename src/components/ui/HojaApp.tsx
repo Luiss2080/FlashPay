@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Image, ImageSourcePropType, Modal, Pressable, Text, View } from "react-native";
+import { Animated, Image, ImageSourcePropType, Modal, Pressable, View } from "react-native";
+import { Text } from "./Texto";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -8,6 +9,7 @@ import { espacios, neutros } from "../../ui/tokens";
 import { IconoMarca } from "./IconoMarca";
 import { Pulsa } from "./Pulsa";
 import { useReducirMovimiento } from "./movimiento";
+import { useTema } from "../../ui/tema";
 
 export type OpcionHojaDatos = {
   icono: keyof typeof Ionicons.glyphMap;
@@ -24,6 +26,7 @@ export type OpcionHojaDatos = {
 
 /** Fila de opción con ícono, texto y flecha (equivale a `OpcionHoja`). */
 export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, activa }: OpcionHojaDatos) {
+  const { paleta } = useTema();
   return (
     <Pulsa
       onPress={onPress}
@@ -33,7 +36,7 @@ export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, ac
     >
       {peligro ? (
         <View className="h-[42px] w-[42px] items-center justify-center rounded-xl bg-peligro-suave">
-          <Ionicons name={icono} size={22} color={colors.error} />
+          <Ionicons name={icono} size={22} color={paleta.peligro} />
         </View>
       ) : imagen ? (
         <View className="h-[42px] w-[42px] items-center justify-center rounded-icono bg-marca-tinte">
@@ -49,7 +52,7 @@ export function OpcionHoja({ icono, texto, detalle, onPress, peligro, imagen, ac
       <Ionicons
         name={activa ? "checkmark-circle" : "chevron-forward"}
         size={activa ? 22 : 20}
-        color={activa ? colors.primary : neutros.gris}
+        color={activa ? paleta.marca : paleta.gris}
       />
     </Pulsa>
   );
@@ -93,7 +96,7 @@ export function HojaApp({ visible, titulo, opciones, onCerrar }: Props) {
   return (
     <Modal visible={montada} transparent animationType="none" onRequestClose={onCerrar}>
       <Animated.View style={{ flex: 1, opacity: avance }}>
-        <Pressable className="flex-1 bg-tinta/45" onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
+        <Pressable className="flex-1 bg-black/45" onPress={onCerrar} accessibilityLabel="Cerrar" accessibilityRole="button" />
       </Animated.View>
       <Animated.View
         style={{
@@ -105,7 +108,7 @@ export function HojaApp({ visible, titulo, opciones, onCerrar }: Props) {
           transform: [{ translateY: avance.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }],
         }}
       >
-        <View className="w-full max-w-hoja rounded-t-tarjeta bg-white px-5 pt-3" style={{ paddingBottom: bottom + espacios.l }}>
+        <View className="w-full max-w-hoja rounded-t-tarjeta bg-superficie px-5 pt-3" style={{ paddingBottom: bottom + espacios.l }}>
           <View className="h-[5px] w-11 self-center rounded-full bg-linea" />
           <Text accessibilityRole="header" className="my-4 text-lg font-extrabold text-tinta">
             {ultimo.current.titulo}

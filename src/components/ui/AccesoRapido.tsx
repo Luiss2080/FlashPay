@@ -1,5 +1,5 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
 import { IconoMarca } from "./IconoMarca";
@@ -20,7 +20,7 @@ export function AccesoRapido({ icono, titulo, onPress, variante, className = "fl
     <Pulsa
       onPress={onPress}
       accessibilityLabel={titulo}
-      className={`${className} min-h-[96px] items-center justify-center rounded-boton bg-white px-1 py-3 shadow-suave`}
+      className={`${className} min-h-[96px] items-center justify-center rounded-boton bg-superficie px-1 py-3 shadow-suave`}
     >
       <IconoMarca icono={icono} tamano={44} variante={variante} />
       <Text className="mt-2 text-center text-[12.5px] font-bold text-tinta" numberOfLines={2}>

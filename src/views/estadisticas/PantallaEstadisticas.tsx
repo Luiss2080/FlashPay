@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshControl, Text, View } from "react-native";
+import { RefreshControl, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -24,6 +25,7 @@ import {
   Pantalla,
   TituloSeccion,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 type Periodo = "3" | "6" | "12";
 const PERIODOS: { valor: Periodo; texto: string }[] = [
@@ -55,6 +57,7 @@ type Resumen = {
 
 /** Estadísticas: gastos e ingresos por mes y gastos por categoría, con gráficos animados. */
 const PantallaEstadisticas = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { tablet } = useDiseno();
   const [periodo, setPeriodo] = useState<Periodo>("6");
@@ -164,7 +167,7 @@ const PantallaEstadisticas = () => {
   return (
     <Pantalla
       encabezado={<EncabezadoApp titulo="Estadísticas" subtitulo="Cómo se mueve tu dinero" onAtras={() => navigation.goBack()} />}
-      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} tintColor={paleta.marca} />}
     >
       <Aparece>
         <Chips
@@ -201,7 +204,7 @@ const PantallaEstadisticas = () => {
           <Aparece indice={1}>{resumen}</Aparece>
           <Aparece indice={2}>
             <Hoja className={`flex-row items-center ${ahorro >= 0 ? "bg-exito-suave" : "bg-peligro-suave"}`}>
-              <Ionicons name={ahorro >= 0 ? "trending-up" : "trending-down"} size={22} color={ahorro >= 0 ? colors.success : colors.error} />
+              <Ionicons name={ahorro >= 0 ? "trending-up" : "trending-down"} size={22} color={ahorro >= 0 ? paleta.exito : paleta.peligro} />
               <Text className="ml-3 flex-1 text-[14px] text-tinta">
                 {ahorro >= 0 ? "En este periodo te quedaron " : "En este periodo gastaste "}
                 <Text className="font-extrabold">{soles(Math.abs(ahorro))}</Text>

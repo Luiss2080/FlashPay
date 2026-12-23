@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { Animated, FlatList, Image, ImageSourcePropType, Text, useWindowDimensions, View } from "react-native";
+import { Animated, FlatList, Image, ImageSourcePropType, useWindowDimensions, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";

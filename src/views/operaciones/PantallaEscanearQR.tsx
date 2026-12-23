@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Dimensions, Text, View } from "react-native";
+import { ActivityIndicator, Dimensions, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,11 +23,13 @@ import {
   useDialogos,
   ImagenFondo,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 const LADO = Math.min(Dimensions.get("window").width * 0.68, 300);
 
 /** Escanear: lee QR de cobro de FlashPay o códigos de comercio y abre el envío. */
 const PantallaEscanearQR = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { top } = useSafeAreaInsets();
   const { confirmar, avisar } = useDialogos();
@@ -93,7 +96,7 @@ const PantallaEscanearQR = () => {
   if (!permiso) {
     return (
       <View className="flex-1 items-center justify-center bg-fondo">
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={paleta.marca} />
       </View>
     );
   }
@@ -155,10 +158,10 @@ const PantallaEscanearQR = () => {
           <Pulsa
             accessibilityLabel="Mostrar mi QR de cobro"
             onPress={() => navigation.navigate("ReceiveMoney")}
-            className="h-14 flex-row items-center gap-2 rounded-full bg-white px-[22px]"
+            className="h-14 flex-row items-center gap-2 rounded-full bg-[#FFFFFF] px-[22px]"
           >
             <Ionicons name="qr-code-outline" size={20} color={neutros.tinta} />
-            <Text className="text-[15px] font-bold text-tinta">Mi QR</Text>
+            <Text className="text-[15px] font-bold text-[#0E1B2C]">Mi QR</Text>
           </Pulsa>
         </View>
       </View>

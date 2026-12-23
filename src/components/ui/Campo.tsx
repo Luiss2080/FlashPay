@@ -1,9 +1,12 @@
 import React, { useState } from "react";
-import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
+import { Pressable, TextInput, TextInputProps, View } from "react-native";
+import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
 import { neutros } from "../../ui/tokens";
+import { useTema } from "../../ui/tema";
+import { escalar } from "../../ui/escalaTexto";
 
 type Props = TextInputProps & {
   etiqueta: string;
@@ -15,9 +18,10 @@ type Props = TextInputProps & {
 
 /** Campo en píldora con ícono, etiqueta y mensaje de error (equivale a `Campo`). */
 export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Props) {
+  const { paleta, escala } = useTema();
   const [visible, setVisible] = useState(false);
   const [enfocado, setEnfocado] = useState(false);
-  const borde = error ? colors.error : enfocado ? colors.primary : neutros.linea;
+  const borde = error ? paleta.peligro : enfocado ? paleta.marca : paleta.linea;
 
   return (
     <View className="mb-3">
@@ -30,11 +34,11 @@ export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Prop
         style={{ borderColor: borde }}
       >
         <View className="h-10 w-10 items-center justify-center rounded-full bg-marca-suave">
-          <Ionicons name={icono} size={18} color={colors.primary} />
+          <Ionicons name={icono} size={18} color={paleta.marca} />
         </View>
         <TextInput
           accessibilityLabel={etiqueta}
-          placeholderTextColor={neutros.gris}
+          placeholderTextColor={paleta.gris}
           secureTextEntry={secreto && !visible}
           autoCapitalize={secreto ? "none" : resto.autoCapitalize}
           {...resto}
@@ -47,7 +51,7 @@ export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Prop
             resto.onBlur?.(e);
           }}
           className="ml-2.5 min-w-0 flex-1 py-0 text-[15px] text-tinta"
-          style={style}
+          style={[style, escala !== 1 ? { fontSize: escalar(15, escala) } : null]}
         />
         {secreto ? (
           <Pressable
@@ -57,7 +61,7 @@ export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Prop
             hitSlop={10}
             className="p-1"
           >
-            <Ionicons name={visible ? "eye-off-outline" : "eye-outline"} size={20} color={neutros.gris} />
+            <Ionicons name={visible ? "eye-off-outline" : "eye-outline"} size={20} color={paleta.gris} />
           </Pressable>
         ) : null}
       </View>

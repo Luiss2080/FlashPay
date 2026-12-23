@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -10,6 +11,7 @@ import { hapticFeedback } from "../../utils/haptics";
 import { REGLAS_CLAVE } from "../../utils/reglasClave";
 import { espacios, neutros } from "../../ui/tokens";
 import { Aparece, BotonDegradado, Campo, EncabezadoApp, Hoja, Pantalla, Pulsa, TituloSeccion, useDialogos } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const soloDigitos = (t: string) => t.replace(/\D/g, "").slice(0, 9);
@@ -17,6 +19,7 @@ const conEspacios = (t: string) => t.replace(/(\d{3})(?=\d)/g, "$1 ").trim();
 
 /** Crear cuenta: nombre, celular, correo y contraseña; al terminar entra directo al inicio. */
 const PantallaRegistro = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { avisar } = useDialogos();
   const [nombre, setNombre] = useState("");
@@ -141,7 +144,7 @@ const PantallaRegistro = () => {
             const cumple = regla.cumple(clave);
             return (
               <View key={regla.id} className="flex-row items-center gap-2 py-[5px]" accessible accessibilityLabel={`${regla.texto}: ${cumple ? "cumple" : "falta"}`}>
-                <Ionicons name={cumple ? "checkmark-circle" : "ellipse-outline"} size={20} color={cumple ? colors.success : neutros.gris} />
+                <Ionicons name={cumple ? "checkmark-circle" : "ellipse-outline"} size={20} color={cumple ? paleta.exito : paleta.gris} />
                 <Text className={`text-[14px] ${cumple ? "text-tinta" : "text-gris"}`}>{regla.texto}</Text>
               </View>
             );
@@ -162,7 +165,7 @@ const PantallaRegistro = () => {
             }}
             className="min-h-[44px] flex-1 flex-row items-center gap-2"
           >
-            <Ionicons name={acepta ? "checkbox" : "square-outline"} size={24} color={acepta ? colors.primary : neutros.gris} />
+            <Ionicons name={acepta ? "checkbox" : "square-outline"} size={24} color={acepta ? paleta.marca : paleta.gris} />
             <Text className="flex-1 text-[14px] text-tinta">Acepto los términos y condiciones</Text>
           </Pulsa>
           <Pulsa accessibilityRole="link" accessibilityLabel="Leer los términos y condiciones" onPress={() => navigation.navigate("Terms")} className="min-h-[44px] justify-center px-3">

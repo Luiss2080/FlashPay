@@ -12,7 +12,7 @@ import { requireAuth } from "./middleware/auth";
  */
 export function origenPermitido(origen: string | undefined, listo: (err: Error | null, ok?: boolean) => void) {
   if (!origen) return listo(null, true);
-  const lista = (process.env.CORS_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
+  const lista = (process.env.CORS_ORIGINS || "").split(",").map((o: string) => o.trim()).filter(Boolean);
   if (lista.includes(origen)) return listo(null, true);
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)(:\d+)?$/.test(origen);
   listo(null, process.env.NODE_ENV !== "production" && local);

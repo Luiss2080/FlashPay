@@ -1,11 +1,13 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "./Texto";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
 import { neutros } from "../../ui/tokens";
+import { useTema } from "../../ui/tema";
 
 type Icono = keyof typeof Ionicons.glyphMap;
 
@@ -23,10 +25,11 @@ export const PESTANAS: Record<string, { icono: [Icono, Icono]; texto: string }> 
  * En tablet, las pestañas quedan centradas con un ancho máximo de 720 px.
  */
 export function BarraInferior({ state, navigation }: BottomTabBarProps) {
+  const { paleta } = useTema();
   const { bottom } = useSafeAreaInsets();
   return (
     <View
-      className="rounded-t-tarjeta bg-white pt-2"
+      className="rounded-t-tarjeta bg-superficie pt-2"
       style={{
         paddingBottom: Math.max(bottom, 10),
         shadowColor: "#0E1B2C",
@@ -54,7 +57,7 @@ export function BarraInferior({ state, navigation }: BottomTabBarProps) {
               className="flex-1 items-center"
             >
               <View className={`rounded-pildora px-[18px] py-[5px] ${activa ? "bg-marca-suave" : ""}`}>
-                <Ionicons name={datos.icono[activa ? 1 : 0]} size={22} color={activa ? colors.primary : neutros.gris} />
+                <Ionicons name={datos.icono[activa ? 1 : 0]} size={22} color={activa ? paleta.marca : paleta.gris} />
               </View>
               <Text className={`mt-0.5 text-[11.5px] font-bold ${activa ? "text-marca" : "text-gris"}`} numberOfLines={1}>
                 {datos.texto}

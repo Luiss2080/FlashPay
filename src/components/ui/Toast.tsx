@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Pressable, Text, View } from "react-native";
+import { Animated, Pressable, View } from "react-native";
+import { Text } from "./Texto";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -53,7 +54,7 @@ export function Toast({ toast, onCerrar }: Props) {
       <View
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
-        className="w-full max-w-hoja flex-row items-center rounded-boton bg-tinta px-4 py-3 shadow-marca"
+        className="w-full max-w-hoja flex-row items-center rounded-boton bg-[#0E1B2C] px-4 dark:border dark:border-[#4C3A82] dark:bg-[#2A2343] py-3 shadow-marca"
       >
         <Ionicons name={toast.icono ?? "checkmark-circle"} size={20} color="#FCD34D" />
         <Text className="ml-3 flex-1 text-[14.5px] font-semibold text-white">{toast.mensaje}</Text>

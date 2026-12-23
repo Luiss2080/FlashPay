@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Text, TextProps } from "react-native";
+import { Animated, Easing, TextProps } from "react-native";
+import { Text } from "./Texto";
 
 import { soles } from "../../utils/formato";
 import { useReducirMovimiento } from "./movimiento";

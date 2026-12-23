@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, StyleProp, Text, View, ViewStyle } from "react-native";
+import { ActivityIndicator, StyleProp, View, ViewStyle } from "react-native";
+import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";

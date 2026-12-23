@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshControl, Share, Text, View } from "react-native";
+import { RefreshControl, Share, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
@@ -23,6 +24,7 @@ import {
   Pantalla,
   useDialogos,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 type Filtro = "all" | "ingreso" | "egreso";
 
@@ -52,6 +54,7 @@ const ORDENES: { valor: Orden; texto: string; icono: "arrow-down-outline" | "arr
 
 /** Historial: todos los movimientos con búsqueda, filtros y totales. */
 const PantallaHistorial = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { opciones } = useDialogos();
   const [movimientos, setMovimientos] = useState<any[]>([]);
@@ -207,7 +210,7 @@ const PantallaHistorial = () => {
           }
         />
       }
-      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={paleta.marca} />}
     >
       <Aparece>
         <Buscador valor={busqueda} onCambiar={setBusqueda} placeholder="Buscar por nombre o tipo" />

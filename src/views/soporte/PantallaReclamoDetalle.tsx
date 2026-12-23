@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -11,9 +12,11 @@ import { espacios } from "../../ui/tokens";
 import { Skeleton } from "../../components/common/Skeleton";
 import { Aparece, Aviso, BotonDegradado, EncabezadoApp, FilaDato, Hoja, Pantalla, TituloSeccion, useDialogos } from "../../components/ui";
 import { CATEGORIA_TEXTO, ESTADOS, PASOS } from "./estadosReclamo";
+import { useTema } from "../../ui/tema";
 
 /** Seguimiento de un caso: línea de pasos (recibido, en revisión, resuelto), mensaje y respuesta. */
 const PantallaReclamoDetalle = () => {
+  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { confirmar, toast } = useDialogos();
@@ -87,10 +90,10 @@ const PantallaReclamoDetalle = () => {
                 return (
                   <View key={p} className="flex-row" accessible accessibilityLabel={`${e.texto}${hecho ? ", completado" : ", pendiente"}`}>
                     <View className="items-center">
-                      <View className={`h-8 w-8 items-center justify-center rounded-full ${hecho ? "bg-marca" : "bg-linea"}`}>
-                        <Ionicons name={hecho ? "checkmark" : e.icono} size={16} color={hecho ? "#FFFFFF" : "#5E6B78"} />
+                      <View className={`h-8 w-8 items-center justify-center rounded-full ${hecho ? "bg-marca-fijo" : "bg-linea"}`}>
+                        <Ionicons name={hecho ? "checkmark" : e.icono} size={16} color={hecho ? "#FFFFFF" : paleta.gris} />
                       </View>
-                      {!ultimo ? <View className={`my-1 w-0.5 flex-1 ${i < paso ? "bg-marca" : "bg-linea"}`} style={{ minHeight: 22 }} /> : null}
+                      {!ultimo ? <View className={`my-1 w-0.5 flex-1 ${i < paso ? "bg-marca-fijo" : "bg-linea"}`} style={{ minHeight: 22 }} /> : null}
                     </View>
                     <View className="ml-3 flex-1 pb-4">
                       <Text className={`text-[15px] font-bold ${hecho ? "text-tinta" : "text-gris"}`}>{e.texto}</Text>
@@ -127,14 +130,14 @@ const PantallaReclamoDetalle = () => {
             {t.respuesta ? (
               <Hoja className="border-l-4 border-marca">
                 <View className="mb-2 flex-row items-center gap-2">
-                  <Ionicons name="chatbubble-ellipses" size={18} color={colors.primary} />
+                  <Ionicons name="chatbubble-ellipses" size={18} color={paleta.marca} />
                   <Text className="text-[15px] font-bold text-marca">Respuesta de soporte</Text>
                 </View>
                 <Text className="text-[14.5px] leading-[21px] text-tinta">{t.respuesta}</Text>
               </Hoja>
             ) : (
               <View className="flex-row items-start gap-2 px-1" style={{ marginTop: -espacios.s }}>
-                <Ionicons name="time-outline" size={18} color="#5E6B78" />
+                <Ionicons name="time-outline" size={18} color={paleta.gris} />
                 <Text className="flex-1 text-[13px] leading-[18px] text-gris">
                   Solemos responder en menos de 24 horas hábiles. Verás la respuesta aquí y en tus notificaciones.
                 </Text>

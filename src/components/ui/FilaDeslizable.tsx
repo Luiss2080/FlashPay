@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
-import { Animated, PanResponder, Pressable, Text, View } from "react-native";
+import { Animated, PanResponder, Pressable, View } from "react-native";
+import { Text } from "./Texto";
 import { Ionicons } from "@expo/vector-icons";
 
 import { useReducirMovimiento } from "./movimiento";
@@ -69,7 +70,7 @@ export function FilaDeslizable({ children, accion, umbral = 160 }: Props) {
         </Pressable>
       </View>
       <Animated.View style={{ transform: [{ translateX: x }] }} {...pan.panHandlers}>
-        <View className="bg-white">{children}</View>
+        <View className="bg-superficie">{children}</View>
       </Animated.View>
     </View>
   );

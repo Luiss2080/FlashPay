@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { RefreshControl, Text, View } from "react-native";
+import { RefreshControl, View } from "react-native";
+import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -20,6 +21,7 @@ import {
   useDialogos,
   ImagenAncha,
 } from "../../components/ui";
+import { useTema } from "../../ui/tema";
 
 type Icono = keyof typeof Ionicons.glyphMap;
 
@@ -36,6 +38,7 @@ function iconoPromo(texto: string): Icono {
 
 /** Promociones y beneficios para quienes pagan con FlashPay. */
 const PantallaPromociones = () => {
+  const { paleta } = useTema();
   const { tablet } = useDiseno();
   const navigation = useNavigation<any>();
   const { confirmar } = useDialogos();
@@ -85,7 +88,7 @@ const PantallaPromociones = () => {
             setRefrescando(true);
             cargar();
           }}
-          tintColor={colors.primary}
+          tintColor={paleta.marca}
         />
       }
     >
@@ -116,7 +119,7 @@ const PantallaPromociones = () => {
               <Pulsa
                 accessibilityLabel={`${p.titulo}. ${p.descuento || ""}. Ver detalle`}
                 onPress={() => abrir(p)}
-                className="overflow-hidden rounded-tarjeta bg-white"
+                className="overflow-hidden rounded-tarjeta bg-superficie"
               >
                 {imagen ? (
                   // La imagen (1000 × 500) ya trae el beneficio dibujado.
@@ -130,7 +133,7 @@ const PantallaPromociones = () => {
                       color={i % 2 ? colors.onSecondary : "#FFFFFF"}
                     />
                     {p.descuento ? (
-                      <View className="absolute right-3 top-3 rounded-pildora bg-white px-3 py-[5px]">
+                      <View className="absolute right-3 top-3 rounded-pildora bg-[#FFFFFF] px-3 py-[5px]">
                         <Text className="text-[13px] font-extrabold text-marca-oscuro">{p.descuento}</Text>
                       </View>
                     ) : null}
@@ -143,7 +146,7 @@ const PantallaPromociones = () => {
                   </Text>
                   <View className="mt-2 flex-row items-center gap-0.5">
                     <Text className="text-[14px] font-bold text-marca">Ver detalle</Text>
-                    <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+                    <Ionicons name="chevron-forward" size={16} color={paleta.marca} />
                   </View>
                 </View>
               </Pulsa>
