@@ -119,7 +119,7 @@ const PantallaReclamoDetalle = () => {
               <View className="mt-3">
                 <FilaDato etiqueta="Tipo" valor={CATEGORIA_TEXTO[t.categoria] ?? "Consulta"} />
                 {t.id_transaccion ? <FilaDato etiqueta="Operación" valor={`#${t.id_transaccion}`} /> : null}
-                <FilaDato etiqueta="Enviado" valor={fechaHora(t.fecha)} />
+                <FilaDato etiqueta="Enviado" valor={fechaHora(t.fecha)} separador={false} />
               </View>
             </Hoja>
           </Aparece>
