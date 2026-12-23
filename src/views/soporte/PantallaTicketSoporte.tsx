@@ -1,22 +1,30 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
 import api from "../../services/api";
 import { colors } from "../../utils/theme";
 import { hapticFeedback } from "../../utils/haptics";
-import { espacios, neutros } from "../../ui/tokens";
+import { espacios } from "../../ui/tokens";
 import { Aparece, BotonDegradado, Campo, Chips, EncabezadoApp, Hoja, Pantalla, useDialogos } from "../../components/ui";
 
 const TEMAS = ["Envío o cobro", "Recarga o pago", "Mi cuenta", "Otro"].map((t) => ({ valor: t, texto: t }));
+
+type Categoria = "consulta" | "reclamo" | "sugerencia";
+const CATEGORIAS: { valor: Categoria; texto: string }[] = [
+  { valor: "consulta", texto: "Consulta" },
+  { valor: "reclamo", texto: "Reclamo" },
+  { valor: "sugerencia", texto: "Sugerencia" },
+];
 
 /** Escribir a soporte; puede venir enlazado a una operación del historial. */
 const PantallaTicketSoporte = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { avisar } = useDialogos();
-  const idTx = route.params?.transactionId;
+  const idTx = route.params?.transactionId ?? route.params?.transaction?.id_transaccion;
+  const [categoria, setCategoria] = useState<Categoria>(route.params?.categoria ?? (idTx ? "reclamo" : "consulta"));
   const [tema, setTema] = useState<string | null>(idTx ? "Envío o cobro" : null);
   const [asunto, setAsunto] = useState(idTx ? `Problema con la operación #${idTx}` : "");
   const [mensaje, setMensaje] = useState("");
@@ -40,15 +48,17 @@ const PantallaTicketSoporte = () => {
         asunto: (tema && tema !== "Otro" ? `[${tema}] ` : "") + asunto.trim(),
         mensaje: mensaje.trim(),
         id_transaccion: idTx,
+        categoria,
       });
       if (r.data.status !== "success") throw new Error(r.data.message);
       hapticFeedback.success();
       await avisar({
         tipo: "exito",
         titulo: "Recibimos tu mensaje",
-        mensaje: `${r.data.id_ticket ? `Tu número de caso es ${r.data.id_ticket}. ` : ""}Te responderemos a tu correo lo antes posible.`,
+        mensaje: `${r.data.id_ticket ? `Tu número de caso es ${r.data.id_ticket}. ` : ""}Puedes seguir su estado en «Mis reclamos y consultas».`,
+        textoAceptar: "Ver mis casos",
       });
-      navigation.goBack();
+      navigation.replace("Reclamos");
     } catch (e: any) {
       hapticFeedback.error();
       avisar({ tipo: "error", titulo: "No se pudo enviar", mensaje: e?.response?.data?.message || "Revisa tu conexión e inténtalo de nuevo." });
@@ -59,20 +69,25 @@ const PantallaTicketSoporte = () => {
 
   return (
     <Pantalla
-      encabezado={<EncabezadoApp titulo="Escribir a soporte" subtitulo="Te respondemos en tu correo" onAtras={() => navigation.goBack()} />}
+      angosta
+      encabezado={<EncabezadoApp titulo="Escribir a soporte" subtitulo="Sigue tu caso en la app" onAtras={() => navigation.goBack()} />}
       pie={<BotonDegradado texto="Enviar mensaje" icono="send-outline" onPress={enviar} cargando={enviando} />}
     >
       {/* Todo va en una hoja que se monta sobre la cabecera, como en CrucePass. */}
       <Aparece>
         <Hoja relleno={espacios.xl}>
           {idTx ? (
-            <View style={estilos.enlace}>
+            <View className="mb-3 flex-row items-center gap-1.5 self-start rounded-pildora bg-marca-suave px-3.5 py-2">
               <Ionicons name="link-outline" size={18} color={colors.primary} />
-              <Text style={estilos.textoEnlace}>Sobre la operación #{idTx}</Text>
+              <Text className="text-[13.5px] font-bold text-marca">Sobre la operación #{idTx}</Text>
             </View>
           ) : null}
-          <Text style={estilos.etiquetaTema}>Tema</Text>
-          <View style={{ marginBottom: espacios.l }}>
+          <Text className="mb-2 text-[14px] font-bold text-tinta">Tipo de mensaje</Text>
+          <View className="mb-4">
+            <Chips opciones={CATEGORIAS} valor={categoria} onCambiar={(c) => { hapticFeedback.selection(); setCategoria(c); }} />
+          </View>
+          <Text className="mb-2 text-[14px] font-bold text-tinta">Tema</Text>
+          <View className="mb-4">
             <Chips opciones={TEMAS} valor={tema} onCambiar={setTema} />
           </View>
           <Campo
@@ -92,22 +107,14 @@ const PantallaTicketSoporte = () => {
             onChangeText={setMensaje}
             multiline
             maxLength={2000}
-            style={estilos.mensaje}
+            style={{ minHeight: 100, textAlignVertical: "top", paddingTop: 10 }}
             error={intentado && errores.mensaje}
           />
-          <Text style={estilos.contador}>{mensaje.length}/2000</Text>
+          <Text className="self-end text-[12px] text-gris">{mensaje.length}/2000</Text>
         </Hoja>
       </Aparece>
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  etiquetaTema: { fontSize: 14, fontWeight: "700", color: neutros.tinta, marginBottom: espacios.s },
-  enlace: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#EDE9FE", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, marginBottom: espacios.m },
-  textoEnlace: { color: colors.primary, fontWeight: "700", fontSize: 13.5 },
-  mensaje: { minHeight: 100, textAlignVertical: "top", paddingTop: 10 },
-  contador: { alignSelf: "flex-end", fontSize: 12, color: neutros.gris },
-});
 
 export default PantallaTicketSoporte;
