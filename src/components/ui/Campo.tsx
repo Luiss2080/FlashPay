@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
+import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../../utils/theme";
-import { espacios, neutros, radios } from "../../ui/tokens";
+import { neutros } from "../../ui/tokens";
 
 type Props = TextInputProps & {
   etiqueta: string;
@@ -20,10 +20,16 @@ export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Prop
   const borde = error ? colors.error : enfocado ? colors.primary : neutros.linea;
 
   return (
-    <View style={estilos.bloque}>
-      <Text style={estilos.etiqueta}>{etiqueta}</Text>
-      <View style={[estilos.caja, resto.multiline && estilos.cajaVarias, { borderColor: borde }]}>
-        <View style={estilos.circulo}>
+    <View className="mb-3">
+      <Text className="mb-1.5 ml-1 text-[13px] font-semibold text-tinta">{etiqueta}</Text>
+      {/* Texto largo: la caja crece y deja de ser una píldora. */}
+      <View
+        className={`flex-row border-[1.5px] bg-fondo pl-1.5 pr-3.5 ${
+          resto.multiline ? "min-h-[120px] items-start rounded-boton py-2" : "h-[54px] items-center rounded-pildora"
+        }`}
+        style={{ borderColor: borde }}
+      >
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-marca-suave">
           <Ionicons name={icono} size={18} color={colors.primary} />
         </View>
         <TextInput
@@ -40,7 +46,8 @@ export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Prop
             setEnfocado(false);
             resto.onBlur?.(e);
           }}
-          style={[estilos.entrada, style]}
+          className="ml-2.5 min-w-0 flex-1 py-0 text-[15px] text-tinta"
+          style={style}
         />
         {secreto ? (
           <Pressable
@@ -48,45 +55,17 @@ export function Campo({ etiqueta, icono, error, secreto, style, ...resto }: Prop
             accessibilityLabel={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
             onPress={() => setVisible((v) => !v)}
             hitSlop={10}
-            style={estilos.ojo}
+            className="p-1"
           >
             <Ionicons name={visible ? "eye-off-outline" : "eye-outline"} size={20} color={neutros.gris} />
           </Pressable>
         ) : null}
       </View>
       {error ? (
-        <Text style={estilos.error} accessibilityLiveRegion="polite">
+        <Text className="ml-3 mt-1 text-[12px] font-semibold text-peligro" accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
     </View>
   );
 }
-
-const estilos = StyleSheet.create({
-  bloque: { marginBottom: espacios.m },
-  etiqueta: { fontSize: 13, fontWeight: "600", color: neutros.tinta, marginBottom: 6, marginLeft: 4 },
-  caja: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: neutros.fondoClaro,
-    borderRadius: radios.pildora,
-    borderWidth: 1.5,
-    paddingLeft: 6,
-    paddingRight: 14,
-    height: 54,
-  },
-  // Texto largo: la caja crece y deja de ser una píldora.
-  cajaVarias: { height: undefined, minHeight: 120, alignItems: "flex-start", borderRadius: radios.boton, paddingVertical: 8 },
-  circulo: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#EDE9FE",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  entrada: { flex: 1, fontSize: 15, color: neutros.tinta, marginLeft: 10, paddingVertical: 0 },
-  ojo: { padding: 4 },
-  error: { color: colors.error, fontSize: 12, marginTop: 4, marginLeft: 12, fontWeight: "600" },
-});
