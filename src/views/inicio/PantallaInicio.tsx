@@ -231,7 +231,8 @@ const PantallaInicio = () => {
         <Aparece>
           <View className="flex-row items-start gap-5">
             <View className="flex-1">{tarjetaSaldo}</View>
-            <View className="flex-1">{accesos}</View>
+            {/* La tarjeta sube sobre la cabecera; los accesos empiezan debajo de ella. */}
+            <View className="flex-1 pt-[72px]">{accesos}</View>
           </View>
         </Aparece>
       ) : (
