@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -87,7 +87,7 @@ const PantallaCrearMeta = () => {
       </Aparece>
       <Aparece indice={1}>
         <TituloSeccion titulo="Ícono" />
-        <View style={estilos.rejilla}>
+        <View className="flex-row flex-wrap gap-2">
           {ICONOS_META.map((i) => {
             const activo = i.valor === icono;
             return (
@@ -100,14 +100,14 @@ const PantallaCrearMeta = () => {
                   hapticFeedback.selection();
                   setIcono(i.valor);
                 }}
-                style={[estilos.opcion, activo && estilos.activa]}
+                className={`aspect-square w-[23%] items-center justify-center gap-1 rounded-boton ${activo ? "border-[2.5px] border-marca bg-marca-suave" : "border-[1.5px] border-linea bg-white"}`}
               >
                 {imagenMeta(i.valor) ? (
-                  <Image source={imagenMeta(i.valor)!} style={estilos.imagen} accessibilityIgnoresInvertColors />
+                  <Image source={imagenMeta(i.valor)!} style={{ width: 40, height: 40 }} accessibilityIgnoresInvertColors />
                 ) : (
                   <Ionicons name={i.icono} size={26} color={colors.primary} />
                 )}
-                <Text style={[estilos.texto, activo && { color: colors.primary }]}>{i.texto}</Text>
+                <Text className={`text-[11.5px] font-bold ${activo ? "text-marca" : "text-tinta"}`}>{i.texto}</Text>
               </Pulsa>
             );
           })}
@@ -116,24 +116,5 @@ const PantallaCrearMeta = () => {
     </Pantalla>
   );
 };
-
-const estilos = StyleSheet.create({
-  rejilla: { flexDirection: "row", flexWrap: "wrap", gap: espacios.s },
-  opcion: {
-    width: "23%",
-    aspectRatio: 1,
-    borderRadius: radios.boton,
-    backgroundColor: neutros.blanco,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    borderWidth: 1.5,
-    borderColor: neutros.linea,
-  },
-  // Con imagen se marca con borde y fondo suave para no tapar el dibujo.
-  activa: { backgroundColor: "#EDE9FE", borderColor: colors.primary, borderWidth: 2.5 },
-  imagen: { width: 40, height: 40 },
-  texto: { fontSize: 11.5, fontWeight: "700", color: neutros.tinta },
-});
 
 export default PantallaCrearMeta;
