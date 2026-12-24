@@ -3,19 +3,16 @@ import { RefreshControl, View } from "react-native";
 import { Text } from "../../components/ui/Texto";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Ionicons } from "@expo/vector-icons";
 
 import api from "../../services/api";
-import { colors } from "../../utils/theme";
 import { getAvatarColor, getInitials } from "../../utils/avatarUtils";
 import { hapticFeedback } from "../../utils/haptics";
 import { saludo } from "../../utils/saludo";
 import { Skeleton } from "../../components/common/Skeleton";
 import { espacios } from "../../ui/tokens";
 import { useDiseno } from "../../ui/responsive";
-import { soles } from "../../utils/formato";
 import { leerPreferencias } from "../../services/preferencias";
-import { cabeceras, tarjetas, vacios } from "../../ui/imagenes";
+import { cabeceras, vacios } from "../../ui/imagenes";
 import {
   AccesoRapido,
   Aparece,
@@ -23,15 +20,13 @@ import {
   BotonRedondo,
   EncabezadoApp,
   Hoja,
-  IconoMarca,
   Pantalla,
   Pulsa,
   TituloSeccion,
-  ImagenFondo,
-  ContadorAnimado,
   FilaMovimiento,
 } from "../../components/ui";
 import { useTema } from "../../ui/tema";
+import { FavoritosInicio, PromosInicio, ResumenMes, TarjetaSaldo } from "./componentes/SeccionesInicio";
 
 const SOLAPE = 64;
 
@@ -157,47 +152,15 @@ const PantallaInicio = () => {
   }
 
   const tarjetaSaldo = (
-    // Tarjeta FlashPay (imagen): chip arriba a la izquierda, marca abajo a la derecha.
-    // Proporción de la imagen (1012 × 638); el contenido deja libres chip y marca.
-    <View className="justify-between overflow-hidden rounded-tarjeta p-4" style={{ aspectRatio: 1012 / 638, paddingBottom: "17%" }}>
-      <ImagenFondo source={tarjetas.flashpay} resizeMode="stretch" accessibilityIgnoresInvertColors />
-      <View className="flex-row justify-end">
-        <Pulsa
-          accessibilityLabel="Pagar con QR"
-          onPress={() => {
-            hapticFeedback.medium();
-            navigation.navigate("QR");
-          }}
-          className="min-h-[44px] flex-row items-center gap-2 rounded-pildora bg-ambar px-4 py-2"
-        >
-          <Ionicons name="qr-code" size={18} color={colors.onSecondary} />
-          <Text className="text-[15px] font-extrabold text-sobreAmbar">Pagar con QR</Text>
-        </Pulsa>
-      </View>
-      <View className="flex-row items-center">
-        <View className="flex-1">
-          <Text className="text-[14px] text-white/85">Saldo disponible</Text>
-          {showBalance ? (
-            <ContadorAnimado
-              valor={saldo}
-              formato={(n) => `S/ ${n.toFixed(2)}`}
-              className="mt-1 text-[32px] font-extrabold text-white"
-              adjustsFontSizeToFit
-              numberOfLines={1}
-            />
-          ) : (
-            <Text className="mt-1 text-[32px] font-extrabold text-white" accessibilityLabel="Saldo oculto" numberOfLines={1}>
-              S/ •••••
-            </Text>
-          )}
-        </View>
-        <BotonRedondo
-          icono={showBalance ? "eye-off-outline" : "eye-outline"}
-          etiqueta={showBalance ? "Ocultar saldo" : "Mostrar saldo"}
-          onPress={toggleBalance}
-        />
-      </View>
-    </View>
+    <TarjetaSaldo
+      saldo={saldo}
+      mostrar={showBalance}
+      onAlternar={toggleBalance}
+      onPagarQR={() => {
+        hapticFeedback.medium();
+        navigation.navigate("QR");
+      }}
+    />
   );
 
   const accesos = (
@@ -254,18 +217,7 @@ const PantallaInicio = () => {
       {/* Resumen del mes: lleva a Estadísticas */}
       {mesActual ? (
         <Aparece indice={2}>
-          <Pulsa accessibilityLabel="Ver estadísticas de tus gastos" onPress={() => ir("Estadisticas")} className="flex-row items-center rounded-tarjeta bg-superficie p-4 shadow-suave">
-            <IconoMarca icono="pie-chart-outline" tamano={44} />
-            <View className="ml-3 flex-1">
-              <Text className="text-[13px] text-gris">Gastaste este mes</Text>
-              <ContadorAnimado valor={mesActual.gastos} className="text-[20px] font-extrabold text-tinta" />
-              <Text className="text-[12.5px] text-exito">Ingresos: {soles(mesActual.ingresos)}</Text>
-            </View>
-            <View className="flex-row items-center gap-1">
-              <Text className="text-[14px] font-bold text-marca">Estadísticas</Text>
-              <Ionicons name="chevron-forward" size={18} color={paleta.marca} />
-            </View>
-          </Pulsa>
+          <ResumenMes mes={mesActual} onPress={() => ir("Estadisticas")} />
         </Aparece>
       ) : null}
 
@@ -273,58 +225,14 @@ const PantallaInicio = () => {
       {promos.length > 0 ? (
         <Aparece indice={3}>
           <TituloSeccion titulo="Promociones para ti" accion="Ver todas" onAccion={() => ir("Promos")} />
-          <View className={tablet ? "flex-row gap-3" : ""}>
-            {promos.slice(0, 2).map((promo, i) => (
-              <Pulsa
-                key={promo.id_notificacion ?? i}
-                accessibilityLabel={`Promoción: ${promo.titulo}`}
-                onPress={() => ir("Promos")}
-                className={`mb-2 flex-row items-center rounded-boton border-l-4 border-ambar bg-superficie p-4 ${tablet ? "flex-1" : ""}`}
-              >
-                <IconoMarca icono="gift-outline" variante="acento" />
-                <View className="ml-3 flex-1">
-                  <Text className="text-[15px] font-bold text-tinta">{promo.titulo}</Text>
-                  <Text className="mt-0.5 text-[13px] text-gris" numberOfLines={2}>
-                    {promo.mensaje}
-                  </Text>
-                </View>
-              </Pulsa>
-            ))}
-          </View>
+          <PromosInicio promos={promos} tablet={tablet} onPress={() => ir("Promos")} />
         </Aparece>
       ) : null}
 
       {/* Favoritos */}
       <Aparece indice={4}>
         <TituloSeccion titulo="Enviar a…" accion="Favoritos" onAccion={() => ir("Favorites")} />
-        <Hoja>
-          <View className={`flex-row ${tablet ? "gap-6" : "justify-between"}`}>
-            <Pulsa accessibilityLabel="Nuevo envío" onPress={() => ir("Transfer")} className="w-[60px] items-center">
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-ambar">
-                <Ionicons name="add" size={24} color={colors.onSecondary} />
-              </View>
-              <Text className="mt-1.5 text-center text-[12px] text-tinta">Nuevo</Text>
-            </Pulsa>
-            {contacts.slice(0, tablet ? 8 : 4).map((c, i) => (
-              <Pulsa
-                key={c.telefono ?? i}
-                accessibilityLabel={`Enviar a ${c.alias}`}
-                onPress={() => ir("Transfer", { phone: c.telefono })}
-                className="w-[60px] items-center"
-              >
-                <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: getAvatarColor(c.alias || "") }}>
-                  <Text className="text-base font-extrabold text-white">{getInitials(c.alias)}</Text>
-                </View>
-                <Text className="mt-1.5 text-center text-[12px] text-tinta" numberOfLines={1}>
-                  {c.alias}
-                </Text>
-              </Pulsa>
-            ))}
-          </View>
-          {contacts.length === 0 ? (
-            <Text className="mt-3 text-center text-[13px] text-gris">Todavía no tienes favoritos. Se guardan al enviar.</Text>
-          ) : null}
-        </Hoja>
+        <FavoritosInicio contactos={contacts} tablet={tablet} onNuevo={() => ir("Transfer")} onEnviar={(phone) => ir("Transfer", { phone })} />
       </Aparece>
 
       {/* Movimientos */}
