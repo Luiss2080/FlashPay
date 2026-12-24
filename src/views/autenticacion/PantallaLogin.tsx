@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { Text } from "../../components/ui/Texto";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,7 +8,6 @@ import * as Yup from "yup";
 import api from "../../services/api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { hapticFeedback } from "../../utils/haptics";
-import { Ionicons } from "@expo/vector-icons";
 import * as LocalAuthentication from "expo-local-authentication";
 import { cabeceras } from "../../ui/imagenes";
 import {
@@ -22,7 +21,7 @@ import {
   Hoja,
   ImagenAncha,
 } from "../../components/ui";
-import { useTema } from "../../ui/tema";
+import { BotonBiometria, EnlaceRegistro, FilaRecordar } from "./componentes/OpcionesLogin";
 
 /** Cuentas de los seeders, para entrar rápido mientras se prueba la app. */
 const CUENTAS_DEMO: CuentaDemo[] = [
@@ -34,7 +33,6 @@ const CUENTAS_DEMO: CuentaDemo[] = [
 const CLAVE_RECORDAR = "login_correoRecordado";
 
 const PantallaLogin = () => {
-  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
@@ -220,29 +218,11 @@ const PantallaLogin = () => {
                 error={errorClave}
               />
 
-              <View className="mb-5 mt-0.5 flex-row items-center justify-between">
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: recordar }}
-                  onPress={() => setRecordar((v) => !v)}
-                  className="flex-row items-center"
-                  hitSlop={6}
-                >
-                  <Ionicons
-                    name={recordar ? "checkbox" : "square-outline"}
-                    size={22}
-                    color={paleta.marca}
-                  />
-                  <Text className="ml-1.5 text-[14px] text-tinta">Recordarme</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() => navigation.navigate("ForgotPassword")}
-                  hitSlop={6}
-                >
-                  <Text className="text-[14px] font-bold text-marca">¿Olvidaste tu contraseña?</Text>
-                </Pressable>
-              </View>
+              <FilaRecordar
+                recordar={recordar}
+                onCambiar={() => setRecordar((v) => !v)}
+                onOlvide={() => navigation.navigate("ForgotPassword")}
+              />
 
               <CuentasDemo
                 cuentas={CUENTAS_DEMO}
@@ -261,25 +241,11 @@ const PantallaLogin = () => {
                 cargando={loading}
               />
 
-              {hasBiometrics && (
-                <Pressable
-                  accessibilityRole="button"
-                  className="mt-4 flex-row items-center justify-center rounded-full border-[1.5px] border-linea py-3"
-                  onPress={handleBiometricLogin}
-                >
-                  <Ionicons name="finger-print" size={26} color={paleta.marca} />
-                  <Text className="ml-2 text-[15px] font-semibold text-tinta">Ingresar con huella o rostro</Text>
-                </Pressable>
-              )}
+              {hasBiometrics && <BotonBiometria onPress={handleBiometricLogin} />}
             </Hoja>
           </Aparece>
 
-          <View className="mt-6 flex-row items-center justify-center gap-1.5">
-            <Text className="text-[14px] text-gris">¿No tienes cuenta?</Text>
-            <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Register")} hitSlop={6}>
-              <Text className="text-[14px] font-bold text-marca">Regístrate aquí</Text>
-            </Pressable>
-          </View>
+          <EnlaceRegistro onPress={() => navigation.navigate("Register")} />
           <Redes />
           <View className="flex-1" />
           {/* Ola de marca con el eslogan «Paga fácil, paga con FlashPay» dibujado. */}
