@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="MIT" />
-  <img src="https://img.shields.io/badge/tests-no%20hay-lightgrey?style=for-the-badge" alt="Sin tests" />
+  <img src="https://img.shields.io/badge/tests%20backend-16%20pasan-brightgreen?style=for-the-badge" alt="16 tests del backend pasan" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
     <a href="#-características">Características</a> ·
@@ -22,7 +22,24 @@
 
 ## 🎬 Vista rápida
 
-No se pudieron generar capturas (requiere MySQL y emulador/Expo Go). Flujo principal de la app:
+Capturas reales de la **versión web** de la app (390 × 844) conectada a la API con una base local y datos de ejemplo. Las fotos que la app carga de sitios externos se ven como **imágenes de relleno**.
+
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/acceso.png" width="240" alt="Inicio de sesión de FlashPay"><br><sub>Inicio de sesión</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/inicio.png" width="240" alt="Inicio con saldo oculto, accesos, promociones y contactos"><br><sub>Inicio con saldo oculto</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/transferir.png" width="240" alt="Transferencia con número de celular y monto"><br><sub>Transferir por celular</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/historial.png" width="240" alt="Movimientos con buscador y filtros de ingresos y egresos"><br><sub>Movimientos</sub></td>
+ </tr>
+ <tr>
+  <td align="center" valign="top"><img src="docs/screenshots/servicios.png" width="240" alt="Lista de empresas de luz, agua, telefonía e internet"><br><sub>Pago de servicios</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/deposito.png" width="240" alt="Ingreso de dinero con cuatro métodos de pago"><br><sub>Ingresar dinero (simulado)</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/metas.png" width="240" alt="Metas de ahorro con barra de progreso"><br><sub>Metas de ahorro</sub></td>
+  <td align="center" valign="top"><img src="docs/screenshots/perfil.png" width="240" alt="Perfil con opciones de cuenta y ayuda"><br><sub>Perfil</sub></td>
+ </tr>
+</table>
+
+Flujo principal de la app:
 
 ```text
 Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo sesión)
@@ -96,7 +113,7 @@ npm install
 npx expo start
 ```
 
-Verificado: `npm ci` y `npx tsc --noEmit` del backend terminan sin errores. **No** se ejecutó contra MySQL ni en un dispositivo. La URL de la API está fija en `src/services/api.ts` como `http://localhost:3001`; para un teléfono físico hay que cambiarla por la IP de tu máquina.
+Verificado: `npm ci` y `npx tsc --noEmit` del backend terminan sin errores. La API y la versión web se probaron con MariaDB 10.11; **no** se probó en un teléfono. Orden de scripts que funcionó: `backend/db/migrations/*.sql`, los seeders `001`, `002`, `003` y `005`, y luego `backend/db/002_promos_migration.sql` y `backend/db/003_metas_migration.sql`. El seeder `004_promos.sql` se omitió: crea `Promociones` sin la columna `activo` que usa la API. Para la versión web hay que instalar además `react-dom` y `react-native-web`. La URL de la API está fija en `src/services/api.ts` como `http://localhost:3001`; para un teléfono físico hay que cambiarla por la IP de tu máquina.
 
 <details>
 <summary>Estructura de carpetas</summary>
@@ -132,13 +149,14 @@ Estado real, **no apto para producción**:
 
 - Login con bcrypt (upgrade-on-login para cuentas antiguas en texto plano) y JWT HS256 firmado con `JWT_SECRET` (obligatorio en producción). Todas las rutas `/api` exigen `Authorization: Bearer <token>` y el usuario sale del token, no del cuerpo. Los montos deben ser positivos.
 - Sigue pendiente: `cors()` abierto, sin límite de intentos de login, sin revocación de tokens.
-- Los usuarios sembrados traen hashes de relleno, no contraseñas reales.
+- Los usuarios sembrados comparten una contraseña de demostración que funciona y está documentada en `docs/05_CREDENCIALES.md`: úsala solo en desarrollo.
 - Positivo: transferencias, recargas y pagos usan transacciones SQL y consultas parametrizadas.
 
 ## 🚧 Lo que todavía no existe
 
 - Integración bancaria, pasarela de pagos, QR interoperable o cualquier movimiento de dinero real.
-- Sin tests de la app, sin CI, sin despliegue, sin capturas.
+- Registro de usuarios: el enlace "Regístrate aquí" apunta a una pantalla que no existe en la navegación.
+- Sin tests de la app, sin CI, sin despliegue.
 
 ## 📄 Licencia
 
