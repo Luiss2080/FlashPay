@@ -45,3 +45,6 @@ yarn-error.*
 .env.*
 !.env.example
 backend/dist/
+
+# APK de prueba compilados localmente
+/apk/
