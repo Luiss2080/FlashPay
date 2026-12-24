@@ -5,7 +5,7 @@ import { useNavigation } from "@react-navigation/native";
 
 import api from "../../services/api";
 import { hapticFeedback } from "../../utils/haptics";
-import { agruparPorFecha, fechaHora, soles } from "../../utils/formato";
+import { agruparPorFecha } from "../../utils/formato";
 import { vacios } from "../../ui/imagenes";
 import { espacios } from "../../ui/tokens";
 import { useDiseno } from "../../ui/responsive";
@@ -25,34 +25,19 @@ import {
   useDialogos,
 } from "../../components/ui";
 import { useTema } from "../../ui/tema";
-
-const POR_PAGINA = 40;
-
-type Filtro = "all" | "ingreso" | "egreso";
-
-const FILTROS: { valor: Filtro; texto: string }[] = [
-  { valor: "all", texto: "Todos" },
-  { valor: "ingreso", texto: "Ingresos" },
-  { valor: "egreso", texto: "Egresos" },
-];
-
-type Tipo = "todos" | "transferencia" | "pago" | "recarga" | "servicio" | "ingreso";
-const TIPOS: { valor: Tipo; texto: string }[] = [
-  { valor: "todos", texto: "Cualquier tipo" },
-  { valor: "transferencia", texto: "Envíos" },
-  { valor: "pago", texto: "Pagos QR" },
-  { valor: "servicio", texto: "Servicios" },
-  { valor: "recarga", texto: "Recargas" },
-  { valor: "ingreso", texto: "Depósitos" },
-];
-
-type Orden = "recientes" | "antiguos" | "mayor" | "menor";
-const ORDENES: { valor: Orden; texto: string; icono: "arrow-down-outline" | "arrow-up-outline" | "trending-up-outline" | "trending-down-outline" }[] = [
-  { valor: "recientes", texto: "Más recientes primero", icono: "arrow-down-outline" },
-  { valor: "antiguos", texto: "Más antiguos primero", icono: "arrow-up-outline" },
-  { valor: "mayor", texto: "Mayor monto primero", icono: "trending-up-outline" },
-  { valor: "menor", texto: "Menor monto primero", icono: "trending-down-outline" },
-];
+import {
+  FILTROS,
+  ORDENES,
+  POR_PAGINA,
+  TIPOS,
+  filtrarYOrdenar,
+  sumarTotales,
+  textoConstancia,
+  textoResumen,
+  type Filtro,
+  type Orden,
+  type Tipo,
+} from "./historial";
 
 /** Historial: todos los movimientos con búsqueda, filtros y totales. */
 const PantallaHistorial = () => {
@@ -99,27 +84,10 @@ const PantallaHistorial = () => {
     cargar();
   };
 
-  const filtrados = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    const lista = movimientos.filter(
-      (t) =>
-        (filtro === "all" || t.direccion === filtro) &&
-        (tipo === "todos" || t.tipo === tipo) &&
-        (!q ||
-          (t.otro_usuario_nombre || "FlashPay").toLowerCase().includes(q) ||
-          String(t.descripcion || "").toLowerCase().includes(q) ||
-          String(t.tipo || "").toLowerCase().includes(q)),
-    );
-    const monto = (t: any) => parseFloat(t.monto) || 0;
-    const fecha = (t: any) => new Date(t.fecha).getTime() || 0;
-    const comparar: Record<Orden, (a: any, b: any) => number> = {
-      recientes: (a, b) => fecha(b) - fecha(a),
-      antiguos: (a, b) => fecha(a) - fecha(b),
-      mayor: (a, b) => monto(b) - monto(a),
-      menor: (a, b) => monto(a) - monto(b),
-    };
-    return [...lista].sort(comparar[orden]);
-  }, [movimientos, filtro, tipo, orden, busqueda]);
+  const filtrados = useMemo(
+    () => filtrarYOrdenar(movimientos, filtro, tipo, orden, busqueda),
+    [movimientos, filtro, tipo, orden, busqueda],
+  );
 
   useEffect(() => setVisibles(POR_PAGINA), [filtro, tipo, orden, busqueda]);
 
@@ -140,46 +108,16 @@ const PantallaHistorial = () => {
     ]);
   };
 
-  const totales = useMemo(() => {
-    let ingresos = 0;
-    let egresos = 0;
-    for (const t of filtrados) {
-      const n = parseFloat(t.monto) || 0;
-      if (t.direccion === "ingreso") ingresos += n;
-      else egresos += n;
-    }
-    return { ingresos, egresos };
-  }, [filtrados]);
+  const totales = useMemo(() => sumarTotales(filtrados), [filtrados]);
 
   const compartir = async (t: any) => {
-    const egreso = t.direccion === "egreso";
-    const otro = t.otro_usuario_nombre || "FlashPay";
-    await Share.share({
-      title: "Constancia FlashPay",
-      message: [
-        "Constancia de operación · FlashPay",
-        `Origen: ${egreso ? "Tú" : otro}`,
-        `Destino: ${egreso ? otro : "Tú"}`,
-        `Monto: ${soles(t.monto)}`,
-        `Fecha: ${fechaHora(t.fecha)}`,
-        `N.º de operación: ${t.id_transaccion}`,
-      ].join("\n"),
-    }).catch(() => undefined);
+    await Share.share({ title: "Constancia FlashPay", message: textoConstancia(t) }).catch(() => undefined);
   };
 
   const compartirResumen = async () => {
     await Share.share({
       title: "Resumen de movimientos FlashPay",
-      message: [
-        "Resumen de movimientos · FlashPay",
-        `Movimientos: ${filtrados.length}`,
-        `Ingresos: ${soles(totales.ingresos)}`,
-        `Egresos: ${soles(totales.egresos)}`,
-        "",
-        ...filtrados.slice(0, 20).map(
-          (t) => `${fechaHora(t.fecha)} · ${t.otro_usuario_nombre || "FlashPay"} · ${t.direccion === "ingreso" ? "+" : "-"}${soles(t.monto)}`,
-        ),
-      ].join("\n"),
+      message: textoResumen(filtrados, totales),
     }).catch(() => undefined);
   };
 
