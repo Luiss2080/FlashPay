@@ -1,17 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Image, View } from "react-native";
 import { Text } from "../../components/ui/Texto";
 import { useNavigation } from "@react-navigation/native";
-import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import * as Clipboard from "expo-clipboard";
 
 import api from "../../services/api";
 import { hapticFeedback } from "../../utils/haptics";
-import { errorMonto, fechaHora, leerMonto, soles } from "../../utils/formato";
-import { DEPOSITO_MAXIMO, estadoRecarga, formatoCodigoPago, fotoParaEnviar } from "../../utils/recargas";
+import { errorMonto, leerMonto, soles } from "../../utils/formato";
+import { DEPOSITO_MAXIMO, formatoCodigoPago, fotoParaEnviar } from "../../utils/recargas";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { formatoTarjeta, formatoVencimiento, tarjetaValida, vencimientoValido } from "../../utils/tarjeta";
+import { tarjetaValida, vencimientoValido } from "../../utils/tarjeta";
 import { espacios } from "../../ui/tokens";
 import {
   Aparece,
@@ -20,13 +18,12 @@ import {
   Chips,
   EncabezadoApp,
   Hoja,
-  
   Pantalla,
-  Pulsa,
   TituloSeccion,
   useDialogos,
 } from "../../components/ui";
-import { useTema } from "../../ui/tema";
+import { CamposTarjeta } from "./componentes/CamposTarjeta";
+import { CodigoPago, FotoVoucher, ListaRecargas, PanelAgente } from "./componentes/PartesDeposito";
 
 type Metodo = "tarjeta" | "codigo" | "agente" | "voucher";
 
@@ -41,7 +38,6 @@ const MONTOS = ["20", "50", "100", "200"];
 
 /** Agregar saldo a la billetera por tarjeta, código de pago, voucher o agente. */
 const PantallaDeposito = () => {
-  const { paleta } = useTema();
   const navigation = useNavigation<any>();
   const { avisar, confirmar, toast } = useDialogos();
   const [metodo, setMetodo] = useState<Metodo>("tarjeta");
@@ -215,48 +211,15 @@ const PantallaDeposito = () => {
       {metodo === "tarjeta" ? (
         <Aparece indice={2}>
           <Hoja relleno={espacios.xl}>
-            <Campo
-              etiqueta="Número de tarjeta"
-              icono="card-outline"
-              placeholder="0000 0000 0000 0000"
-              keyboardType="number-pad"
-              autoComplete="cc-number"
-              value={tarjeta}
-              onChangeText={(t) => setTarjeta(formatoTarjeta(t))}
-              error={intentado && errores.tarjeta}
+            <CamposTarjeta
+              tarjeta={tarjeta}
+              vence={vence}
+              cvv={cvv}
+              onTarjeta={setTarjeta}
+              onVence={setVence}
+              onCvv={setCvv}
+              errores={{ tarjeta: intentado && errores.tarjeta, vence: intentado && errores.vence, cvv: intentado && errores.cvv }}
             />
-            <View className="flex-row gap-3">
-              <View style={{ flex: 1 }}>
-                <Campo
-                  etiqueta="Vence"
-                  icono="calendar-outline"
-                  placeholder="MM/AA"
-                  keyboardType="number-pad"
-                  autoComplete="cc-exp"
-                  value={vence}
-                  onChangeText={(t) => setVence(formatoVencimiento(t))}
-                  error={intentado && errores.vence}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Campo
-                  etiqueta="CVV"
-                  icono="lock-closed-outline"
-                  placeholder="123"
-                  keyboardType="number-pad"
-                  autoComplete="cc-csc"
-                  secreto
-                  maxLength={4}
-                  value={cvv}
-                  onChangeText={(t) => setCvv(t.replace(/\D/g, ""))}
-                  error={intentado && errores.cvv}
-                />
-              </View>
-            </View>
-            <View className="mt-0.5 flex-row items-center gap-1.5">
-              <Ionicons name="shield-checkmark-outline" size={16} color={paleta.exito} />
-              <Text className="text-center text-[13.5px] leading-[19px] text-gris">Los datos de tu tarjeta no se guardan en FlashPay.</Text>
-            </View>
           </Hoja>
         </Aparece>
       ) : null}
@@ -264,85 +227,27 @@ const PantallaDeposito = () => {
       {metodo === "codigo" ? (
         <Aparece indice={2}>
           <Hoja relleno={espacios.xl}>
-            {codigo ? (
-              <View className="items-center gap-2">
-                <Text className="text-[13px] text-gris">Tu código de pago</Text>
-                <Text className="text-[34px] font-extrabold tracking-[4px] text-tinta" selectable accessibilityLabel={`Código ${codigo.codigo.split("").join(" ")}`}>
-                  {formatoCodigoPago(codigo.codigo)}
-                </Text>
-                <Text className="text-center text-[13.5px] leading-[19px] text-gris">
-                  Págalo en efectivo en un agente o banco afiliado. Tu saldo de {soles(codigo.monto)} llega al confirmarse el pago.
-                  {codigo.vence ? ` Vale hasta el ${fechaHora(codigo.vence)}` : ""}
-                </Text>
-                <Pulsa accessibilityLabel="Copiar código" onPress={copiar} className="mt-2 min-h-[44px] flex-row items-center gap-1.5 rounded-full bg-marca-suave px-[18px]">
-                  <Ionicons name="copy-outline" size={18} color={paleta.marca} />
-                  <Text className="font-bold text-marca">Copiar código</Text>
-                </Pulsa>
-              </View>
-            ) : (
-              <Text className="text-center text-[13.5px] leading-[19px] text-gris">
-                Genera un código para depositar en efectivo en cualquier agente o banco afiliado.
-              </Text>
-            )}
+            <CodigoPago codigo={codigo} onCopiar={copiar} />
           </Hoja>
         </Aparece>
       ) : null}
 
       {metodo === "voucher" ? (
         <Aparece indice={2}>
-          <Pulsa accessibilityLabel={foto ? "Cambiar foto del voucher" : "Adjuntar foto del voucher"} onPress={elegirFoto} className="min-h-[180px] items-center justify-center gap-2 overflow-hidden rounded-tarjeta border-2 border-dashed border-marca-borde bg-superficie">
-            {foto ? (
-              <Image source={{ uri: foto.uri }} style={{ width: "100%", height: 220 }} accessibilityIgnoresInvertColors />
-            ) : (
-              <>
-                <Ionicons name="cloud-upload-outline" size={36} color={paleta.marca} />
-                <Text className="text-[14px] font-semibold text-gris">Toca para adjuntar la foto del voucher</Text>
-              </>
-            )}
-          </Pulsa>
-          {intentado && errores.foto ? <Text className="ml-3 mt-1.5 text-[12px] font-semibold text-peligro">{errores.foto}</Text> : null}
+          <FotoVoucher foto={foto} error={intentado && errores.foto} onElegir={elegirFoto} />
         </Aparece>
       ) : null}
 
       {metodo === "agente" ? (
         <Aparece indice={1}>
-          <Hoja relleno={espacios.s}>
-            <View className="items-center gap-1.5 px-3 pb-2 pt-3">
-              <Text className="text-[13px] text-gris">Dale este número al agente</Text>
-              <Text className="text-[30px] font-extrabold tracking-[2px] text-tinta" selectable accessibilityLabel={`Tu número ${telefono.split("").join(" ")}`}>
-                {telefono ? telefono.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : "—"}
-              </Text>
-              {telefono ? (
-                <Pulsa
-                  accessibilityLabel="Copiar mi número"
-                  onPress={async () => {
-                    await Clipboard.setStringAsync(telefono);
-                    hapticFeedback.success();
-                    toast({ mensaje: "Número copiado", icono: "copy-outline" });
-                  }}
-                  className="mt-1 min-h-[44px] flex-row items-center gap-1.5 rounded-full bg-marca-suave px-[18px]"
-                >
-                  <Ionicons name="copy-outline" size={18} color={paleta.marca} />
-                  <Text className="font-bold text-marca">Copiar número</Text>
-                </Pulsa>
-              ) : null}
-            </View>
-            {[
-              { icono: "storefront-outline" as const, texto: "Ve a un agente o bodega afiliada", detalle: "Busca el letrero de FlashPay en la puerta." },
-              { icono: "cash-outline" as const, texto: "Dile tu número y el monto", detalle: `De S/ 1 a ${soles(DEPOSITO_MAXIMO)} por vez, en efectivo.` },
-              { icono: "notifications-outline" as const, texto: "Recibe el aviso", detalle: "El saldo llega al momento y te avisamos en Notificaciones." },
-            ].map((paso, i) => (
-              <View key={paso.texto} className={`flex-row items-center gap-3 px-3 py-3 ${i > 0 ? "border-t border-linea" : ""}`}>
-                <View className="h-9 w-9 items-center justify-center rounded-full bg-marca-suave">
-                  <Ionicons name={paso.icono} size={18} color={paleta.marca} />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-[14.5px] font-bold text-tinta">{paso.texto}</Text>
-                  <Text className="text-[13px] leading-[18px] text-gris">{paso.detalle}</Text>
-                </View>
-              </View>
-            ))}
-          </Hoja>
+          <PanelAgente
+            telefono={telefono}
+            onCopiar={async () => {
+              await Clipboard.setStringAsync(telefono);
+              hapticFeedback.success();
+              toast({ mensaje: "Número copiado", icono: "copy-outline" });
+            }}
+          />
         </Aparece>
       ) : (
         <Aparece indice={3}>
@@ -357,35 +262,7 @@ const PantallaDeposito = () => {
       {recargas.length && metodo !== "tarjeta" ? (
         <Aparece indice={4}>
           <TituloSeccion titulo="Tus recargas" />
-          <Hoja relleno={espacios.s}>
-            {recargas.slice(0, 6).map((rec, i) => {
-              const e = estadoRecarga(rec.estado);
-              const [fondoEstado, textoEstado] = e.clase.split(" ");
-              return (
-                <View key={rec.id_recarga} className={`flex-row items-center gap-3 px-2 py-3 ${i > 0 ? "border-t border-linea" : ""}`}>
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-marca-suave">
-                    <Ionicons name={rec.metodo === "codigo" ? "barcode-outline" : "image-outline"} size={20} color={paleta.marca} />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-[14.5px] font-bold text-tinta" numberOfLines={1}>
-                      {rec.metodo === "codigo" ? `Código ${formatoCodigoPago(rec.codigo)}` : "Voucher"}
-                    </Text>
-                    <Text className="text-[12.5px] text-gris" numberOfLines={1}>
-                      {soles(rec.monto)} · {fechaHora(rec.fecha)}
-                    </Text>
-                  </View>
-                  <View className={`rounded-pildora px-2.5 py-1 ${fondoEstado}`}>
-                    <Text className={`text-[12px] font-bold ${textoEstado}`}>{e.texto}</Text>
-                  </View>
-                  {rec.estado === "pendiente" ? (
-                    <Pulsa accessibilityLabel={`Cancelar recarga de ${soles(rec.monto)}`} onPress={() => cancelar(rec)} className="h-11 w-11 items-center justify-center">
-                      <Ionicons name="close" size={20} color={paleta.gris} />
-                    </Pulsa>
-                  ) : null}
-                </View>
-              );
-            })}
-          </Hoja>
+          <ListaRecargas recargas={recargas} onCancelar={cancelar} />
         </Aparece>
       ) : null}
     </Pantalla>
