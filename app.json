@@ -27,7 +27,7 @@
       "favicon": "./assets/images/marca/favicon.png"
     },
     "plugins": [
-      "expo-barcode-scanner",
+      ["expo-camera", { "cameraPermission": "FlashPay usa la cámara para escanear códigos QR de pago." }],
       "expo-secure-store",
       [
         "expo-build-properties",
