@@ -10,26 +10,44 @@
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="MIT" />
   <img src="https://img.shields.io/badge/tests-backend%20%2B%20app-15803D?style=for-the-badge" alt="Pruebas en backend y app" />
   <p>
-    <a href="#inicio-rápido">Inicio rápido</a> ·
-    <a href="#características">Características</a> ·
-    <a href="#arquitectura">Arquitectura</a> ·
-    <a href="#pruebas">Pruebas</a> ·
-    <a href="#lo-que-todavía-no-existe">Limitaciones</a>
+    <a href="#-inicio-rápido">Inicio rápido</a> ·
+    <a href="#-características">Características</a> ·
+    <a href="#️-arquitectura">Arquitectura</a> ·
+    <a href="#-pruebas">Pruebas</a> ·
+    <a href="#-lo-que-todavía-no-existe">Limitaciones</a> ·
+    <a href="#-contribuir">Contribuir</a>
   </p>
 </div>
 
 **FlashPay** es un prototipo académico/demo de billetera digital: la app móvil (Expo + React Native + TypeScript) consume una API Express que guarda usuarios, saldos y movimientos en MySQL. **No es un producto de pagos real**: no hay integración con bancos, pasarelas, redes de tarjetas ni con ningún sistema de QR interbancario; los saldos son números en una tabla local y el "dinero" no sale de tu base de datos.
 
-## Vista rápida
+## 🎬 Vista rápida
 
-<p>
-  <img src="docs/capturas/app/celular-claro-01-inicio.png" width="200" alt="Inicio en tema claro" />
-  <img src="docs/capturas/app/celular-oscuro-01-inicio.png" width="200" alt="Inicio en tema oscuro" />
-  <img src="docs/capturas/app/celular-claro-04-preferencias.png" width="200" alt="Preferencias con tema y tamaño del texto" />
-  <img src="docs/capturas/app/celular-claro-07-agregar-saldo.png" width="200" alt="Agregar saldo con código de pago" />
-</p>
+Capturas reales de la app en su versión web, a tamaño de celular (412 × 915), con datos de ejemplo.
 
-Más capturas (celular y tablet, claro y oscuro) en [`docs/capturas/app/`](docs/capturas/app/). Flujo principal de la app:
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-01-inicio.png" width="240" alt="Inicio"><br><sub>Inicio</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-02-historial.png" width="240" alt="Movimientos"><br><sub>Movimientos</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-07-agregar-saldo.png" width="240" alt="Agregar saldo"><br><sub>Agregar saldo</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-05-estadisticas.png" width="240" alt="Estadísticas"><br><sub>Estadísticas</sub></td>
+ </tr>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-06-metas.png" width="240" alt="Metas de ahorro"><br><sub>Metas de ahorro</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-03-perfil.png" width="240" alt="Perfil"><br><sub>Perfil</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-oscuro-01-inicio.png" width="240" alt="Inicio, tema oscuro"><br><sub>Inicio, tema oscuro</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-oscuro-04-preferencias.png" width="240" alt="Preferencias, tema oscuro"><br><sub>Preferencias, tema oscuro</sub></td>
+ </tr>
+</table>
+
+<table>
+ <tr>
+  <td align="center" valign="top"><img src="docs/capturas/app/tablet-claro-01-inicio.png" width="420" alt="Tablet"><br><sub>Tablet</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/tablet-oscuro-01-inicio.png" width="420" alt="Tablet, tema oscuro"><br><sub>Tablet, tema oscuro</sub></td>
+ </tr>
+</table>
+
+Más capturas en [`docs/capturas/app/`](docs/capturas/app/). Flujo principal de la app:
 
 ```text
 Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo sesión)
@@ -40,7 +58,7 @@ Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo s
   -> Historial · QR (escanear / cobrar) · Promos · Perfil (editar, seguridad, ayuda, soporte)
 ```
 
-## Características
+## ✨ Características
 
 | Característica | Detalle (verificado en código) |
 |---|---|
@@ -66,7 +84,7 @@ Bienvenida (onboarding) -> Login (email + contraseña, o biometría si ya hubo s
 | Tema y texto | Tema Claro / Oscuro / Sistema y tamaño del texto (Normal, Grande, Muy grande) en Preferencias, guardados en el dispositivo; colores por variables de NativeWind (`src/ui/paletas.ts`) |
 | Documentación | `docs/` (instalación, configuración, estructura, plan CrucePass, imágenes) |
 
-## Arquitectura
+## 🏗️ Arquitectura
 
 ```mermaid
 flowchart LR
@@ -92,7 +110,7 @@ erDiagram
     Servicios ||--o{ Pagos_Servicios : "se cobra"
 ```
 
-## Inicio rápido
+## 🚀 Inicio rápido
 
 | Requisito | Versión |
 |---|---|
@@ -143,7 +161,7 @@ docs/                      # documentación previa (01..06, especificaciones)
 
 </details>
 
-## Pruebas
+## 🧪 Pruebas
 
 ```bash
 npm test               # app: 17 pruebas con node --test + tsx (src/__tests__)
@@ -155,7 +173,7 @@ cd backend && npm test # backend: Vitest + Supertest
 - **Backend:** autenticación y freno de intentos, recuperación con código, transferencias (bloqueo de las dos cuentas en orden), servicios, depósito con topes, recargas pendientes, metas y perfil validados, CORS, límites y pausa de pagos, preferencias, notificaciones, estadísticas, reclamos, historial y migraciones.
 - **App:** montos y máximos, fechas, código de cliente, tarjeta (Luhn y vencimiento), reglas de contraseña, código de 6 dígitos, QR de cobro, sesión vencida, paletas (contraste AA en los dos temas y `global.css` igual a `paletas.ts`), tamaño de texto y recargas.
 
-## Seguridad
+## 🔒 Seguridad
 
 Estado real, **no apto para producción**:
 
@@ -165,13 +183,17 @@ Estado real, **no apto para producción**:
 - CORS con lista de orígenes; consultas parametrizadas; errores de MySQL no llegan al cliente.
 - Pendiente: revocación de tokens y envío real del código por correo (necesita un servicio SMTP).
 
-## Lo que todavía no existe
+## 🚧 Lo que todavía no existe
 
 - Integración bancaria, pasarela de pagos, QR interoperable o cualquier movimiento de dinero real. Las recargas pendientes se confirman a mano con `npm run acreditar`.
 - Envío del código de recuperación por correo (sin servicio de correo contratado).
 - Revisión con TalkBack en un teléfono físico, CI y despliegue. Idiomas: solo español.
 
-## Licencia
+## 🤝 Contribuir
+
+¡Las contribuciones son bienvenidas! Para errores o ideas, abre un [issue](../../issues/new). Para cambios de código, crea una rama, haz commits pequeños y envía un pull request explicando qué cambia y cómo lo probaste.
+
+## 📄 Licencia
 
 [MIT](LICENSE).
 
