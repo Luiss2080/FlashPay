@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../utils/theme";
 import { Pulsa } from "./Pulsa";
 import { useTema } from "../../ui/tema";
+import { MODO_DEMO } from '../../modoDemo';
 
 export type CuentaDemo = {
   /** Texto corto del chip, por ejemplo «Luis». */
@@ -27,11 +28,11 @@ type Props = {
 
 /**
  * Fila de cuentas de prueba: al tocar una, se rellenan correo y contraseña.
- * Solo se muestra en desarrollo (__DEV__): en la app publicada no aparece.
+ * Solo se muestra en modo demostración (MODO_DEMO): en la app publicada no aparece.
  */
 export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
   const { paleta } = useTema();
-  if (!__DEV__) return null;
+  if (!MODO_DEMO) return null;
   return (
     <View className="my-4">
       <View className="mb-2 flex-row items-center gap-1.5">
