@@ -8,7 +8,8 @@
   <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=for-the-badge" alt="MIT" />
-  <img src="https://img.shields.io/badge/tests-backend%20%2B%20app-15803D?style=for-the-badge" alt="Pruebas en backend y app" />
+  <img src="https://img.shields.io/badge/tests-104%20backend%20%2B%2017%20app-15803D?style=for-the-badge" alt="104 pruebas del backend y 17 de la app, todas en verde" />
+  <img src="https://img.shields.io/github/last-commit/Luiss2080/FlashPay?style=for-the-badge" alt="Último commit" />
   <p>
     <a href="#-inicio-rápido">Inicio rápido</a> ·
     <a href="#-características">Características</a> ·
@@ -23,27 +24,33 @@
 
 ## 🎬 Vista rápida
 
-Capturas reales de la app en su versión web, a tamaño de celular (412 × 915), con datos de ejemplo.
+<p align="center">
+  <img src="docs/capturas/app/tablet-claro-01-inicio.png" width="85%" alt="Inicio de FlashPay con la tarjeta de saldo, el botón Pagar con QR, accesos rápidos a Enviar, Cobrar, Recargar y Servicios, promociones y últimos movimientos" />
+</p>
+
+<sub>Capturas reales de la app en su versión web de Expo con la API conectada a MySQL (Chromium headless, 820 × 1180 en tablet y 390 × 844 en celular). Los datos son de la semilla de demostración.</sub>
+
+| Estadísticas | Pago de servicios |
+|---|---|
+| <img src="docs/capturas/app/app-estadisticas.png" alt="Estadísticas con gastos e ingresos de seis meses, barras por mes y dona de gastos por categoría" /> | <img src="docs/capturas/app/app-servicios.png" alt="Pago de servicios con categorías Luz, Agua, Gas, Internet, Telefonía y Cable, y lista de empresas" /> |
+| **Cobrar con QR** | **Agregar saldo** |
+| <img src="docs/capturas/app/app-cobrar-qr.png" alt="Cobro con QR con el código, el nombre del usuario, monto libre y botón Compartir cobro" /> | <img src="docs/capturas/app/app-agregar-saldo.png" alt="Agregar saldo con pestañas Tarjeta, Código de pago, Voucher y Agente, monto y datos de tarjeta" /> |
+| **Promociones** | **Preferencias** |
+| <img src="docs/capturas/app/app-promos.png" alt="Promociones con banners de pizzas, cine, café, combos y ropa" /> | <img src="docs/capturas/app/tablet-claro-02-preferencias.png" alt="Preferencias con tema claro, oscuro o del sistema, tamaño del texto, avisos y privacidad" /> |
+
+**Versión celular (390 × 844)**
+
+| Movimientos | Estadísticas | Promociones |
+|---|---|---|
+| <img src="docs/capturas/app/movil-historial.png" width="260" alt="Movimientos en celular con buscador, filtros por dirección y tipo, totales y lista agrupada por mes" /> | <img src="docs/capturas/app/movil-estadisticas.png" width="260" alt="Estadísticas en celular con periodos de 3, 6 y 12 meses, gastos, ingresos y gráfico por mes" /> | <img src="docs/capturas/app/movil-promos.png" width="260" alt="Promociones en celular con banners de pizzería y cine" /> |
+
+**Tema oscuro y tablet**
 
 <table>
  <tr>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-01-inicio.png" width="240" alt="Inicio"><br><sub>Inicio</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-02-historial.png" width="240" alt="Movimientos"><br><sub>Movimientos</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-07-agregar-saldo.png" width="240" alt="Agregar saldo"><br><sub>Agregar saldo</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-05-estadisticas.png" width="240" alt="Estadísticas"><br><sub>Estadísticas</sub></td>
- </tr>
- <tr>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-06-metas.png" width="240" alt="Metas de ahorro"><br><sub>Metas de ahorro</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-03-perfil.png" width="240" alt="Perfil"><br><sub>Perfil</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-oscuro-01-inicio.png" width="240" alt="Inicio, tema oscuro"><br><sub>Inicio, tema oscuro</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/app/celular-oscuro-04-preferencias.png" width="240" alt="Preferencias, tema oscuro"><br><sub>Preferencias, tema oscuro</sub></td>
- </tr>
-</table>
-
-<table>
- <tr>
-  <td align="center" valign="top"><img src="docs/capturas/app/tablet-claro-01-inicio.png" width="420" alt="Tablet"><br><sub>Tablet</sub></td>
-  <td align="center" valign="top"><img src="docs/capturas/app/tablet-oscuro-01-inicio.png" width="420" alt="Tablet, tema oscuro"><br><sub>Tablet, tema oscuro</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-oscuro-01-inicio.png" width="240" alt="Inicio en tema oscuro, celular"><br><sub>Inicio, tema oscuro</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/celular-claro-06-metas.png" width="240" alt="Metas de ahorro, celular"><br><sub>Metas de ahorro</sub></td>
+  <td align="center" valign="top"><img src="docs/capturas/app/tablet-oscuro-01-inicio.png" width="300" alt="Inicio en tema oscuro, tablet"><br><sub>Tablet, tema oscuro</sub></td>
  </tr>
 </table>
 
@@ -133,7 +140,7 @@ npm install
 npx expo start --web --port 8082   # o npx expo start para Expo Go
 ```
 
-Verificado contra MySQL local y en el navegador (Expo web) a 412 × 915 y 820 × 1180. **No** se probó en un teléfono físico. La URL de la API se configura con `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:3001`; en un teléfono, la IP de tu computadora).
+Verificado contra MySQL local y en el navegador (Expo web) a 390 × 844 y 820 × 1180. **No** se probó en un teléfono físico. La URL de la API se configura con `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:3001`; en un teléfono, la IP de tu computadora).
 
 <details>
 <summary>Estructura de carpetas</summary>
@@ -164,10 +171,10 @@ docs/                      # documentación previa (01..06, especificaciones)
 ## 🧪 Pruebas
 
 ```bash
-npm test               # app: 17 pruebas con node --test + tsx (src/__tests__)
+npm test               # app: 17 pruebas con node --test + tsx (src/__tests__), todas en verde
 npm run typecheck      # tsc sin errores
 npm run lint           # ESLint (eslint-config-expo), 0 problemas
-cd backend && npm test # backend: Vitest + Supertest
+cd backend && npm test # backend: Vitest + Supertest, 104 pruebas en 8 archivos, todas en verde
 ```
 
 - **Backend:** autenticación y freno de intentos, recuperación con código, transferencias (bloqueo de las dos cuentas en orden), servicios, depósito con topes, recargas pendientes, metas y perfil validados, CORS, límites y pausa de pagos, preferencias, notificaciones, estadísticas, reclamos, historial y migraciones.
